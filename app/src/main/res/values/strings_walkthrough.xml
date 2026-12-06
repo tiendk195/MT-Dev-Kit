@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding walkthrough: shown once after setup, replayable from the top bar or Settings. -->
+    <string name="wt_step_of">Step %1$d of %2$d</string>
+    <string name="wt_back">Back</string>
+    <string name="wt_next">Next</string>
+    <string name="wt_skip">Skip</string>
+    <string name="wt_finish">Get started</string>
+    <string name="wt_open_provider">Open provider settings</string>
+    <string name="wt_reopen_hint">Reopen this guide anytime with the 💡 icon in the top bar.</string>
+
+    <string name="wt_s1_title">Welcome to MT Dev Kit</string>
+    <string name="wt_s1_body">A full AI development workspace on your phone: chat with a coding agent, edit files, run real Linux commands, and preview web apps — no root required.</string>
+    <string name="wt_s2_title">Create your first project</string>
+    <string name="wt_s2_body">On the Projects tab, tap \"Quick project\" for an instant workspace, or \"New project\" to pick a name and template. Each project lives in its own folder.</string>
+    <string name="wt_s3_title">Your AI workspace</string>
+    <string name="wt_s3_body">Chat asks the agent to build things. Files browses and edits code. Terminal runs real Linux commands. Preview shows your running web app.</string>
+    <string name="wt_s4_title">Connect an AI provider</string>
+    <string name="wt_s4_body">The agent needs an API key to work. Open Settings → Runtime &amp; AI provider, pick a provider, and paste your key. It is encrypted with Android Keystore and never leaves your phone.</string>
+    <string name="wt_s5_title">Where to get an API key</string>
+    <string name="wt_s5_body">Pick your provider below, then open its key page in the browser.</string>
+    <string name="wt_s6_title">Build Android apps on-device</string>
+    <string name="wt_s6_body">Install the Android toolchain from Settings → Tools. Then tap play in any Android project — the APK installs and launches without USB or ADB.</string>
+    <string name="wt_s7_title">You are all set</string>
+    <string name="wt_s7_body">That is everything you need for the first run. The 💡 icon in the top bar replays this guide whenever you want.</string>
+
+    <string name="wt_provider_hint">Choose a provider to see how to get its key:</string>
+    <string name="wt_provider_open_url">Open key page</string>
+    <string name="wt_provider_anthropic_name">Anthropic (Claude Code)</string>
+    <string name="wt_provider_anthropic_body">1. Go to console.anthropic.com.\n2. Sign in and open \"API Keys\".\n3. Tap \"Create Key\", copy the sk-ant-… key, and paste it in MT Dev Kit.</string>
+    <string name="wt_provider_openrouter_name">OpenRouter (many models, one key)</string>
+    <string name="wt_provider_openrouter_body">1. Go to openrouter.ai/settings/keys.\n2. Sign in and tap \"Create Key\".\n3. Copy the sk-or-… key. One key covers Claude, DeepSeek, Kimi and many more models.</string>
+    <string name="wt_provider_deepseek_name">DeepSeek (DeepSeek Harness)</string>
+    <string name="wt_provider_deepseek_body">1. Go to platform.deepseek.com.\n2. Sign in and open \"API keys\".\n3. Tap \"Create new API key\" and copy it.</string>
+    <string name="wt_provider_kimi_name">Kimi (Moonshot)</string>
+    <string name="wt_provider_kimi_body">1. Go to platform.moonshot.ai.\n2. Sign in and open \"API Key Management\".\n3. Create a key and copy it.</string>
+    <string name="wt_provider_antigravity_name">Antigravity (Google)</string>
+    <string name="wt_provider_antigravity_body">No API key needed. In Settings, choose Antigravity and tap \"Sign in with Google\" — the official CLI handles the login in your browser.</string>
+    <string name="wt_provider_custom_name">Custom API endpoint</string>
+    <string name="wt_provider_custom_body">Running your own Anthropic-compatible gateway? Choose \"Custom API\" in Settings and paste the base URL and key from its admin page.</string>
+
+    <string name="wt_settings_replay">Usage guide</string>
+    <string name="wt_settings_replay_desc">Replay the step-by-step walkthrough</string>
+</resources>

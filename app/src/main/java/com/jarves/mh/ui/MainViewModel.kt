@@ -420,6 +420,7 @@ data class AppUiState(
     val appUpdateTotalBytes: Long = -1L,
     val appUpdateError: String? = null,
     val showWhatsNew: Boolean = false,
+    val showWalkthrough: Boolean = false,
     val backupFeatureSeen: Boolean = true,
 )
 
@@ -533,6 +534,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }.toSet() + DevStack.WEB,
             // Only people updating from an earlier version get the dialog; a new install has nothing "new".
             showWhatsNew = preferences.onboardingComplete && preferences.whatsNewSeenVersionCode < BuildConfig.VERSION_CODE,
+            showWalkthrough = preferences.onboardingComplete && preferences.runtimeSetupComplete &&
+                preferences.walkthroughSeenVersionCode < BuildConfig.VERSION_CODE,
             backupFeatureSeen = preferences.backupFeatureSeen,
         ),
     ).also {
@@ -542,6 +545,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun dismissWhatsNew() {
         preferences.whatsNewSeenVersionCode = BuildConfig.VERSION_CODE
         _state.update { it.copy(showWhatsNew = false) }
+    }
+
+    fun dismissWalkthrough() {
+        preferences.walkthroughSeenVersionCode = BuildConfig.VERSION_CODE
+        _state.update { it.copy(showWalkthrough = false) }
+    }
+
+    /** Re-opens the onboarding walkthrough from the top-bar 💡 icon or Settings. */
+    fun showWalkthrough() {
+        _state.update { it.copy(showWalkthrough = true) }
     }
 
     fun markBackupFeatureSeen() {

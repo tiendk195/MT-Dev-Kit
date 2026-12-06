@@ -94,6 +94,11 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getInt("whats_new_seen_code", 0)
         set(value) { preferences.edit().putInt("whats_new_seen_code", value).apply() }
 
+    /** versionCode of the onboarding walkthrough the user has already completed. */
+    var walkthroughSeenVersionCode: Int
+        get() = preferences.getInt("walkthrough_seen_code", 0)
+        set(value) { preferences.edit().putInt("walkthrough_seen_code", value).apply() }
+
     /** Whether the user has opened Backup & Restore since it was introduced (clears the "new" dot). */
     var backupFeatureSeen: Boolean
         get() = preferences.getBoolean("backup_feature_seen", false)

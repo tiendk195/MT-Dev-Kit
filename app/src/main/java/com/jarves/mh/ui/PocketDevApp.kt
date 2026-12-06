@@ -180,6 +180,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -2508,9 +2509,23 @@ private fun RootScreenHost(
 ) {
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
     var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
+    var walkthroughFocusProvider by rememberSaveable { mutableStateOf(false) }
 
     if (state.showWhatsNew) {
         WhatsNewDialog(onDismiss = viewModel::dismissWhatsNew)
+    }
+    if (state.showWalkthrough) {
+        WalkthroughDialog(
+            onFinish = viewModel::dismissWalkthrough,
+            onOpenProviderSettings = {
+                walkthroughFocusProvider = true
+                viewModel.dismissWalkthrough()
+                screen = RootScreen.SETTINGS
+            },
+        )
+    }
+    LaunchedEffect(screen) {
+        if (screen != RootScreen.SETTINGS) walkthroughFocusProvider = false
     }
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val terminalLines by viewModel.terminalLines.collectAsStateWithLifecycle()
@@ -2558,6 +2573,7 @@ private fun RootScreenHost(
                 RootScreen.PROJECTS -> ProjectsScreen(
                     state = state,
                     listState = projectsListState,
+                    onOpenWalkthrough = viewModel::showWalkthrough,
                     onOpen = viewModel::openProject,
                     onCreate = viewModel::createProject,
                     onCreateAndroid = viewModel::createAndroidProject,
@@ -2605,6 +2621,8 @@ private fun RootScreenHost(
                     state = state,
                     onOpenSkills = onOpenSkills,
                     onOpenMcpServers = onOpenMcpServers,
+                    focusProviderSection = walkthroughFocusProvider,
+                    onOpenWalkthrough = viewModel::showWalkthrough,
                     showBackupDot = !state.backupFeatureSeen,
                     onBackupOpened = viewModel::markBackupFeatureSeen,
                     onSaveProvider = { profile, key ->
@@ -3653,6 +3671,7 @@ private fun ProjectsScreen(
     onPing: () -> Unit,
     onToggleTheme: () -> Unit,
     onInstallUpdate: () -> Unit,
+    onOpenWalkthrough: () -> Unit = {},
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
@@ -3680,6 +3699,15 @@ private fun ProjectsScreen(
                 modifier = Modifier.padding(top = 8.dp),
                 title = { Row(verticalAlignment = Alignment.CenterVertically) { BrandMark(compact = true); Spacer(Modifier.width(9.dp)); Text("MT Dev Kit", fontWeight = FontWeight.Bold) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                actions = {
+                    IconButton(onClick = onOpenWalkthrough) {
+                        Icon(
+                            Icons.Outlined.TipsAndUpdates,
+                            contentDescription = stringResource(R.string.wt_settings_replay),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                },
             )
         },
     ) { padding ->

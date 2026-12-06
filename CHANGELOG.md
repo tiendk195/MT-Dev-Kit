@@ -3,6 +3,15 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.1.0] - 2026-12-06
+
+### Added
+- Vietnamese localization — the entire interface is translated (values-vi).
+- Onboarding walkthrough: seven step-by-step dialogs shown once after setup,
+  including how to connect an AI provider and where to get an API key for
+  Anthropic, OpenRouter, DeepSeek, Kimi, Antigravity, and custom endpoints.
+  Reopen anytime via the 💡 top-bar icon or Settings → Usage guide.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
