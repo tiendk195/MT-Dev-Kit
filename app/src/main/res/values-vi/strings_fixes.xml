@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rt_agy_selecting_license">Đang chọn giấy phép Google AI của bạn…</string>
+    <string name="rt_agy_account_ineligible">Google cho biết tài khoản này chưa thể dùng Antigravity CLI: %1$s</string>
+    <string name="rt_dsh_auto_continue">Lượt chạy đã dừng đột ngột. Đang tự động tiếp tục tác vụ (%1$d trên %2$d)…</string>
+    <string name="git_commit_push_title">Commit &amp; push</string>
+    <string name="git_commit_push_description">Stage tất cả thay đổi, commit rồi push nhánh hiện tại lên origin. Dùng tài khoản GitHub đã kết nối trong Cài đặt.</string>
+    <string name="git_commit_message">Thông điệp commit</string>
+    <string name="git_default_commit_message">Cập nhật từ MT Dev Kit</string>
+    <string name="git_commit_push_action">Commit &amp; push</string>
+    <string name="git_push_started">Đang commit và push… xem tiến trình trong terminal</string>
+    <string name="git_push_done">Đã push các thay đổi</string>
+    <string name="git_push_failed">Push thất bại. Kiểm tra đầu ra của terminal.</string>
+    <string name="mcp_title">Máy chủ MCP</string>
+    <string name="mcp_none">Không có. Thêm công cụ của riêng bạn cho Claude Code.</string>
+    <string name="mcp_count">Đã cấu hình %1$d: %2$s</string>
+    <string name="mcp_help">Dán cấu hình MCP của Claude Code (JSON giống hệt .mcp.json). Các máy chủ chạy trong môi trường Linux riêng tư, nên các lệnh của chúng (ví dụ npx hoặc uvx) phải được cài đặt ở đó. Áp dụng cho các tác vụ Claude Code mới.</string>
+    <string name="mcp_invalid_json">Cấu hình MCP này không hợp lệ. Mỗi máy chủ cần một \"command\" hoặc một \"url\".</string>
+    <string name="mcp_saved">Đã lưu máy chủ MCP</string>
+    <string name="mcp_clear">Xóa tất cả</string>
+    <string name="rt_dsh_review_before_continue">Lượt chạy này đã khởi động các công cụ trước khi dừng. Xem lại các thay đổi trước khi gửi một tin nhắn khác để tiếp tục.</string>
+</resources>

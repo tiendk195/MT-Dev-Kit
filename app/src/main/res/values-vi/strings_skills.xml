@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skills_title">Skills</string>
+    <string name="skills_settings_summary">Khám phá và quản lý skill cho các agent lập trình của bạn</string>
+    <string name="skills_add">Thêm skill</string>
+    <string name="skills_search">Tìm kiếm skill</string>
+    <string name="skills_chat_tip">Nhập / trong chat để chọn skill đã cài đặt.</string>
+    <string name="skills_search_online">Tìm kiếm trực tuyến trên skills.sh</string>
+    <string name="skills_online_results">Kết quả trực tuyến</string>
+    <string name="skills_online_failed">Không thể truy cập skills.sh. Hãy thử lại.</string>
+    <string name="skills_clear_search">Xóa tìm kiếm</string>
+    <string name="skills_no_matches">Không có skill nào khớp.</string>
+    <string name="skills_discover">Khám phá</string>
+    <string name="skills_installed">Đã cài đặt</string>
+    <string name="skills_github">Cài đặt từ GitHub</string>
+    <string name="skills_import_zip">Nhập ZIP</string>
+    <string name="skills_github_address">URL kho lưu trữ GitHub hoặc thư mục skill</string>
+    <string name="skills_find">Tìm skill</string>
+    <string name="skills_install">Cài đặt</string>
+    <string name="skills_choose">Chọn một skill</string>
+    <string name="skills_empty">Chưa cài đặt skill nào.</string>
+    <string name="skills_all_projects">Tất cả dự án</string>
+    <string name="skills_this_project">Dự án này</string>
+    <string name="skills_other_project">Dự án khác</string>
+    <string name="skills_enable">Bật</string>
+    <string name="skills_disable">Tắt</string>
+    <string name="skills_actions">Tùy chọn cho %1$s</string>
+    <string name="skills_view_details">Xem chi tiết</string>
+    <string name="skills_hide_details">Ẩn chi tiết</string>
+    <string name="skills_uninstall">Gỡ cài đặt</string>
+    <string name="skills_uninstall_confirm">Xóa %1$s khỏi thư viện skill của bạn?</string>
+    <string name="skills_remove_draft">Xóa skill đã chọn</string>
+    <string name="skills_publisher_requirement">%1$s · Yêu cầu %2$s</string>
+    <string name="skills_setup_required">Cần thiết lập</string>
+    <string name="skills_available">Khả dụng</string>
+    <string name="skills_agent_required">Cần cài đặt agent</string>
+    <string name="skills_source">Nguồn: %1$s</string>
+    <string name="skills_failed">Không thể hoàn tất thao tác skill.</string>
+    <string name="skills_disabled">Đã tắt</string>
+    <string name="skills_agent_test_pending">Kết nối sẽ được xác minh khi agent khởi động</string>
+    <string name="skills_catalog_link">Xem thêm trên skills.sh</string>
+    <string name="skills_catalog_failed">Không thể tải thêm skill.</string>
+</resources>

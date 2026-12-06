@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MT Dev Kit</string>
+
+    <!-- Navigation / Bottom Tabs -->
+    <string name="tab_projects">Dự án</string>
+    <string name="tab_agent">Agent</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <!-- Workspace Tabs -->
+    <string name="tab_chat">Chat</string>
+    <string name="tab_files">Tệp</string>
+    <string name="tab_terminal">Terminal</string>
+    <string name="tab_changes">Thay đổi</string>
+    <string name="tab_preview">Preview</string>
+
+    <!-- Common Actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_remove">Gỡ bỏ</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_next">Tiếp</string>
+    <string name="action_continue">Tiếp tục</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_refresh">Làm mới</string>
+    <string name="action_test">Kiểm tra</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_subtitle">Tùy chọn &amp; Cấu hình</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_tools">Công cụ dành cho nhà phát triển</string>
+    <string name="settings_runtime">Runtime Linux</string>
+    <string name="settings_privacy">Chính sách quyền riêng tư</string>
+    <string name="settings_privacy_desc">Cách dữ liệu cục bộ và các yêu cầu đến nhà cung cấp AI được xử lý</string>
+    <string name="settings_app_desc">Workspace lập trình AI cục bộ</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_dark">Tối</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_system">Hệ thống</string>
+    <string name="theme_dark_subtitle">Giao diện tối</string>
+    <string name="theme_light_subtitle">Giao diện sáng</string>
+    <string name="theme_system_subtitle">Theo hệ thống</string>
+
+    <!-- Language Selector -->
+    <string name="language_choose_title">Chọn ngôn ngữ</string>
+    <string name="language_welcome_title">Chọn ngôn ngữ của bạn</string>
+    <string name="language_welcome_subtitle">Chọn ngôn ngữ bạn muốn. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.</string>
+    <string name="language_system_default">Mặc định hệ thống</string>
+
+    <!-- Developer Tools -->
+    <string name="tools_subtitle">Công cụ cốt lõi + %1$d bộ công cụ tùy chọn</string>
+    <string name="tools_included">Đã bao gồm</string>
+    <string name="tools_installing">Đang cài đặt…</string>
+    <string name="tools_removing">Đang gỡ bỏ…</string>
+    <string name="tools_remove_dialog_title">Gỡ bỏ %1$s?</string>
+    <string name="tools_remove_dialog_desc">Thao tác này gỡ bỏ bộ công cụ cùng các cache runtime để giải phóng dung lượng. Dự án và tệp nguồn của bạn sẽ không bị xóa.</string>
+
+    <!-- Linux Runtime -->
+    <string name="runtime_architecture">Kiến trúc</string>
+    <string name="runtime_environment">Môi trường</string>
+    <string name="runtime_active_agent">Agent đang hoạt động</string>
+    <string name="runtime_installed_agents">Agent đã cài đặt</string>
+    <string name="runtime_clear_history">Xóa lịch sử terminal</string>
+    <string name="runtime_history_cleared">Đã xóa lịch sử terminal</string>
+    <string name="runtime_advanced_reliability">Độ tin cậy runtime nâng cao</string>
+
+    <!-- Provider & Connection -->
+    <string name="provider_active_connection">Kết nối đang hoạt động</string>
+    <string name="provider_label">Nhà cung cấp</string>
+    <string name="provider_base_url">Base URL</string>
+    <string name="provider_model_id">Model ID</string>
+    <string name="provider_api_keys">Khóa API</string>
+    <string name="provider_add_key">Thêm khóa</string>
+    <string name="provider_key_name">Tên khóa</string>
+    <string name="provider_api_key">Khóa API</string>
+    <string name="provider_testing">Đang kiểm tra…</string>
+
+    <!-- Projects -->
+    <string name="projects_title">Dự án</string>
+    <string name="projects_new">Dự án mới</string>
+    <string name="projects_quick_chat">Chat nhanh</string>
+    <string name="projects_clone">Clone repository</string>
+    <string name="projects_search">Tìm kiếm dự án</string>
+
+    <!-- Chat / Workspace -->
+    <string name="chat_placeholder">Hỏi bất cứ điều gì hoặc mô tả một tác vụ…</string>
+    <string name="chat_send">Gửi</string>
+    <string name="chat_stop">Dừng</string>
+    <string name="chat_keep_changes">Giữ thay đổi</string>
+    <string name="chat_undo_changes">Hoàn tác thay đổi</string>
+    <string name="chat_review_changes">Xem lại thay đổi</string>
+    <string name="chat_no_changes">Không có thay đổi</string>
+    <string name="chat_export_project">Xuất dự án</string>
+
+    <!-- Agent -->
+    <string name="agent_title">Agent</string>
+    <string name="agent_choose">Chọn agent lập trình</string>
+    <string name="agent_google_signin">Đăng nhập bằng Google</string>
+
+    <!-- Background & Runtime Onboarding -->
+    <string name="bg_setup_title">Chuẩn bị để cài đặt ổn định</string>
+    <string name="bg_setup_subtitle">Thời gian cài đặt phụ thuộc vào các bộ công cụ bạn chọn tiếp theo. Bạn có thể để MT Dev Kit chạy ngầm trong lúc nó làm việc.</string>
+    <string name="bg_step_notifications">Thông báo</string>
+    <string name="bg_step_background">Chạy ngầm</string>
+    <string name="bg_step_task_protection">Bảo vệ tác vụ</string>
+    <string name="bg_status_required">Bắt buộc</string>
+    <string name="bg_status_next">Tiếp theo</string>
+    <string name="bg_status_granted">Đã cấp</string>
+    <string name="bg_step_indicator">BƯỚC %1$d/%2$d</string>
+    <string name="bg_notifications_title">Thông báo tác vụ</string>
+    <string name="bg_notifications_desc">Xem tiến trình trực tiếp và nhận thông báo khi Claude hoàn tất hoặc cần bạn chú ý.</string>
+    <string name="bg_notifications_privacy">Chỉ gửi thông báo về tiến trình, hoàn tất và lỗi của tác vụ.</string>
+    <string name="bg_notifications_allow">Cho phép thông báo</string>
+    <string name="bg_notifications_settings">Mở cài đặt thông báo</string>
+    <string name="bg_notifications_skip">Tiếp tục mà không có thông báo</string>
+    <string name="bg_reliability_title">Độ ổn định khi chạy ngầm</string>
+    <string name="bg_reliability_desc">Cho phép MT Dev Kit tiếp tục tác vụ khi bạn khóa điện thoại hoặc chuyển sang ứng dụng khác.</string>
+    <string name="bg_reliability_privacy">Bạn vẫn toàn quyền kiểm soát và có thể dừng mọi tác vụ từ thông báo của nó.</string>
+    <string name="bg_reliability_settings">Mở cài đặt pin</string>
+    <string name="bg_reliability_skip">Tiếp tục mà không miễn trừ pin</string>
+    <string name="bg_protection_title">Bảo vệ tác vụ</string>
+    <string name="bg_protection_desc">Chỉ giữ CPU ở trạng thái thức khi có tác vụ lập trình hiển thị đang chạy, sau đó tự động nhả ra.</string>
+    <string name="bg_protection_privacy">Màn hình vẫn tắt. Chế độ bảo vệ giới hạn tối đa 90 phút và dừng cùng với tác vụ.</string>
+    <string name="bg_protection_enable">Bật và hoàn tất</string>
+    <string name="bg_setup_footer">Bạn có thể thay đổi các cài đặt này sau. Android vẫn có thể dừng các công việc đặc biệt nặng khi thiết bị thiếu bộ nhớ.</string>
+
+    <string name="runtime_setup_device_check_badge">KIỂM TRA THIẾT BỊ</string>
+    <string name="runtime_setup_device_ready_title">Sẵn sàng build trên điện thoại này</string>
+    <string name="runtime_setup_device_ready_desc">Điện thoại của bạn đáp ứng các yêu cầu. Chọn công cụ lập trình tiếp theo và MT Dev Kit sẽ tự lo việc cài đặt.</string>
+    <string name="runtime_setup_sys_compat">Tương thích hệ thống</string>
+    <string name="runtime_setup_device_ready">Thiết bị của bạn đã sẵn sàng</string>
+    <string name="runtime_setup_device_unsupported">Thiết bị này không được hỗ trợ</string>
+    <string name="runtime_setup_status_ready">Sẵn sàng</string>
+    <string name="runtime_setup_status_unsupported">Không được hỗ trợ</string>
+    <string name="runtime_setup_memory_ram">Bộ nhớ (RAM)</string>
+    <string name="runtime_setup_ram_usable">%1$s GB khả dụng</string>
+    <string name="runtime_setup_processor">Bộ xử lý</string>
+    <string name="runtime_setup_download_req">Dung lượng tải về cần thiết</string>
+    <string name="runtime_setup_download_range">149–774 MB</string>
+    <string name="runtime_setup_download_based_on_tools">Tùy theo các công cụ bạn chọn</string>
+    <string name="runtime_setup_continue_to_tools">Tiếp tục đến phần cài đặt công cụ</string>
+    <string name="runtime_setup_device_not_supported">Thiết bị không được hỗ trợ</string>
+    <string name="runtime_setup_change_tools_later">Bạn có thể đổi công cụ sau</string>
+    <string name="runtime_setup_toolchain_badge">THIẾT LẬP BỘ CÔNG CỤ</string>
+    <string name="runtime_setup_choose_tools_title">Chọn công cụ của bạn</string>
+    <string name="runtime_setup_choose_tools_desc">Bắt đầu nhẹ nhàng. Bạn có thể cài thêm bộ công cụ sau từ Cài đặt.</string>
+    <string name="runtime_setup_core_runtime">Runtime cốt lõi · 68.8 MB</string>
+    <string name="runtime_setup_core_runtime_download">Runtime cốt lõi · tải về 68.8 MB</string>
+    <string name="runtime_setup_coding_agent_badge">AGENT LẬP TRÌNH</string>
+    <string name="runtime_setup_coding_agent_note">Chỉ agent tùy chọn đã chọn được tải về. Bạn có thể cài đặt hoặc chuyển đổi agent sau từ Cài đặt.</string>
+    <string name="runtime_setup_optional_toolchains_badge">BỘ CÔNG CỤ TÙY CHỌN</string>
+    <string name="runtime_setup_install_btn">Cài đặt MT Dev Kit</string>
+
+    <!-- Setup and Runtime Installation Screens -->
+    <string name="setup_mobile_harness">Thiết lập MT Dev Kit</string>
+    <string name="setup_local_badge">Thiết lập cục bộ</string>
+    <string name="setup_build_workspace">Xây dựng workspace của bạn</string>
+    <string name="setup_installation_progress">Tiến trình cài đặt</string>
+    <string name="setup_estimated_time">Ước tính %1$s</string>
+    <string name="setup_time_minutes">%1$d–%2$d phút</string>
+    <string name="setup_live_terminal">Terminal cài đặt trực tiếp</string>
+    <string name="setup_background_note">Bạn có thể để MT Dev Kit chạy ngầm và theo dõi quá trình cài đặt từ thông báo.</string>
+    <string name="startup_msg_setting_up">Đang thiết lập workspace của bạn</string>
+    <string name="startup_msg_preparing_tools">Đang chuẩn bị công cụ lập trình của bạn</string>
+    <string name="startup_msg_almost_ready">Gần sẵn sàng</string>
+    <string name="workspace_launch_badge">WORKSPACE DI ĐỘNG RIÊNG</string>
+    <string name="workspace_launch_title">Đang chuẩn bị mọi thứ</string>
+    <string name="workspace_launch_desc">Đang khôi phục các dự án của bạn và kết nối lại agent lập trình cục bộ.</string>
+    <string name="workspace_launch_footer">Chạy cục bộ trên thiết bị này · Tệp dự án của bạn luôn riêng tư</string>
+
+    <!-- Runtime Installer Dynamic Progress Messages -->
+    <string name="runtime_msg_downloading_bundle">Đang tải về gói %1$s</string>
+    <string name="runtime_msg_loading_bundle">Đang tải gói %1$s</string>
+    <string name="runtime_msg_preparing_runtime">Đang chuẩn bị runtime phát triển riêng tư</string>
+    <string name="runtime_msg_verifying_unpacking">Đang xác minh và giải nén runtime %1$s</string>
+    <string name="runtime_msg_tools_installed">Đã cài đặt công cụ %1$s</string>
+    <string name="runtime_msg_checking_files">Đang kiểm tra các tệp runtime riêng tư</string>
+    <string name="runtime_msg_preparing_bridge">Đang chuẩn bị cầu nối runtime Android</string>
+    <string name="runtime_msg_runtime_ready">Runtime riêng tư đã sẵn sàng</string>
+    <string name="runtime_msg_setup_complete">Hoàn tất cài đặt</string>
+    <string name="runtime_msg_resuming_setup">Tiếp tục thiết lập MT Dev Kit</string>
+    <string name="runtime_msg_downloading_generic">Đang tải về %1$s</string>
+    <string name="runtime_msg_installing_generic">Đang cài đặt %1$s</string>
+    <!-- Provider onboarding -->
+    <string name="theme_toggle">Đổi giao diện</string>
+    <string name="provider_setup_settings_title">Nhà cung cấp AI &amp; Cài đặt</string>
+    <string name="provider_device_title">Điện thoại của bạn chính là workspace</string>
+    <string name="provider_device_desc">MT Dev Kit kiểm tra khả năng tương thích trước khi tải về runtime Linux riêng tư.</string>
+    <string name="provider_memory">Bộ nhớ</string>
+    <string name="provider_memory_mode">%1$s GB khả dụng · %2$s</string>
+    <string name="provider_full_mode">Chế độ đầy đủ</string>
+    <string name="provider_lite_mode">Chế độ rút gọn</string>
+    <string name="provider_unknown">Không xác định</string>
+    <string name="provider_android_version">Android %1$s</string>
+    <string name="provider_security_warning">Chỉ mở các dự án bạn tin tưởng. Môi trường Linux cục bộ là một lớp tương thích, không phải sandbox bảo mật được gia cố.</string>
+    <string name="provider_step_of">BƯỚC %1$d/%2$d</string>
+    <string name="provider_secure_setup">Thiết lập an toàn</string>
+    <string name="provider_connect_ai">Kết nối AI của bạn</string>
+    <string name="provider_connect_ai_desc">Chọn cách MT Dev Kit truy cập mô hình lập trình của bạn.</string>
+    <string name="provider_keys_secure">Các khóa API được mã hóa trong bộ nhớ an toàn của Android.</string>
+    <string name="provider_continue">Tiếp tục</string>
+    <string name="provider_use_another_agent">Dùng agent lập trình khác</string>
+    <string name="provider_skip_setup_later">Bỏ qua, thiết lập sau trong Cài đặt</string>
+    <string name="provider_beta">Beta</string>
+    <string name="provider_title_claude">Gói đăng ký Claude</string>
+    <string name="provider_title_anthropic">Anthropic API</string>
+    <string name="provider_title_openrouter">OpenRouter</string>
+    <string name="provider_title_deepseek">DeepSeek</string>
+    <string name="provider_title_kimi">Kimi</string>
+    <string name="provider_title_opencode">OpenCode Zen</string>
+    <string name="provider_title_opencode_go">OpenCode Go</string>
+    <string name="provider_title_nvidia">NVIDIA NIM</string>
+    <string name="provider_title_custom">API tùy chỉnh</string>
+    <string name="provider_subtitle_claude">Pro, Max, Team hoặc Enterprise</string>
+    <string name="provider_subtitle_anthropic">Thanh toán theo mức dùng qua Console</string>
+    <string name="provider_subtitle_openrouter">Dùng khóa API OpenRouter của bạn</string>
+    <string name="provider_subtitle_deepseek">Dùng khóa API DeepSeek của bạn</string>
+    <string name="provider_subtitle_anthropic_compatible">Endpoint tương thích Anthropic</string>
+    <string name="provider_subtitle_opencode">Các mô hình qua gateway OpenCode Zen</string>
+    <string name="provider_subtitle_opencode_go">Các mô hình qua gói đăng ký OpenCode Go</string>
+    <string name="provider_subtitle_nvidia">Các mô hình tương thích OpenAI do NVIDIA lưu trữ</string>
+    <string name="provider_gateway_protocol">Giao thức gateway</string>
+    <string name="provider_gateway_protocol_help">Chọn giao thức mà gateway của bạn sử dụng; DeepSeek Harness sẽ định tuyến trực tiếp.</string>
+    <string name="provider_models_found">Đã tìm thấy %1$d mô hình khả dụng.</string>
+    <string name="provider_available_models">Các mô hình khả dụng</string>
+    <string name="provider_models_count">%1$d/%2$d mô hình</string>
+    <string name="provider_refresh_models">Làm mới mô hình</string>
+    <string name="provider_search_models">Tìm kiếm tên hoặc ID mô hình</string>
+    <string name="provider_no_matching_models">Không có mô hình phù hợp</string>
+    <string name="provider_free"> MIỄN PHÍ</string>
+    <string name="provider_encrypted_locally">Được mã hóa cục bộ</string>
+    <string name="provider_endpoint_deepseek">DeepSeek Harness sẽ kết nối qua API endpoint này.</string>
+    <string name="provider_endpoint_translate">MT Dev Kit sẽ dịch các yêu cầu của Claude Code cho nhà cung cấp này.</string>
+    <string name="provider_endpoint_claude">Claude Code sẽ kết nối qua API endpoint này.</string>
+    <string name="provider_fixed_by">Đặt cố định bởi %1$s</string>
+    <string name="provider_saved_key_placeholder">Đã lưu an toàn — để trống để giữ nguyên</string>
+    <string name="provider_enter_key">Nhập khóa API của bạn</string>
+    <string name="provider_saved_key_ready">Khóa đã lưu sẵn sàng để dùng</string>
+    <string name="provider_model_name">Tên mô hình</string>
+    <string name="provider_model_help">Chọn một mô hình khả dụng hoặc nhập chính xác model ID.</string>
+    <string name="provider_find_models">Tìm mô hình khả dụng</string>
+    <string name="provider_available_models_count">Mô hình khả dụng (%1$d)</string>
+    <string name="provider_checking_settings">Đang kiểm tra khóa API, mô hình và cài đặt Claude Code…</string>
+    <string name="provider_checking">Đang kiểm tra</string>
+    <string name="provider_claude_connect_desc">Kết nối gói đăng ký Claude Pro, Max, Team hoặc Enterprise với Claude Code.</string>
+    <string name="provider_claude_step_one">1. Trên máy tính đã cài Claude Code, hãy chạy:</string>
+    <string name="provider_claude_step_two">2. Đăng nhập vào Claude rồi dán token đã tạo vào đây.</string>
+    <string name="provider_claude_token">Token thiết lập Claude</string>
+    <string name="provider_paste_token">Dán token</string>
+    <string name="provider_saved_token_ready">Token đăng ký đã lưu sẵn sàng để dùng</string>
+    <string name="provider_toggle_token_visibility">Bật/tắt hiện token</string>
+    <string name="provider_save_continue">Lưu và tiếp tục</string>
+    <string name="agent_choose_title">Chọn agent lập trình</string>
+    <string name="agent_choose_desc">Chuyển đổi nếu dịch vụ hiện tại không khả dụng. Thông tin đăng nhập và thông tin xác thực hiện có của bạn vẫn được lưu.</string>
+    <string name="agent_recommended">Được đề xuất</string>
+    <string name="agent_title_claude">Claude Code</string>
+    <string name="agent_title_deepseek">DeepSeek Harness</string>
+    <string name="agent_title_antigravity">Antigravity CLI</string>
+    <string name="agent_subtitle_claude">Agent lập trình của Anthropic · hỗ trợ nhiều nhà cung cấp</string>
+    <string name="agent_subtitle_deepseek">Agent lập trình chính thức của DeepSeek · các nhà cung cấp dùng khóa API</string>
+    <string name="agent_subtitle_antigravity">Agent lập trình chính thức của Google · tài khoản Google</string>
+    <string name="projects_hero_title">Xây dựng ngay trên điện thoại của bạn</string><string name="projects_hero_desc">Chat, xem lại thay đổi và preview dự án của bạn.</string><string name="projects_quick_project">Dự án nhanh</string><string name="projects_new_project">Dự án mới</string><string name="projects_bring_existing">Đưa dự án hiện có vào</string><string name="projects_import_expanded">Nhập tệp hoặc clone đầy đủ lịch sử Git</string><string name="projects_import_sources">Tệp ZIP, repository Git hoặc GitHub</string><string name="projects_your_projects">Dự án của bạn</string><string name="projects_empty_title">Chưa có dự án</string><string name="projects_empty_desc">Tạo một dự án có tên hoặc bắt đầu ngay với Dự án nhanh.</string><string name="projects_terminal">Terminal</string>
+    <string name="agent_screen_title">AI Agent</string><string name="agent_status_testing">Đang kiểm tra…</string><string name="agent_status_attention">Cần chú ý</string><string name="agent_status_online">Trực tuyến</string><string name="agent_status_not_tested">Chưa kiểm tra</string><string name="agent_provider_title">Nhà cung cấp AI</string><string name="agent_custom_api_settings">Cài đặt API tùy chỉnh</string><string name="agent_endpoint_protocol">Endpoint &amp; giao thức</string><string name="agent_model_access">Mô hình &amp; quyền truy cập</string><string name="agent_discovering">Đang dò tìm…</string><string name="agent_discover_models">Dò tìm mô hình</string><string name="agent_models_count">%1$d mô hình</string><string name="agent_ai_model">Mô hình AI</string><string name="agent_select_model">Chọn hoặc nhập model ID</string><string name="agent_subscription_token">Token đăng ký</string><string name="agent_credentials">Thông tin xác thực</string><string name="agent_test_connection">Kiểm tra kết nối</string><string name="agent_runtime_updates">Cập nhật runtime</string><string name="agent_updates_current">Các agent đã cài đặt luôn ở phiên bản mới</string><string name="agent_check_updates">Kiểm tra cập nhật</string><string name="agent_security_footer">Khóa API được mã hóa trong bộ nhớ an toàn của Android · Terminal có thể truy cập từ mọi dự án</string><string name="agent_approval_footer">Tự động phê duyệt công cụ · Chạy bên trong workspace Linux riêng tư</string>
+    <string name="projects_importing">Đang nhập…</string><string name="projects_zip_file">Tệp ZIP</string><string name="projects_cloning">Đang clone…</string><string name="projects_git_url">Git URL</string><string name="projects_github_account">GitHub · @%1$s</string><string name="projects_connect_github">Kết nối GitHub</string><string name="projects_browse_repositories">Duyệt repository công khai và riêng tư</string><string name="projects_sign_in_repositories">Đăng nhập để truy cập repository của bạn</string>
+    <string name="agent_not_installed">%1$s chưa được cài đặt</string><string name="agent_install_description">Cài đặt gói agent %1$s của nó để dùng với các dự án hiện có của bạn.</string><string name="agent_install_action">Cài đặt %1$s</string>
+    <string name="agent_installing_binary">Đang cài đặt tệp thực thi của agent…</string><string name="chat_welcome">Xin chào! Hãy cho tôi biết bạn muốn xây dựng hoặc thay đổi điều gì.</string><string name="chat_message_agent">Nhắn tin cho %1$s…</string><string name="workspace_files">Tệp</string><string name="workspace_no_files">Chưa có tệp</string><string name="workspace_no_files_description">Hãy yêu cầu agent lập trình tạo nội dung trong dự án này.</string><string name="workspace_project_terminal">Terminal dự án</string><string name="workspace_terminal_ready">Terminal MT Dev Kit đã sẵn sàng.\nNhập lệnh bash bên dưới hoặc chạm vào một lệnh nhanh ở phía trên.</string><string name="workspace_preview_url">Preview URL</string><string name="workspace_preview_not_running">Preview chưa chạy</string><string name="workspace_preview_not_running_description">Nhập một URL localhost ở phía trên, hoặc khởi động web server cục bộ trong Terminal của dự án.</string>
+    <string name="agent_connection_verified">Đã xác minh kết nối %1$s.</string><string name="agent_status_verified">Đã xác minh</string>
+    <string name="chat_attach_files">Đính kèm tệp</string><string name="chat_take_photo">Chụp ảnh</string><string name="chat_choose_files">Chọn tệp</string><string name="chat_camera_unavailable">Không có ứng dụng máy ảnh nào khả dụng</string>
+    <string name="export_busy">Hãy dừng tác vụ, lệnh terminal, build hoặc việc lưu tệp đang chạy trước khi xuất.</string>
+    <string name="export_success">Đã xuất %1$s</string>
+    <string name="export_failed">Xuất thất bại: %1$s</string>
+    <string name="unknown_error">Lỗi không xác định</string>
+    <string name="file_saved">Đã lưu tệp</string>
+    <string name="file_save_failed">Không thể lưu tệp</string>
+    <string name="select_files">Chọn tệp</string>
+    <string name="select_all">Chọn tất cả</string>
+    <string name="collapse_all">Thu gọn tất cả</string>
+    <string name="export_project_zip">Xuất dự án dưới dạng ZIP</string>
+    <string name="collapse_folder">Thu gọn thư mục</string>
+    <string name="expand_folder">Mở rộng thư mục</string>
+    <string name="creating_zip">Đang tạo ZIP…</string>
+    <string name="download_zip">Tải về ZIP</string>
+    <string name="unsaved_changes">Thay đổi chưa lưu</string>
+    <string name="unsaved_changes_description">Lưu các thay đổi của bạn trước khi rời khỏi tệp này?</string>
+    <string name="save">Lưu</string>
+    <string name="discard">Bỏ thay đổi</string>
+    <string name="keep_editing">Tiếp tục chỉnh sửa</string>
+    <string name="file_changed_title">Tệp đã thay đổi</string>
+    <string name="file_changed_description">Tệp này đã thay đổi từ bên ngoài trình chỉnh sửa. Hãy tải lại để tránh ghi đè các thay đổi mới hơn.</string>
+    <string name="reload">Tải lại</string>
+    <string name="cancel">Hủy</string>
+    <string name="close_file">Đóng tệp</string>
+    <string name="save_file">Lưu tệp</string>
+    <string name="copy_file_contents">Sao chép nội dung tệp</string>
+    <string name="edit_file">Sửa tệp</string>
+    <string name="no_content">Không có nội dung</string>
+    <string name="file_could_not_read">Không thể đọc tệp.</string>
+    <string name="file_binary_description">Không thể hiển thị hoặc chỉnh sửa tệp nhị phân.</string>
+    <string name="file_invalid_utf8_description">Chỉ có thể chỉnh sửa các tệp văn bản UTF-8 hợp lệ.</string>
+    <string name="file_unsafe_description">Không thể mở đường dẫn được bảo vệ hoặc không an toàn này.</string>
+    <string name="file_too_large_description">Các tệp lớn hơn 512 KB sẽ được xem trước và ở chế độ chỉ đọc.</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="redo">Làm lại</string>
+    <string name="find_in_file">Tìm trong tệp</string>
+    <string name="find">Tìm</string>
+    <string name="previous_match">Kết quả trước</string>
+    <string name="next_match">Kết quả sau</string>
+    <string name="unsaved">Chưa lưu</string>
+    <string name="saved">Đã lưu</string>
+    <string name="android_dashboard">Bảng điều khiển Android</string>
+    <string name="android_build_tab">Build</string><string name="android_logcat_tab">Logcat</string><string name="android_health_tab">Tình trạng</string>
+    <string name="android_ready">Sẵn sàng cho lập trình Android</string><string name="close">Đóng</string><string name="refresh">Làm mới</string><string name="more_options">Tùy chọn khác</string>
+    <string name="force_rebuild">Buộc build lại</string><string name="clean_project">Clean dự án</string><string name="build_progress">Tiến trình build</string>
+    <string name="android_stage_idle">Sẵn sàng</string><string name="android_stage_preparing">Đang chuẩn bị</string><string name="android_stage_resolving">Đang phân giải</string><string name="android_stage_compiling">Đang biên dịch</string><string name="android_stage_resources">Tài nguyên</string><string name="android_stage_packaging">Đang đóng gói</string><string name="android_stage_finding_apk">Đang tìm APK</string><string name="android_stage_installing">Đang cài đặt</string><string name="android_stage_launching">Đang khởi chạy</string><string name="android_stage_complete">Hoàn tất</string><string name="android_stage_failed">Thất bại</string><string name="android_stage_cancelling">Đang hủy</string><string name="android_stage_cancelled">Đã hủy</string>
+    <string name="android_tools_required">Cần có công cụ phát triển Android trước khi build.</string><string name="install_android_tools">Cài đặt công cụ Android</string>
+    <string name="build">Build</string><string name="install">Cài đặt</string><string name="run">Chạy</string><string name="build_and_run">Build &amp; chạy</string><string name="cancel_operation">Hủy thao tác</string>
+    <string name="build_issues">Vấn đề build</string><string name="unknown_package">Gói không xác định</string><string name="installed">Đã cài đặt</string><string name="not_installed">Chưa cài đặt</string><string name="stale_apk_warning">Các tệp nguồn đã thay đổi sau khi APK này được build. Bạn vẫn có thể dùng nó, hoặc build một APK cập nhật.</string>
+    <string name="apk_version_info">Phiên bản %1$s (%2$s) · min SDK %3$s · target SDK %4$s</string><string name="share">Chia sẻ</string><string name="save_copy">Lưu bản sao</string><string name="copy_path">Sao chép đường dẫn</string><string name="app_info">Thông tin ứng dụng</string><string name="uninstall">Gỡ cài đặt</string>
+    <string name="show_build_details">Hiện chi tiết build</string><string name="hide_build_details">Ẩn chi tiết build</string><string name="copy_log">Sao chép log</string>
+    <string name="logcat_access_required">Cần quyền truy cập Logcat</string><string name="logcat_access_description">Cấp quyền log phát triển một lần bằng ADB, sau đó làm mới màn hình này.</string><string name="copy_command">Sao chép lệnh</string><string name="search_logs">Tìm kiếm log</string><string name="pause">Tạm dừng</string><string name="resume">Tiếp tục</string><string name="clear">Xóa</string>
+    <string name="project_health">Tình trạng dự án</string><string name="fix">Sửa</string>
+    <string name="android_screen_title">Android</string>
+    <string name="android_ready_to_build">Sẵn sàng build</string>
+    <string name="android_ready_to_rebuild">Sẵn sàng build lại</string>
+    <string name="android_ready_to_run">Sẵn sàng chạy</string>
+    <string name="android_ready_to_install">Sẵn sàng cài đặt</string>
+    <string name="android_build_failed_title">Build thất bại</string>
+    <string name="android_no_apk_description">Tạo một APK debug để chạy dự án này.</string>
+    <string name="android_source_changed_short">Mã nguồn đã thay đổi kể từ lần build gần nhất.</string>
+    <string name="android_build_current_installed">Build đã cập nhật · Đã cài đặt trên thiết bị này</string>
+    <string name="android_build_current_not_installed">Build đã cập nhật · Sẵn sàng cài đặt</string>
+    <string name="run_app">Chạy ứng dụng</string>
+    <string name="android_build_again">Build lại</string>
+    <string name="android_build_output">Kết quả build</string>
+    <string name="android_view">Xem</string>
+    <string name="android_completed_in">Hoàn tất trong %1$s</string>
+    <string name="android_build_in_progress">Đang chạy được %1$s</string>
+    <string name="android_no_build_yet">Chưa có build nào</string>
+    <string name="android_no_build_output">Chưa có kết quả build.</string>
+    <string name="android_checking_health">Đang kiểm tra dự án…</string>
+    <string name="android_health_needs_attention">%1$d mục kiểm tra cần chú ý</string>
+    <string name="android_health_not_checked">Chạm để kiểm tra dự án</string>
+    <string name="android_health_checks_passed">%1$d mục kiểm tra đã đạt</string>
+    <string name="project_type">Loại dự án</string>
+    <string name="project_type_general">Chung</string>
+    <string name="project_type_general_desc">Mọi dự án lập trình</string>
+    <string name="project_type_compose">Compose</string>
+    <string name="project_type_compose_desc">UI Android hiện đại</string>
+    <string name="project_type_xml">XML</string>
+    <string name="project_type_xml_desc">UI Android cổ điển</string>
+    <string name="android_estimated_remaining">Còn khoảng %1$s</string>
+    <string name="android_finishing_build">Đang hoàn tất build…</string>
+    <string name="android_estimating_build">Đang tìm hiểu thời gian build…</string>
+    <string name="android_usually_takes">Thường khoảng %1$s</string>
+    <string name="diagnostics_title">Chẩn đoán dành cho nhà phát triển</string>
+    <string name="diagnostics_subtitle">Hiệu năng, tiến trình và dung lượng lưu trữ runtime</string>
+    <string name="diagnostics_refresh">Làm mới chẩn đoán</string>
+    <string name="diagnostics_memory">Bộ nhớ</string>
+    <string name="diagnostics_app_memory">Bộ nhớ ứng dụng</string>
+    <string name="diagnostics_java_heap">Java heap</string>
+    <string name="diagnostics_processes">Tiến trình đang hoạt động</string>
+    <string name="diagnostics_no_processes">Không có tiến trình phát triển nào đang chạy</string>
+    <string name="diagnostics_stop_inactive">Dừng các tiến trình không hoạt động</string>
+    <string name="diagnostics_buffers">Bộ đệm trong ứng dụng</string>
+    <string name="diagnostics_messages">Tin nhắn chat</string>
+    <string name="diagnostics_live_activity">Dòng hoạt động trực tiếp</string>
+    <string name="diagnostics_terminal_buffer">Văn bản terminal</string>
+    <string name="diagnostics_build_log">Log build</string>
+    <string name="diagnostics_logcat_lines">Dòng log</string>
+    <string name="diagnostics_file_entries">Mục tệp đã tải</string>
+    <string name="diagnostics_runtime_cache">Cache kết quả runtime</string>
+    <string name="diagnostics_cached_output">Kết quả đã cache</string>
+    <string name="diagnostics_clear_cache">Xóa kết quả tạm thời</string>
+    <string name="diagnostics_cache_disabled">Sẽ khả dụng sau khi công việc đang chạy hoàn tất.</string>
+    <string name="diagnostics_recent_exit">Sự cố ứng dụng gần đây</string>
+    <string name="diagnostics_no_recent_exit">Không ghi nhận crash hoặc ANR nào gần đây</string>
+    <string name="diagnostics_inactive_stopped">Đã dừng các tiến trình không hoạt động</string>
+    <string name="diagnostics_cache_busy">Hãy chờ công việc đang chạy hoàn tất trước khi xóa kết quả</string>
+    <string name="diagnostics_cache_cleared">Đã xóa kết quả tạm thời của runtime</string>
+</resources>

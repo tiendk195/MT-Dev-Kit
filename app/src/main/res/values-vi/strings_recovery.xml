@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">MT Dev Kit không khởi động đúng cách</string>
+    <string name="recovery_body">Ứng dụng đã đóng hoặc bị treo vài lần khi khởi động. Các dự án, tệp, khóa API và runtime Linux của bạn vẫn còn trên điện thoại này.</string>
+    <string name="recovery_try_again">Thử lại</string>
+    <string name="recovery_hide_chats">Bắt đầu không có lịch sử chat</string>
+    <string name="recovery_hide_chats_help">Chuyển các bản ghi chat đã lưu vào một thư mục khôi phục bên trong ứng dụng (không xóa gì cả). Dùng tùy chọn này nếu ứng dụng vẫn gặp lỗi sau khi nhấn Thử lại.</string>
+    <string name="recovery_chats_moved">Đã chuyển lịch sử chat đến %1$s</string>
+    <string name="recovery_chats_nothing">Không có lịch sử chat để chuyển</string>
+    <string name="recovery_copy_details">Sao chép chi tiết lỗi</string>
+    <string name="recovery_copied">Đã sao chép chi tiết lỗi. Vui lòng dán chúng vào một GitHub issue.</string>
+</resources>

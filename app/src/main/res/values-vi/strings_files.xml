@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fm_new">Mới</string>
+    <string name="fm_new_file">Tệp mới</string>
+    <string name="fm_new_folder">Thư mục mới</string>
+    <string name="fm_upload_here">Tải lên vào đây</string>
+    <string name="fm_rename">Đổi tên</string>
+    <string name="fm_delete">Xóa</string>
+    <string name="fm_share">Chia sẻ</string>
+    <string name="fm_save_copy">Lưu bản sao</string>
+    <string name="fm_more_actions">Thao tác khác cho %1$s</string>
+    <string name="fm_name">Tên</string>
+    <string name="fm_create">Tạo</string>
+    <string name="fm_delete_title">Xóa %1$s?</string>
+    <string name="fm_delete_file_desc">Tệp này sẽ bị xóa vĩnh viễn.</string>
+    <string name="fm_delete_folder_desc">Thư mục này và mọi thứ bên trong sẽ bị xóa vĩnh viễn.</string>
+    <string name="fm_created">Đã tạo %1$s</string>
+    <string name="fm_renamed">Đã đổi tên thành %1$s</string>
+    <string name="fm_deleted">Đã xóa %1$s</string>
+    <string name="fm_saved_copy">Đã lưu bản sao của %1$s</string>
+    <string name="fm_invalid_name">Nhập tên hợp lệ (không chứa dấu /, không phải . hoặc ..)</string>
+    <string name="fm_exists">%1$s đã tồn tại</string>
+    <string name="fm_failed">Không thể hoàn tất: %1$s</string>
+    <string name="fm_busy">Hãy dừng tác vụ, lệnh terminal, build hoặc xuất dữ liệu đang chạy trước</string>
+    <string name="fm_share_title">Chia sẻ %1$s</string>
+    <string name="fm_too_large">%1$s lớn hơn dung lượng %2$s còn lại để tải lên</string>
+    <string name="fm_protected">Mục này được bảo vệ và không thể thay đổi</string>
+    <plurals name="fm_uploaded">
+        <item quantity="one">Đã tải lên %1$d tệp</item>
+        <item quantity="other">Đã tải lên %1$d tệp</item>
+    </plurals>
+</resources>

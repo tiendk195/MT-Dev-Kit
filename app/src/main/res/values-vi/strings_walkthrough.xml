@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding walkthrough: shown once after setup, replayable from the top bar or Settings. -->
+    <string name="wt_step_of">Bước %1$d/%2$d</string>
+    <string name="wt_back">Quay lại</string>
+    <string name="wt_next">Tiếp</string>
+    <string name="wt_skip">Bỏ qua</string>
+    <string name="wt_finish">Bắt đầu ngay</string>
+    <string name="wt_open_provider">Mở Cài đặt nhà cung cấp</string>
+    <string name="wt_reopen_hint">Mở lại hướng dẫn này bất cứ lúc nào bằng biểu tượng 💡 trên thanh trên.</string>
+
+    <string name="wt_s1_title">Chào mừng đến với MT Dev Kit</string>
+    <string name="wt_s1_body">Một workspace lập trình AI trọn vẹn ngay trên điện thoại: chat với coding agent, chỉnh sửa tệp, chạy lệnh Linux thật, xem trước web app — không cần root.</string>
+    <string name="wt_s2_title">Tạo dự án đầu tiên</string>
+    <string name="wt_s2_body">Ở tab Projects, chạm \"Quick project\" để có workspace ngay lập tức, hoặc \"New project\" để đặt tên và chọn mẫu. Mỗi dự án nằm trong thư mục riêng.</string>
+    <string name="wt_s3_title">Bàn làm việc AI</string>
+    <string name="wt_s3_body">Chat yêu cầu agent xây dựng. Files duyệt và sửa code. Terminal chạy lệnh Linux thật. Preview xem web app đang chạy.</string>
+    <string name="wt_s4_title">Kết nối nhà cung cấp AI</string>
+    <string name="wt_s4_body">Agent cần API key để hoạt động. Mở Cài đặt → Runtime &amp; AI provider, chọn nhà cung cấp và dán key. Key được mã hóa bằng Android Keystore, không bao giờ rời khỏi máy bạn.</string>
+    <string name="wt_s5_title">Lấy API key ở đâu</string>
+    <string name="wt_s5_body">Chọn nhà cung cấp bên dưới, rồi mở trang tạo key trong trình duyệt.</string>
+    <string name="wt_s6_title">Build app Android ngay trên máy</string>
+    <string name="wt_s6_body">Cài bộ công cụ Android trong Cài đặt → Tools. Sau đó chạm nút play trong dự án Android — APK được cài và mở luôn, không cần USB hay ADB.</string>
+    <string name="wt_s7_title">Bạn đã sẵn sàng</string>
+    <string name="wt_s7_body">Bạn đã có đủ mọi thứ cho lần chạy đầu. Biểu tượng 💡 trên thanh trên sẽ mở lại hướng dẫn này bất cứ khi nào bạn muốn.</string>
+
+    <string name="wt_provider_hint">Chọn nhà cung cấp để xem cách lấy key:</string>
+    <string name="wt_provider_open_url">Mở trang tạo key</string>
+    <string name="wt_provider_anthropic_name">Anthropic (Claude Code)</string>
+    <string name="wt_provider_anthropic_body">1. Vào console.anthropic.com.\n2. Đăng nhập và mở mục \"API Keys\".\n3. Chạm \"Create Key\", copy key dạng sk-ant-… rồi dán vào MT Dev Kit.</string>
+    <string name="wt_provider_openrouter_name">OpenRouter (nhiều model, một key)</string>
+    <string name="wt_provider_openrouter_body">1. Vào openrouter.ai/settings/keys.\n2. Đăng nhập và chạm \"Create Key\".\n3. Copy key dạng sk-or-… Một key dùng được cho Claude, DeepSeek, Kimi và nhiều model khác.</string>
+    <string name="wt_provider_deepseek_name">DeepSeek (DeepSeek Harness)</string>
+    <string name="wt_provider_deepseek_body">1. Vào platform.deepseek.com.\n2. Đăng nhập và mở \"API keys\".\n3. Chạm \"Create new API key\" và copy.</string>
+    <string name="wt_provider_kimi_name">Kimi (Moonshot)</string>
+    <string name="wt_provider_kimi_body">1. Vào platform.moonshot.ai.\n2. Đăng nhập và mở \"API Key Management\".\n3. Tạo key và copy.</string>
+    <string name="wt_provider_antigravity_name">Antigravity (Google)</string>
+    <string name="wt_provider_antigravity_body">Không cần API key. Trong Cài đặt, chọn Antigravity rồi chạm \"Sign in with Google\" — CLI chính thức sẽ xử lý đăng nhập trong trình duyệt của bạn.</string>
+    <string name="wt_provider_custom_name">Custom API endpoint</string>
+    <string name="wt_provider_custom_body">Đang chạy gateway tương thích Anthropic riêng? Chọn \"Custom API\" trong Cài đặt và dán base URL cùng key từ trang quản trị của gateway.</string>
+
+    <string name="wt_settings_replay">Hướng dẫn sử dụng</string>
+    <string name="wt_settings_replay_desc">Xem lại hướng dẫn từng bước</string>
+</resources>
