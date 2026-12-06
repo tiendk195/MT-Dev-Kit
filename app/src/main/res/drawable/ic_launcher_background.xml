@@ -3,5 +3,6 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#0B0E14" android:pathData="M0,0h108v108h-108z" />
+    <!-- Dark Sunset: deep plum backdrop for the MT monogram. -->
+    <path android:fillColor="#120D14" android:pathData="M0,0h108v108h-108z" />
 </vector>
