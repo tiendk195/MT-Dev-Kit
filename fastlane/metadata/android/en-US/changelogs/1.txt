@@ -1,6 +1,3 @@
-Initial Mobile Harness alpha:
-- Persistent projects and Quick Projects
-- Streaming AI coding chat and tool activity
-- Ubuntu 20.04 ARM64 local runtime
-- Project and global terminals
-- File browser, diffs, checkpoints, and local preview
+1.0.0
+- Brand new Dark Sunset theme and MT monogram icon
+- First MT Dev Kit build, based on Mobile Harness 1.0.11

@@ -64,3 +64,8 @@ dist/runtime-bundles/sources/
 
 # Generated local in-app update test artifacts.
 dist/update-test/
+
+# Signing keystore and local secrets (never commit)
+keystore.jks
+*.jks
+test-secrets.properties

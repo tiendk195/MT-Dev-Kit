@@ -1137,7 +1137,7 @@ private fun DebugUpdateChannelSection(
             value = url,
             onValueChange = { url = it },
             label = { Text(stringResource(R.string.st_manifest_url)) },
-            placeholder = { Text("https://your-tunnel.example/mobile-harness-update.json") },
+            placeholder = { Text("https://your-tunnel.example/mt-devkit-update.json") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),
