@@ -187,4 +187,10 @@
     <string name="ws_terminal_leave_body">“%1$s” vẫn đang chạy trong terminal.</string>
     <string name="ws_terminal_leave_stop">Dừng và quay lại</string>
     <string name="ws_terminal_leave_keep">Tiếp tục chạy</string>
+    <string name="home_greeting">Sẵn sàng xây gì hôm nay?</string>
+    <string name="home_continue">Tiếp tục</string>
+    <string name="home_provider_ok">Đã nối nhà cung cấp AI</string>
+    <string name="home_provider_off">Chưa có nhà cung cấp AI</string>
+    <string name="projects_search">Tìm dự án…</string>
+    <string name="vm_github_validating">Đang xác thực token…</string>
 </resources>

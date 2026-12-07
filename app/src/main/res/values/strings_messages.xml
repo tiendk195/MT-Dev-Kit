@@ -187,4 +187,10 @@
     <string name="ws_terminal_leave_body">“%1$s” is still running in the terminal.</string>
     <string name="ws_terminal_leave_stop">Stop and go back</string>
     <string name="ws_terminal_leave_keep">Keep running</string>
+    <string name="home_greeting">Ready to build something today?</string>
+    <string name="home_continue">Continue</string>
+    <string name="home_provider_ok">AI provider connected</string>
+    <string name="home_provider_off">No AI provider yet</string>
+    <string name="projects_search">Search projects…</string>
+    <string name="vm_github_validating">Validating token…</string>
 </resources>

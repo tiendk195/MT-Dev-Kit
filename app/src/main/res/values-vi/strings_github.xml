@@ -10,4 +10,7 @@
     <string name="github_settings_sign_in">Đăng nhập GitHub</string>
     <string name="github_settings_disconnect">Ngắt kết nối</string>
     <string name="github_settings_https_note">Dùng remote dạng HTTPS (https://github.com/…). Remote SSH (git@github.com:…) chưa được hỗ trợ.</string>
+    <string name="github_settings_token_label">Personal Access Token (quyền repo)</string>
+    <string name="github_settings_token_connect">Kết nối bằng token</string>
+    <string name="github_settings_browser_note">Thích dùng trình duyệt? Vẫn có thể đăng nhập bằng mã one-time:</string>
 </resources>

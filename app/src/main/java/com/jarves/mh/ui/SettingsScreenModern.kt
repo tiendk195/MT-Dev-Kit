@@ -131,6 +131,7 @@ fun SettingsScreen(
     onSetAppLockEnabled: (Boolean) -> Unit = {},
     onGitHubLogin: () -> Unit = {},
     onGitHubDisconnect: () -> Unit = {},
+    onGitHubTokenConnect: (String) -> Unit = {},
     onSetLanguage: (String) -> Unit = {},
     onPing: () -> Unit,
     onClearTerminal: () -> Unit,
@@ -458,13 +459,43 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
+                    var ghToken by remember { mutableStateOf("") }
+                    OutlinedTextField(
+                        value = ghToken,
+                        onValueChange = { ghToken = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.github_settings_token_label), fontSize = 12.sp) },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        enabled = state.githubAuthStatus != GitHubAuthStatus.CONNECTED,
+                        shape = RoundedCornerShape(8.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = onGitHubLogin, enabled = state.githubAuthStatus != GitHubAuthStatus.CONNECTED) {
+                        Button(
+                            onClick = {
+                                onGitHubTokenConnect(ghToken)
+                                ghToken = ""
+                            },
+                            enabled = state.githubAuthStatus != GitHubAuthStatus.CONNECTED && ghToken.isNotBlank(),
+                        ) {
+                            Text(stringResource(R.string.github_settings_token_connect))
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.github_settings_browser_note),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onGitHubLogin, enabled = state.githubAuthStatus != GitHubAuthStatus.CONNECTED) {
                             Text(stringResource(R.string.github_settings_sign_in))
                         }
                         if (state.githubAuthStatus == GitHubAuthStatus.CONNECTED) {
-                            Button(onClick = onGitHubDisconnect) {
-                                Text(stringResource(R.string.github_settings_disconnect))
+                            TextButton(onClick = onGitHubDisconnect) {
+                                Text(stringResource(R.string.github_settings_disconnect), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }

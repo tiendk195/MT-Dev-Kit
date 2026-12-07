@@ -10,4 +10,7 @@
     <string name="github_settings_sign_in">Sign in with GitHub</string>
     <string name="github_settings_disconnect">Disconnect</string>
     <string name="github_settings_https_note">Use HTTPS remote URLs (https://github.com/…). SSH remotes (git@github.com:…) are not supported.</string>
+    <string name="github_settings_token_label">Personal Access Token (repo scope)</string>
+    <string name="github_settings_token_connect">Connect with token</string>
+    <string name="github_settings_browser_note">Prefer the browser? You can still sign in with a one-time code:</string>
 </resources>

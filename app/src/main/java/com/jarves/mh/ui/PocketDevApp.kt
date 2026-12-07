@@ -69,6 +69,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -106,6 +107,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
@@ -168,10 +170,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import com.jarves.mh.ui.design.MTChip
 import com.jarves.mh.ui.design.MTGradientTitle
 import com.jarves.mh.ui.design.MTNavTab
 import com.jarves.mh.ui.design.MTNavBar
 import com.jarves.mh.ui.design.MTPrimaryButton
+import com.jarves.mh.ui.design.MTQuickAction
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -2625,6 +2629,7 @@ private fun RootScreenHost(
                     onSetAppLockEnabled = viewModel::setAppLockEnabled,
                     onGitHubLogin = viewModel::startGitHubLogin,
                     onGitHubDisconnect = viewModel::disconnectGitHub,
+                    onGitHubTokenConnect = viewModel::connectGitHubWithToken,
                     showBackupDot = !state.backupFeatureSeen,
                     onBackupOpened = viewModel::markBackupFeatureSeen,
                     onSaveProvider = { profile, key ->
@@ -3681,6 +3686,7 @@ private fun ProjectsScreen(
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
+    var projectQuery by rememberSaveable { mutableStateOf("") }
     var showGitDialog by rememberSaveable { mutableStateOf(false) }
     var showGitHubDialog by rememberSaveable { mutableStateOf(false) }
     var importExpanded by rememberSaveable { mutableStateOf(false) }
@@ -3724,40 +3730,59 @@ private fun ProjectsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                MTGradientTitle(stringResource(R.string.projects_hero_title))
-                Text(stringResource(R.string.projects_hero_desc), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MTPrimaryButton(
-                        label = stringResource(R.string.projects_quick_project),
-                        icon = Icons.Default.Chat,
-                        onClick = onCreateQuickProject,
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedButton(
-                        onClick = { showCreate = true },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                Text(
+                    text = stringResource(R.string.home_greeting),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                )
+                MTGradientTitle(stringResource(R.string.projects_hero_title), style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        MTQuickAction(
+                            label = stringResource(R.string.projects_quick_project),
+                            icon = Icons.Default.Chat,
+                            onClick = onCreateQuickProject,
+                            modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.projects_new_project),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            softWrap = false,
+                        MTQuickAction(
+                            label = stringResource(R.string.projects_new_project),
+                            icon = Icons.Default.Add,
+                            onClick = { showCreate = true },
+                            modifier = Modifier.weight(1f),
                         )
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        MTQuickAction(
+                            label = stringResource(R.string.projects_terminal),
+                            icon = Icons.Default.Terminal,
+                            onClick = { showQuickTerminal = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                        MTQuickAction(
+                            label = stringResource(R.string.projects_zip_file),
+                            icon = Icons.Default.UploadFile,
+                            onClick = { importZipLauncher.launch("*/*") },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MTChip(
+                        label = when (state.githubAuthStatus) {
+                            GitHubAuthStatus.CONNECTED -> stringResource(R.string.github_settings_connected, state.githubLogin ?: "")
+                            else -> stringResource(R.string.github_settings_disconnected)
+                        },
+                        selected = state.githubAuthStatus == GitHubAuthStatus.CONNECTED,
+                    )
+                    MTChip(
+                        label = when (state.apiPingStatus) {
+                            ApiPingStatus.OK -> stringResource(R.string.home_provider_ok)
+                            else -> stringResource(R.string.home_provider_off)
+                        },
+                        selected = state.apiPingStatus == ApiPingStatus.OK,
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 val isImportExpanded = importExpanded || state.projectImporting || state.gitCloneRunning
@@ -3872,6 +3897,64 @@ private fun ProjectsScreen(
                     }
                 }
             }
+            item {
+                OutlinedTextField(
+                    value = projectQuery,
+                    onValueChange = { projectQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.projects_search), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                )
+            }
+            if (projectQuery.isBlank() && projects.size > 1) {
+                item {
+                    Column {
+                        Text(
+                            stringResource(R.string.home_continue),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            items(projects.take(5), key = { "rail-" + it.id }) { project ->
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                    modifier = Modifier
+                                        .width(148.dp)
+                                        .clickable { onOpen(project) },
+                                ) {
+                                    Column(Modifier.padding(11.dp)) {
+                                        Icon(
+                                            if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Folder,
+                                            contentDescription = null,
+                                            tint = if (project.type == ProjectType.ANDROID) PocketGreen else PocketOrange,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.height(7.dp))
+                                        Text(
+                                            project.name,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            project.language,
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             item { Text(stringResource(R.string.projects_your_projects), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
             if (projects.isEmpty()) {
                 item {
@@ -3921,7 +4004,7 @@ private fun ProjectsScreen(
                     }
                 }
             } else {
-                items(projects, key = { it.id }) { project ->
+                items(projects.filter { it.name.contains(projectQuery, ignoreCase = true) }, key = { it.id }) { project ->
                     ProjectCard(
                         project = project,
                         taskRunning = state.isRunning && state.activeProject?.id == project.id,

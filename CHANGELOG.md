@@ -3,6 +3,23 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- Rebuilt Projects screen as a home dashboard: greeting, 2×2 quick-action
+  grid (quick project, new project, terminal, import ZIP), live GitHub and
+  provider status chips, a "Continue" rail of recent projects, and project
+  search.
+- GitHub connects with a Personal Access Token (AntiGem-style): paste the
+  token, it is validated against the GitHub API, stored in the Android
+  Keystore, and handed to the official gh CLI — no browser code dance.
+  The one-time-code browser flow stays as an alternative.
+
+### Fixed
+- Vietnamese rendering: the app now uses a single typeface (Inter, full
+  Vietnamese coverage) everywhere instead of mixing three families whose
+  glyphs did not all cover Vietnamese.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

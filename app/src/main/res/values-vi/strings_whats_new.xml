@@ -6,8 +6,8 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Giao diện mới: Terminal Sunset — hình học sắc nét, typography mới, điểm nhấn gradient.</item>
-        <item>Thanh điều hướng dưới hoàn toàn mới và màn hình Projects được thiết kế lại.</item>
-        <item>Tích hợp sẵn font Space Grotesk, Inter và JetBrains Mono.</item>
+        <item>Dashboard trang chủ: lưới thao tác nhanh, dự án gần đây và tìm kiếm dự án.</item>
+        <item>GitHub kết nối bằng Personal Access Token — dán, xác thực, xong.</item>
+        <item>Một font duy nhất (Inter) — tiếng Việt hiển thị hoàn hảo ở mọi nơi.</item>
     </string-array>
 </resources>

@@ -3870,6 +3870,62 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * AntiGem-style connection: validate a Personal Access Token, keep it in
+     * the Keystore vault, and hand it to the official gh CLI in the runtime.
+     * This bypasses the device-code browser dance entirely.
+     */
+    fun connectGitHubWithToken(token: String) {
+        val trimmed = token.trim()
+        if (trimmed.isBlank()) return
+        if (_state.value.githubAuthStatus == GitHubAuthStatus.STARTING) return
+        _state.update { it.copy(githubAuthStatus = GitHubAuthStatus.STARTING, githubMessage = str(R.string.vm_github_validating)) }
+        startGitHubForegroundOperation()
+        githubAuthJob = viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val account = com.jarves.mh.network.GitHubClient(getApplication()).account(trimmed)
+                        vault.put(LEGACY_GITHUB_TOKEN_KEY, trimmed)
+                        val (exit, output) = runGitHubCli(
+                            listOf("auth", "login", "--hostname", "github.com", "--git-protocol", "https", "--with-token", "--insecure-storage"),
+                            stdin = trimmed,
+                        )
+                        check(exit == 0) {
+                            output.lineSequence().lastOrNull { it.isNotBlank() } ?: str(R.string.vm_github_signin_failed)
+                        }
+                        runCatching { runGitHubCli(listOf("auth", "setup-git")) }
+                        account.login
+                    }
+                }
+                result.onSuccess { login ->
+                    preferences.githubLogin = login
+                    _state.update {
+                        it.copy(
+                            githubAuthStatus = GitHubAuthStatus.CONNECTED,
+                            githubLogin = login,
+                            githubUserCode = null,
+                            githubVerificationUri = null,
+                            githubMessage = str(R.string.vm_github_connected_as, login),
+                        )
+                    }
+                    refreshGitHubRepositories()
+                }.onFailure { error ->
+                    vault.remove(LEGACY_GITHUB_TOKEN_KEY)
+                    _state.update {
+                        it.copy(
+                            githubAuthStatus = GitHubAuthStatus.ERROR,
+                            githubMessage = error.message?.take(240) ?: str(R.string.vm_github_signin_failed),
+                        )
+                    }
+                }
+            } finally {
+                stopGitHubForegroundOperation()
+                githubAuthJob = null
+            }
+        }
+    }
+
     fun generateNewGitHubCode() {
         githubAuthProcess?.destroy()
         githubAuthJob?.cancel()
@@ -3925,7 +3981,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     val output = runGitHubCli(command)
                     check(output.first == 0) { output.second.lineSequence().lastOrNull { it.isNotBlank() } ?: str(R.string.vm_github_logout_failed) }
-                }
+                }.also { vault.remove(LEGACY_GITHUB_TOKEN_KEY) }
             }
             result.onSuccess {
                 preferences.githubLogin = ""
@@ -3974,7 +4030,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         "BROWSER" to "/bin/false",
     )
 
-    private fun runGitHubCli(arguments: List<String>): Pair<Int, String> {
+    private fun runGitHubCli(arguments: List<String>, stdin: String? = null): Pair<Int, String> {
         check(installer.isGitHubCliInstalled()) { str(R.string.vm_github_cli_missing) }
         val runtime = installer.installedRuntime()
         val outputFile = File(getApplication<Application>().cacheDir, "github-cli-${System.nanoTime()}.log")
@@ -3989,6 +4045,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 guestWorkspacePath = "/workspace/github-auth",
                 outputFile = outputFile,
             )
+            stdin?.let { secret ->
+                process.outputStream.use { it.write(secret.toByteArray()) }
+            }
             val exit = process.waitFor()
             exit to sanitizeTerminalOutput(outputFile.readTailText(MAX_PROCESS_OUTPUT_BYTES)).trim()
         } finally {

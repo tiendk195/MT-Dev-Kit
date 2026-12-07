@@ -34,7 +34,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jarves.mh.ui.theme.JetBrainsMono
 import com.jarves.mh.ui.theme.PocketBlue
 import com.jarves.mh.ui.theme.PocketOrange
 
@@ -109,7 +108,7 @@ fun MTChip(
     ) {
         Text(
             text = label,
-            fontFamily = JetBrainsMono,
+            fontFamily = com.jarves.mh.ui.theme.AppFont,
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -119,6 +118,39 @@ fun MTChip(
 }
 
 data class MTNavTab(val labelRes: Int, val icon: ImageVector, val badge: Boolean = false)
+
+/** Square quick-action tile for the home dashboard. */
+@Composable
+fun MTQuickAction(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        modifier = modifier.clickable(onClick = onClick),
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.height(7.dp))
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
+    }
+}
 
 /**
  * Custom bottom navigation: hairline top edge, animated pill indicator behind
@@ -178,7 +210,7 @@ fun MTNavBar(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = labelOf(index),
-                        fontFamily = JetBrainsMono,
+                        fontFamily = com.jarves.mh.ui.theme.AppFont,
                         fontSize = 10.sp,
                         fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
                         color = contentColor,
