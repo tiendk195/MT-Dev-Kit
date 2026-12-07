@@ -69,3 +69,6 @@ dist/update-test/
 keystore.jks
 *.jks
 test-secrets.properties
+
+# Local design-tool working folder (not part of the site)
+docs/.taste-skill/
