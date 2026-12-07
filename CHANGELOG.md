@@ -3,6 +3,18 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.3.0] - 2026-12-07
+
+### Added
+- New visual identity, "Terminal Sunset": developer-precision geometry
+  (tight radii, hairline borders) replacing the soft Material rounding.
+- Custom type system: Space Grotesk for titles, Inter for body, JetBrains
+  Mono for labels and chips (bundled, OFL licensed).
+- Custom bottom navigation with an animated pill indicator and mono labels.
+- Projects screen: gradient hero title, gradient primary button, hairline
+  project cards. Theme colors, dark/light schemes, and all four palettes keep
+  working; every feature is unchanged.
+
 ## [1.2.1] - 2026-12-07
 
 ### Added

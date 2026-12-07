@@ -54,3 +54,5 @@ NDK 28.2.13676358, submodules checked out).
 - Licensed under the [MIT License](LICENSE); the upstream copyright notice is retained.
 - "Claude" and "Claude Code" are trademarks of Anthropic, PBC; the CLI is downloaded
   from Anthropic's official endpoints and remains governed by its own license terms.
+- Bundled typefaces: Space Grotesk, Inter, and JetBrains Mono, each under the
+  SIL Open Font License 1.1.

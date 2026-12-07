@@ -186,6 +186,8 @@ fun PocketTheme(themeMode: AppThemeMode = AppThemeMode.SYSTEM, content: @Composa
     val palette = ActiveThemePalette.current
     MaterialTheme(
         colorScheme = if (isDark) palette.darkColors else palette.lightColors,
+        typography = mtTypography(),
+        shapes = MTShapes,
         content = content,
     )
 }

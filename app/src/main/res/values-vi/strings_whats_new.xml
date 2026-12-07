@@ -6,8 +6,8 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Bản phát hành mới giờ sẽ thông báo cho bạn — thông báo kèm danh sách thay đổi.</item>
-        <item>Hộp thoại cập nhật trong app hiển thị changelog của từng phiên bản.</item>
-        <item>Việc kiểm tra cập nhật không còn "ngủ quên" bản mới sau một lần kiểm tra thất bại.</item>
+        <item>Giao diện mới: Terminal Sunset — hình học sắc nét, typography mới, điểm nhấn gradient.</item>
+        <item>Thanh điều hướng dưới hoàn toàn mới và màn hình Projects được thiết kế lại.</item>
+        <item>Tích hợp sẵn font Space Grotesk, Inter và JetBrains Mono.</item>
     </string-array>
 </resources>
