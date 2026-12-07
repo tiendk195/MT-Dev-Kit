@@ -184,4 +184,5 @@
     <string name="ws_git_no_diff">Tệp này không có diff dạng văn bản.</string>
     <string name="ws_git_diff_failed">Không thể tải Git diff của tệp này.</string>
     <string name="ws_git_diff_truncated">Diff quá dài để hiển thị toàn bộ.</string>
+    <string name="voice_input_hint">Nói để nhập</string>
 </resources>

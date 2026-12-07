@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GitHub connection (gh CLI in the runtime) -->
+    <string name="github_settings_title">GitHub</string>
+    <string name="github_settings_disconnected">Chưa kết nối</string>
+    <string name="github_settings_starting">Đang chuẩn bị đăng nhập…</string>
+    <string name="github_settings_awaiting">Đang chờ bạn hoàn tất trong trình duyệt</string>
+    <string name="github_settings_connected">Đã kết nối với %1$s</string>
+    <string name="github_settings_desc">Đăng nhập bằng tài khoản GitHub cá nhân để các phiên agent và terminal có thể clone repository của bạn và đẩy thay đổi bằng Git qua HTTPS.</string>
+    <string name="github_settings_sign_in">Đăng nhập GitHub</string>
+    <string name="github_settings_disconnect">Ngắt kết nối</string>
+    <string name="github_settings_https_note">Dùng remote dạng HTTPS (https://github.com/…). Remote SSH (git@github.com:…) chưa được hỗ trợ.</string>
+</resources>

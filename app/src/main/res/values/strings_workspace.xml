@@ -184,4 +184,5 @@
     <string name="ws_git_no_diff">This file has no text diff.</string>
     <string name="ws_git_diff_failed">Could not load this file’s Git diff.</string>
     <string name="ws_git_diff_truncated">The diff is too long to show in full.</string>
+    <string name="voice_input_hint">Speak to type</string>
 </resources>

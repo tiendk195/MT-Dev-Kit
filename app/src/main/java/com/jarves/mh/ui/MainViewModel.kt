@@ -304,6 +304,8 @@ data class AppUiState(
     val provider: ProviderProfile = ProviderProfile(ProviderKind.ANTHROPIC),
     val activeApiKeyName: String? = null,
     val themeMode: com.jarves.mh.ui.theme.AppThemeMode = com.jarves.mh.ui.theme.AppThemeMode.DARK,
+    val paletteId: String = "sunset",
+    val appLockEnabled: Boolean = false,
     val languageCode: String = "system",
     val apiPingStatus: ApiPingStatus = ApiPingStatus.IDLE,
     val apiPingMessage: String? = null,
@@ -525,6 +527,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             antigravityEffort = preferences.antigravityEffort,
             themeMode = runCatching { com.jarves.mh.ui.theme.AppThemeMode.valueOf(preferences.themeMode.uppercase()) }
                 .getOrDefault(com.jarves.mh.ui.theme.AppThemeMode.DARK),
+            paletteId = preferences.themePalette,
+            appLockEnabled = preferences.appLockEnabled,
             languageCode = preferences.languageCode,
             projects = preferences.loadProjects(),
             githubAuthStatus = GitHubAuthStatus.DISCONNECTED,
@@ -539,6 +543,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             backupFeatureSeen = preferences.backupFeatureSeen,
         ),
     ).also {
+        // Set the active palette before the first composition reads the base colors.
+        com.jarves.mh.ui.theme.ActiveThemePalette.set(
+            com.jarves.mh.ui.theme.ThemePalette.entries
+                .firstOrNull { it.storageId == preferences.themePalette }
+                ?: com.jarves.mh.ui.theme.ThemePalette.SUNSET,
+        )
         if (!preferences.onboardingComplete) preferences.whatsNewSeenVersionCode = BuildConfig.VERSION_CODE
     }
 
@@ -2138,6 +2148,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: com.jarves.mh.ui.theme.AppThemeMode) {
         preferences.themeMode = mode.name.lowercase()
         _state.update { it.copy(themeMode = mode) }
+    }
+
+    fun setThemePalette(id: String) {
+        val palette = com.jarves.mh.ui.theme.ThemePalette.entries
+            .firstOrNull { it.storageId == id } ?: return
+        preferences.themePalette = id
+        com.jarves.mh.ui.theme.ActiveThemePalette.set(palette)
+        _state.update { it.copy(paletteId = id) }
+    }
+
+    val appLockEnabled: Boolean
+        get() = preferences.appLockEnabled
+
+    fun setAppLockEnabled(enabled: Boolean) {
+        preferences.appLockEnabled = enabled
+        _state.update { it.copy(appLockEnabled = enabled) }
     }
 
     fun setLanguage(code: String) {
@@ -3914,6 +3940,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(githubAuthStatus = GitHubAuthStatus.DISCONNECTED, githubLogin = null) }
         } else {
             preferences.githubLogin = login
+            // Make gh the global git credential helper so every agent and
+            // terminal session can clone private repos and push (HTTPS only).
+            runCatching { runGitHubCli(listOf("auth", "setup-git")) }
             _state.update {
                 it.copy(
                     githubAuthStatus = GitHubAuthStatus.CONNECTED,

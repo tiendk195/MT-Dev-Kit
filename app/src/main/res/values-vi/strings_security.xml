@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App lock (biometric / device credential) -->
+    <string name="lock_settings_title">Khóa ứng dụng</string>
+    <string name="lock_settings_subtitle">Vân tay hoặc mã PIN máy khi mở app</string>
+    <string name="lock_settings_toggle">Khóa app khi thoát ra nền</string>
+    <string name="lock_settings_desc">Khi MT Dev Kit chuyển sang nền, màn hình khóa sẽ xuất hiện và yêu cầu vân tay hoặc mã PIN của máy để mở lại.</string>
+    <string name="lock_title">MT Dev Kit đang bị khóa</string>
+    <string name="lock_subtitle">Mở khóa để tiếp tục</string>
+    <string name="lock_unlock">Mở khóa</string>
+    <string name="lock_unavailable">Máy này chưa thiết lập vân tay hay mã khóa màn hình nên không dùng được khóa ứng dụng.</string>
+    <string name="lock_prompt_title">Mở khóa MT Dev Kit</string>
+    <string name="lock_prompt_subtitle">Xác nhận vân tay hoặc mã PIN của máy</string>
+</resources>

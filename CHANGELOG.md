@@ -3,6 +3,18 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.2.0] - 2026-12-07
+
+### Added
+- Theme library: Sunset, Ocean, Terminal, and Sakura palettes, each with dark
+  and light schemes (Settings → Appearance).
+- Voice input in the agent chat: tap the mic, speak, review, then send.
+- App lock: optional fingerprint / device-PIN gate when the app is backgrounded
+  (Settings → App lock).
+- GitHub section in Settings with connection status, sign-in, and disconnect;
+  once connected, `gh` becomes the global git credential helper so agent and
+  terminal sessions can clone private repositories and push over HTTPS.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

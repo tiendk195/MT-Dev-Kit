@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GitHub connection (gh CLI in the runtime) -->
+    <string name="github_settings_title">GitHub</string>
+    <string name="github_settings_disconnected">Not connected</string>
+    <string name="github_settings_starting">Preparing sign-in…</string>
+    <string name="github_settings_awaiting">Waiting for you to finish in the browser</string>
+    <string name="github_settings_connected">Connected as %1$s</string>
+    <string name="github_settings_desc">Sign in with your personal GitHub account to let agent and terminal sessions clone your repositories and push changes using Git over HTTPS.</string>
+    <string name="github_settings_sign_in">Sign in with GitHub</string>
+    <string name="github_settings_disconnect">Disconnect</string>
+    <string name="github_settings_https_note">Use HTTPS remote URLs (https://github.com/…). SSH remotes (git@github.com:…) are not supported.</string>
+</resources>

@@ -180,6 +180,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -2510,6 +2511,7 @@ private fun RootScreenHost(
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
     var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
     var walkthroughFocusProvider by rememberSaveable { mutableStateOf(false) }
+    val activityContext = LocalContext.current
 
     if (state.showWhatsNew) {
         WhatsNewDialog(onDismiss = viewModel::dismissWhatsNew)
@@ -2623,6 +2625,9 @@ private fun RootScreenHost(
                     onOpenMcpServers = onOpenMcpServers,
                     focusProviderSection = walkthroughFocusProvider,
                     onOpenWalkthrough = viewModel::showWalkthrough,
+                    onSetAppLockEnabled = viewModel::setAppLockEnabled,
+                    onGitHubLogin = viewModel::startGitHubLogin,
+                    onGitHubDisconnect = viewModel::disconnectGitHub,
                     showBackupDot = !state.backupFeatureSeen,
                     onBackupOpened = viewModel::markBackupFeatureSeen,
                     onSaveProvider = { profile, key ->
@@ -2631,6 +2636,10 @@ private fun RootScreenHost(
                     onDiscoverModels = viewModel::discoverModels,
                     onValidateProvider = viewModel::validateProvider,
                     onSetThemeMode = viewModel::setThemeMode,
+                    onSetPalette = { id ->
+                        viewModel.setThemePalette(id)
+                        (activityContext as? android.app.Activity)?.recreate()
+                    },
                     onSetLanguage = viewModel::setLanguage,
                     onPing = viewModel::pingApi,
                     onClearTerminal = viewModel::clearTerminal,
@@ -6681,6 +6690,18 @@ private fun ChatTab(
                                 }
                             },
                         )
+
+                        rememberVoiceInputLauncher { spoken ->
+                            prompt = if (prompt.isBlank()) spoken else "${prompt.trimEnd()} $spoken"
+                        }?.let { startVoice ->
+                            IconButton(onClick = startVoice) {
+                                Icon(
+                                    imageVector = Icons.Default.Mic,
+                                    contentDescription = stringResource(R.string.voice_input_hint),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
 
                         Spacer(Modifier.width(4.dp))
 

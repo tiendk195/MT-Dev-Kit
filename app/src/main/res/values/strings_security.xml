@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App lock (biometric / device credential) -->
+    <string name="lock_settings_title">App lock</string>
+    <string name="lock_settings_subtitle">Fingerprint or device PIN on open</string>
+    <string name="lock_settings_toggle">Lock the app when you switch away</string>
+    <string name="lock_settings_desc">The lock appears when MT Dev Kit goes to the background and requires biometrics or your device PIN to open.</string>
+    <string name="lock_title">MT Dev Kit is locked</string>
+    <string name="lock_subtitle">Unlock to continue</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_unavailable">No fingerprint or screen lock is set up on this device, so the app lock cannot be used.</string>
+    <string name="lock_prompt_title">Unlock MT Dev Kit</string>
+    <string name="lock_prompt_subtitle">Confirm your fingerprint or device PIN</string>
+</resources>

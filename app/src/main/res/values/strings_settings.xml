@@ -116,4 +116,9 @@
     <string name="provider_custom_headers_help">Optional. Enter one Name: Value pair per line.</string>
     <string name="provider_custom_headers_invalid">Enter one Name: Value pair per line and use each name once.</string>
     <string name="st_effort_extra_high">Extra high</string>
+    <!-- Color palettes (ThemePalette) -->
+    <string name="st_palette_sunset">Sunset</string>
+    <string name="st_palette_ocean">Ocean</string>
+    <string name="st_palette_terminal">Terminal</string>
+    <string name="st_palette_sakura">Sakura</string>
 </resources>

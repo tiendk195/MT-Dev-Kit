@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Switch
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -115,7 +117,7 @@ import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketOrange
 import kotlinx.coroutines.launch
 
-private enum class SettingsSection { APPEARANCE, LANGUAGE, TOOLS, RUNTIME, DIAGNOSTICS, BACKUP, UPDATE_CHANNEL }
+private enum class SettingsSection { APPEARANCE, LANGUAGE, SECURITY, GITHUB, TOOLS, RUNTIME, DIAGNOSTICS, BACKUP, UPDATE_CHANNEL }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -125,6 +127,10 @@ fun SettingsScreen(
     onDiscoverModels: suspend (ProviderProfile, String) -> ModelDiscoveryResult,
     onValidateProvider: suspend (ProviderProfile, String, List<DiscoveredModel>) -> ConnectionValidation,
     onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetPalette: (String) -> Unit = {},
+    onSetAppLockEnabled: (Boolean) -> Unit = {},
+    onGitHubLogin: () -> Unit = {},
+    onGitHubDisconnect: () -> Unit = {},
     onSetLanguage: (String) -> Unit = {},
     onPing: () -> Unit,
     onClearTerminal: () -> Unit,
@@ -293,6 +299,13 @@ fun SettingsScreen(
                         ModernThemeChoice(stringResource(R.string.theme_light), Icons.Default.LightMode, state.themeMode == AppThemeMode.LIGHT, { onSetThemeMode(AppThemeMode.LIGHT) }, Modifier.weight(1f))
                         ModernThemeChoice(stringResource(R.string.theme_system), Icons.Default.PhoneAndroid, state.themeMode == AppThemeMode.SYSTEM, { onSetThemeMode(AppThemeMode.SYSTEM) }, Modifier.weight(1f))
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PaletteChip(stringResource(R.string.st_palette_sunset), 0xFFFF8A5B, 0xFFF27DA8, 0xFFB98BFF, state.paletteId == "sunset", { onSetPalette("sunset") }, Modifier.weight(1f))
+                        PaletteChip(stringResource(R.string.st_palette_ocean), 0xFF38BDF8, 0xFF7DA7FF, 0xFF818CF8, state.paletteId == "ocean", { onSetPalette("ocean") }, Modifier.weight(1f))
+                        PaletteChip(stringResource(R.string.st_palette_terminal), 0xFF22C55E, 0xFFA3E635, 0xFF2DD4BF, state.paletteId == "terminal", { onSetPalette("terminal") }, Modifier.weight(1f))
+                        PaletteChip(stringResource(R.string.st_palette_sakura), 0xFFF9A8D4, 0xFFF472B6, 0xFFC4B5FD, state.paletteId == "sakura", { onSetPalette("sakura") }, Modifier.weight(1f))
+                    }
                 }
             }
 
@@ -386,6 +399,81 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+            }
+
+            item {
+                val canAuthenticate = androidx.biometric.BiometricManager.from(context).canAuthenticate(
+                    androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                        androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+                ) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+                SettingsAccordion(
+                    title = stringResource(R.string.lock_settings_title),
+                    subtitle = stringResource(R.string.lock_settings_subtitle),
+                    icon = Icons.Default.Lock,
+                    expanded = expanded == SettingsSection.SECURITY,
+                    onClick = { toggle(SettingsSection.SECURITY) },
+                ) {
+                    if (canAuthenticate) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onSetAppLockEnabled(!state.appLockEnabled) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.lock_settings_toggle), fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                Text(
+                                    stringResource(R.string.lock_settings_desc),
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(checked = state.appLockEnabled, onCheckedChange = { onSetAppLockEnabled(it) })
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.lock_unavailable),
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item {
+                SettingsAccordion(
+                    title = stringResource(R.string.github_settings_title),
+                    subtitle = when (state.githubAuthStatus) {
+                        GitHubAuthStatus.CONNECTED -> stringResource(R.string.github_settings_connected, state.githubLogin ?: "")
+                        GitHubAuthStatus.AWAITING_USER -> stringResource(R.string.github_settings_awaiting)
+                        GitHubAuthStatus.STARTING -> stringResource(R.string.github_settings_starting)
+                        else -> stringResource(R.string.github_settings_disconnected)
+                    },
+                    icon = Icons.Default.Code,
+                    expanded = expanded == SettingsSection.GITHUB,
+                    onClick = { toggle(SettingsSection.GITHUB) },
+                ) {
+                    Text(
+                        stringResource(R.string.github_settings_desc),
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onGitHubLogin, enabled = state.githubAuthStatus != GitHubAuthStatus.CONNECTED) {
+                            Text(stringResource(R.string.github_settings_sign_in))
+                        }
+                        if (state.githubAuthStatus == GitHubAuthStatus.CONNECTED) {
+                            Button(onClick = onGitHubDisconnect) {
+                                Text(stringResource(R.string.github_settings_disconnect))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.github_settings_https_note),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -1129,6 +1217,26 @@ private fun ModernThemeChoice(title: String, icon: ImageVector, selected: Boolea
             Icon(icon, title, Modifier.size(20.dp), tint = if (selected) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(5.dp))
             Text(title, fontSize = 12.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        }
+    }
+}
+
+@Composable
+private fun PaletteChip(title: String, accent: Long, accent2: Long, accent3: Long, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(vertical = 11.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.size(10.dp).background(Color(accent), CircleShape))
+                Box(Modifier.size(10.dp).background(Color(accent2), CircleShape))
+                Box(Modifier.size(10.dp).background(Color(accent3), CircleShape))
+            }
+            Spacer(Modifier.height(5.dp))
+            Text(title, fontSize = 11.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
         }
     }
 }

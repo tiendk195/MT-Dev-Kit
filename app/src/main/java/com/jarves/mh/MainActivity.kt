@@ -3,11 +3,11 @@ package com.jarves.mh
 import android.content.Context
 import android.os.Bundle
 import android.content.ComponentCallbacks2
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +18,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.LayoutDirection.Ltr
 import androidx.compose.ui.unit.LayoutDirection.Rtl
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jarves.mh.ui.AppLock
+import com.jarves.mh.ui.AppLockScreen
 import com.jarves.mh.ui.AppStrings
 import com.jarves.mh.ui.LocaleHelper
 import com.jarves.mh.ui.MainViewModel
@@ -28,7 +33,7 @@ import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketTheme
 import kotlinx.coroutines.delay
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private var appliedLanguageCode: String? = null
 
     // Apply the in-app language to the Activity itself, not only to the Compose tree:
@@ -39,6 +44,14 @@ class MainActivity : ComponentActivity() {
     }
     private val mainViewModel: MainViewModel by viewModels()
     private var inRecovery = false
+
+    init {
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                if (mainViewModel.appLockEnabled) AppLock.lock()
+            }
+        })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashGuard.install(this)
@@ -81,8 +94,12 @@ class MainActivity : ComponentActivity() {
                 LocalLayoutDirection provides layoutDirection,
                 LocalActivityResultRegistryOwner provides this,
             ) {
+                val appLocked by AppLock.locked.collectAsStateWithLifecycle()
                 PocketTheme(themeMode = state.themeMode) {
-                    PocketDevApp(vm)
+                    Box {
+                        PocketDevApp(vm)
+                        if (appLocked) AppLockScreen()
+                    }
                 }
             }
         }

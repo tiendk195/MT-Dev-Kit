@@ -144,6 +144,16 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getString("theme_mode", "dark") ?: "dark"
         set(value) { preferences.edit().putString("theme_mode", value).apply() }
 
+    /** Color palette id, one of ThemePalette.storageId. */
+    var themePalette: String
+        get() = preferences.getString("theme_palette", "sunset") ?: "sunset"
+        set(value) { preferences.edit().putString("theme_palette", value).apply() }
+
+    /** Whether the app requires biometric/credential unlock after backgrounding. */
+    var appLockEnabled: Boolean
+        get() = preferences.getBoolean("app_lock_enabled", false)
+        set(value) { preferences.edit().putBoolean("app_lock_enabled", value).apply() }
+
     var languageCode: String
         get() = preferences.getString("language_code", "system") ?: "system"
         set(value) { preferences.edit().putString("language_code", value).apply() }

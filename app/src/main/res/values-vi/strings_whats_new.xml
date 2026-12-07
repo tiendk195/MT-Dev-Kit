@@ -6,8 +6,9 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Mới: hướng dẫn từng bước khi mới dùng — mở lại bất cứ lúc nào bằng biểu tượng 💡 trên thanh trên.</item>
-        <item>Hướng dẫn cho biết cách kết nối nhà cung cấp AI và lấy API key ở đâu cho từng nhà cung cấp.</item>
-        <item>Ngôn ngữ mới: toàn bộ giao diện đã có bản dịch tiếng Việt.</item>
+        <item>Bốn bộ màu: Sunset, Ocean, Terminal và Sakura — chọn trong Cài đặt → Giao diện.</item>
+        <item>Nhập liệu bằng giọng nói trong chat: chạm mic, nói, xem lại rồi gửi.</item>
+        <item>Khóa ứng dụng bằng vân tay hoặc mã PIN máy (Cài đặt → Khóa ứng dụng).</item>
+        <item>Đăng nhập GitHub chuyển vào Cài đặt; agent đã kết nối có thể clone và push repository của bạn.</item>
     </string-array>
 </resources>

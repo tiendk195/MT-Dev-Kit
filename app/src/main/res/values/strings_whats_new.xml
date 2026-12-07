@@ -6,8 +6,9 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>New: step-by-step onboarding walkthrough — open it anytime with the 💡 icon in the top bar.</item>
-        <item>The walkthrough shows how to connect an AI provider and where to get an API key for each one.</item>
-        <item>New language: full Vietnamese translation for the entire interface.</item>
+        <item>Four color themes: Sunset, Ocean, Terminal, and Sakura — pick one in Settings → Appearance.</item>
+        <item>Voice input in chat: tap the mic, speak, review, then send.</item>
+        <item>Optional app lock with fingerprint or device PIN (Settings → App lock).</item>
+        <item>GitHub sign-in moved into Settings; connected agents can clone and push your repositories.</item>
     </string-array>
 </resources>
