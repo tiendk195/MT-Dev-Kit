@@ -2,6 +2,8 @@
 
 **The complete autonomous AI development workspace for Android — under the MT brand.**
 
+🌐 **Website:** <https://tiendk195.github.io/MT-Dev-Kit/>
+
 Chat with coding agents, edit projects, run real Linux commands, and preview live web
 servers — all directly on your phone, no root required.
 
