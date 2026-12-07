@@ -178,7 +178,7 @@ internal class UsageScan(private val onUsage: (Long, Long, Long) -> Unit) {
                             runCatching {
                                 val usage = JSONObject(objectText)
                                 val cached = usage.optLong("cache_read_input_tokens") +
-                                    usage.optJSONObject("prompt_tokens_details")?.optLong("cached_tokens") ?: 0L
+                                    (usage.optJSONObject("prompt_tokens_details")?.optLong("cached_tokens") ?: 0L)
                                 onUsage(
                                     usage.optLong("input_tokens") + usage.optLong("prompt_tokens"),
                                     usage.optLong("output_tokens") + usage.optLong("completion_tokens"),

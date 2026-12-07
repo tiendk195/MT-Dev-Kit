@@ -58,7 +58,8 @@ object AppLock {
      */
     fun isBiometricAvailable(context: Context): Boolean = when {
         Build.VERSION.SDK_INT >= 29 ->
-            BiometricManager.from(context).canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
+            context.getSystemService(BiometricManager::class.java)
+                ?.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
         else -> runCatching {
             val fingerprint = context.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager
             fingerprint?.isHardwareDetected == true && fingerprint.hasEnrolledFingerprints()
