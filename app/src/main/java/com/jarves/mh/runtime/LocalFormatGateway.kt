@@ -167,6 +167,12 @@ internal class LocalFormatGateway(
                 .put("input", arguments))
         }
         val usage = source.optJSONObject("usage") ?: JSONObject()
+        val cachedFromOpenAi = usage.optJSONObject("prompt_tokens_details")?.optLong("cached_tokens") ?: 0L
+        ReplyUsageRegistry.record(
+            usage.optLong("prompt_tokens"),
+            usage.optLong("completion_tokens"),
+            cachedFromOpenAi,
+        )
         return JSONObject().put("id", source.optString("id").ifBlank { "msg_${UUID.randomUUID()}" })
             .put("type", "message").put("role", "assistant").put("model", model)
             .put("content", content).put("stop_reason", if (calls.length() > 0) "tool_use" else "end_turn")

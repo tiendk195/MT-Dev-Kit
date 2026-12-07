@@ -88,6 +88,7 @@ class DshRuntimeBridge(
 
         var skillSession: AgentSkillSession? = null
         var openRouterGateway: OpenRouterRoutingGateway? = null
+        var usageProxy: UsageProxyGateway? = null
         runCatching {
             RuntimeTaskController.stopAction = {
                 userStopRequested = true
@@ -114,10 +115,17 @@ class DshRuntimeBridge(
                 provider.kind == ProviderKind.LLM_ROUTER && provider.openRouterProviders.isNotEmpty()
             ) OpenRouterRoutingGateway(provider, secret).start() else null
             val route = withOpenCodeGoSession(
-                if (openRouterGateway != null && baseRoute.custom != null) {
+                (if (openRouterGateway != null && baseRoute.custom != null) {
                     baseRoute.copy(custom = baseRoute.custom.copy(baseUrl = openRouterGateway!!.url))
                 } else {
                     baseRoute
+                }).let { route ->
+                    // Route custom endpoints through the local usage proxy so reply
+                    // stats work for harnesses that do not report tokens themselves.
+                    route.custom?.let { custom ->
+                        UsageProxyGateway(custom.baseUrl).start().also { usageProxy = it }
+                            .let { proxy -> route.copy(custom = custom.copy(baseUrl = proxy.url)) }
+                    } ?: route
                 },
                 provider,
                 // dsh starts a fresh process per turn; the project is this app's conversation.
@@ -246,6 +254,7 @@ class DshRuntimeBridge(
         }
         skillSession?.close()
         openRouterGateway?.close()
+        usageProxy?.close()
         activeProcess = null
         activeSessionId = null
         RuntimeTaskController.stopAction = null

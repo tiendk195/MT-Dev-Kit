@@ -405,10 +405,7 @@ fun SettingsScreen(
             }
 
             item {
-                val canAuthenticate = androidx.biometric.BiometricManager.from(context).canAuthenticate(
-                    androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                        androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-                ) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+                val canAuthenticate = AppLock.isBiometricAvailable(context)
                 SettingsAccordion(
                     title = stringResource(R.string.lock_settings_title),
                     subtitle = stringResource(R.string.lock_settings_subtitle),

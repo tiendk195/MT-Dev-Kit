@@ -6,7 +6,7 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Thống kê phản hồi giờ phủ cả DeepSeek Harness — cùng thanh token và bảng chi tiết.</item>
-        <item>Parser chấp nhận cả định dạng token OpenAI lẫn Anthropic.</item>
+        <item>Đã sửa lỗi crash khi mở trình chọn tệp.</item>
+        <item>Thống kê phản hồi hoạt động cả trên DeepSeek Harness qua proxy usage cục bộ.</item>
     </string-array>
 </resources>

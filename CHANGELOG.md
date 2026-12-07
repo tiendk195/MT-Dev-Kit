@@ -3,6 +3,21 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.5.2] - 2026-12-07
+
+### Fixed
+- Crash when opening the file picker ("Can only use lower 16 bits for
+  requestCode"): MainActivity is back to ComponentActivity and the app lock
+  now uses the framework biometric prompt directly, so the androidx.biometric
+  FragmentActivity requirement is gone.
+
+### Added
+- Reply usage now reaches DeepSeek Harness sessions through a local
+  pass-through usage proxy: requests to custom OpenAI-compatible endpoints
+  are forwarded untouched while their usage objects are recorded, so the
+  token bar and Reply details work even when the harness does not report
+  tokens itself.
+
 ## [1.5.1] - 2026-12-07
 
 ### Fixed

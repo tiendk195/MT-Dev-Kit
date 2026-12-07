@@ -3,6 +3,7 @@ package com.jarves.mh
 import android.content.Context
 import android.os.Bundle
 import android.content.ComponentCallbacks2
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,7 +19,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.LayoutDirection.Ltr
 import androidx.compose.ui.unit.LayoutDirection.Rtl
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,7 +33,7 @@ import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketTheme
 import kotlinx.coroutines.delay
 
-class MainActivity : FragmentActivity() {
+class MainActivity : ComponentActivity() {
     private var appliedLanguageCode: String? = null
 
     // Apply the in-app language to the Activity itself, not only to the Compose tree:

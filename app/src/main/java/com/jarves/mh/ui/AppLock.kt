@@ -1,7 +1,13 @@
 package com.jarves.mh.ui
 
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.hardware.fingerprint.FingerprintManager
+import android.os.Build
+import android.os.CancellationSignal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,22 +50,27 @@ object AppLock {
     fun unlock() {
         _locked.value = false
     }
+
+    /**
+     * Framework biometrics only (API 28+): androidx.biometric would force a
+     * FragmentActivity, whose requestCode validation crashes the Compose
+     * activity-result launchers (file pickers, camera, …).
+     */
+    fun isBiometricAvailable(context: Context): Boolean = when {
+        Build.VERSION.SDK_INT >= 29 ->
+            BiometricManager.from(context).canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
+        else -> runCatching {
+            val fingerprint = context.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager
+            fingerprint?.isHardwareDetected == true && fingerprint.hasEnrolledFingerprints()
+        }.getOrDefault(false)
+    }
 }
-
-private enum class AuthCheck { AVAILABLE, UNAVAILABLE }
-
-private fun authCheck(context: android.content.Context): AuthCheck =
-    if (BiometricManager.from(context).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-        ) == BiometricManager.BIOMETRIC_SUCCESS
-    ) AuthCheck.AVAILABLE else AuthCheck.UNAVAILABLE
 
 /** Full-screen gate shown while [AppLock] is locked. */
 @Composable
 fun AppLockScreen() {
     val context = LocalContext.current
-    val check = rememberAvailability()
+    val available = remember { AppLock.isBiometricAvailable(context) }
 
     Box(
         Modifier
@@ -90,8 +101,8 @@ fun AppLockScreen() {
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(20.dp))
-            if (check == AuthCheck.AVAILABLE) {
-                val activity = context as? androidx.fragment.app.FragmentActivity
+            if (available) {
+                val activity = context as? Activity
                 Button(onClick = { activity?.let { runAuthentication(it) } }) {
                     Text(stringResource(R.string.lock_unlock))
                 }
@@ -109,29 +120,20 @@ fun AppLockScreen() {
     }
 }
 
-@Composable
-private fun rememberAvailability(): AuthCheck {
-    val context = LocalContext.current
-    return remember { authCheck(context) }
-}
-
-private fun runAuthentication(activity: androidx.fragment.app.FragmentActivity) {
-    val prompt = BiometricPrompt(
-        activity,
+@SuppressLint("NewApi") // framework BiometricPrompt exists since minSdk 28
+private fun runAuthentication(activity: Activity) {
+    val prompt = BiometricPrompt.Builder(activity)
+        .setTitle(activity.getString(R.string.lock_prompt_title))
+        .setSubtitle(activity.getString(R.string.lock_prompt_subtitle))
+        .setDeviceCredentialAllowed(true)
+        .build()
+    prompt.authenticate(
+        CancellationSignal(),
         ContextCompat.getMainExecutor(activity),
         object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
                 AppLock.unlock()
             }
         },
     )
-    val info = BiometricPrompt.PromptInfo.Builder()
-        .setTitle(activity.getString(R.string.lock_prompt_title))
-        .setSubtitle(activity.getString(R.string.lock_prompt_subtitle))
-        .setAllowedAuthenticators(
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-        )
-        .build()
-    prompt.authenticate(info)
 }

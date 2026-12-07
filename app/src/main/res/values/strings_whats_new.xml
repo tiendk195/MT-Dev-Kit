@@ -6,7 +6,7 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Reply stats now cover DeepSeek Harness as well — same token bar and details sheet.</item>
-        <item>Usage parsing accepts both OpenAI and Anthropic token formats.</item>
+        <item>Fixed the crash when opening the file picker.</item>
+        <item>Reply stats now work on DeepSeek Harness via a local usage proxy.</item>
     </string-array>
 </resources>

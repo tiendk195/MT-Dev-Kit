@@ -5367,6 +5367,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             index > lastUserIndex && !current.messages[index].fromUser && current.messages[index].text.isNotBlank()
         } ?: return current
         val usage = pendingReplyUsage
+            ?: com.jarves.mh.runtime.ReplyUsageRegistry.snapshotSince(current.taskStartedAtMillis)
+                .takeIf { it.isNotEmpty() }
+                ?.let { calls ->
+                    com.jarves.mh.model.ReplyUsage(
+                        inputTokens = calls.sumOf { it.inputTokens },
+                        outputTokens = calls.sumOf { it.outputTokens },
+                        cachedTokens = calls.sumOf { it.cachedTokens },
+                        durationMs = 0L,
+                        calls = calls,
+                    )
+                }
         pendingReplyUsage = null
         val updated = current.messages.toMutableList()
         updated[responseIndex] = updated[responseIndex].copy(
