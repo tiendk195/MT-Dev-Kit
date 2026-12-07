@@ -191,6 +191,5 @@
     <string name="home_continue">Tiếp tục</string>
     <string name="home_provider_ok">Đã nối nhà cung cấp AI</string>
     <string name="home_provider_off">Chưa có nhà cung cấp AI</string>
-    <string name="projects_search">Tìm dự án…</string>
     <string name="vm_github_validating">Đang xác thực token…</string>
 </resources>
