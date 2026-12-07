@@ -56,15 +56,17 @@ object AppLock {
      * FragmentActivity, whose requestCode validation crashes the Compose
      * activity-result launchers (file pickers, camera, …).
      */
-    fun isBiometricAvailable(context: Context): Boolean = when {
-        Build.VERSION.SDK_INT >= 29 ->
-            context.getSystemService(BiometricManager::class.java)
-                ?.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
-        else -> runCatching {
-            val fingerprint = context.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager
-            fingerprint?.isHardwareDetected == true && fingerprint.hasEnrolledFingerprints()
-        }.getOrDefault(false)
-    }
+    fun isBiometricAvailable(context: Context): Boolean = runCatching {
+        when {
+            Build.VERSION.SDK_INT >= 29 ->
+                context.getSystemService(BiometricManager::class.java)
+                    ?.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
+            else -> {
+                val fingerprint = context.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager
+                fingerprint?.isHardwareDetected == true && fingerprint.hasEnrolledFingerprints()
+            }
+        }
+    }.getOrDefault(false)
 }
 
 /** Full-screen gate shown while [AppLock] is locked. */
@@ -123,18 +125,20 @@ fun AppLockScreen() {
 
 @SuppressLint("NewApi") // framework BiometricPrompt exists since minSdk 28
 private fun runAuthentication(activity: Activity) {
-    val prompt = BiometricPrompt.Builder(activity)
-        .setTitle(activity.getString(R.string.lock_prompt_title))
-        .setSubtitle(activity.getString(R.string.lock_prompt_subtitle))
-        .setDeviceCredentialAllowed(true)
-        .build()
-    prompt.authenticate(
-        CancellationSignal(),
-        ContextCompat.getMainExecutor(activity),
-        object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
-                AppLock.unlock()
-            }
-        },
-    )
+    runCatching {
+        val prompt = BiometricPrompt.Builder(activity)
+            .setTitle(activity.getString(R.string.lock_prompt_title))
+            .setSubtitle(activity.getString(R.string.lock_prompt_subtitle))
+            .setDeviceCredentialAllowed(true)
+            .build()
+        prompt.authenticate(
+            CancellationSignal(),
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
+                    AppLock.unlock()
+                }
+            },
+        )
+    }
 }

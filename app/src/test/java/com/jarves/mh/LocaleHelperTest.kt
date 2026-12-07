@@ -7,20 +7,19 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 
 class LocaleHelperTest {
 
     @Test
     fun appLanguageResolutionFromCode() {
         assertEquals(AppLanguage.ENGLISH, AppLanguage.fromCode("en"))
-        assertEquals(AppLanguage.SPANISH, AppLanguage.fromCode("es"))
+        assertEquals(AppLanguage.VIETNAMESE, AppLanguage.fromCode("vi"))
         assertEquals(AppLanguage.CHINESE, AppLanguage.fromCode("zh"))
-        assertEquals(AppLanguage.ARABIC, AppLanguage.fromCode("ar"))
-        assertEquals(AppLanguage.HINDI, AppLanguage.fromCode("hi"))
-        assertEquals(AppLanguage.RUSSIAN, AppLanguage.fromCode("ru"))
-        assertEquals(AppLanguage.GREEK, AppLanguage.fromCode("el"))
-        assertEquals("el", LocaleHelper.getLocale("el")?.language)
+        assertEquals("vi", LocaleHelper.getLocale("vi")?.language)
+        // Languages that were removed fall back to the system default.
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("es"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("ar"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("el"))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("system"))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode(""))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode(null))
@@ -36,25 +35,13 @@ class LocaleHelperTest {
         assertNotNull(enLocale)
         assertEquals("en", enLocale?.language)
 
-        val esLocale = LocaleHelper.getLocale("es")
-        assertNotNull(esLocale)
-        assertEquals("es", esLocale?.language)
+        val viLocale = LocaleHelper.getLocale("vi")
+        assertNotNull(viLocale)
+        assertEquals("vi", viLocale?.language)
 
         val zhLocale = LocaleHelper.getLocale("zh")
         assertNotNull(zhLocale)
         assertEquals("zh", zhLocale?.language)
-
-        val arLocale = LocaleHelper.getLocale("ar")
-        assertNotNull(arLocale)
-        assertEquals("ar", arLocale?.language)
-
-        val hiLocale = LocaleHelper.getLocale("hi")
-        assertNotNull(hiLocale)
-        assertEquals("hi", hiLocale?.language)
-
-        val ruLocale = LocaleHelper.getLocale("ru")
-        assertNotNull(ruLocale)
-        assertEquals("ru", ruLocale?.language)
     }
 
     @Test
