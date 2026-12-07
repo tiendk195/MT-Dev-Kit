@@ -2577,6 +2577,7 @@ private fun RootScreenHost(
                     state = state,
                     listState = projectsListState,
                     onOpenWalkthrough = viewModel::showWalkthrough,
+                    onOpenQuickTerminal = { showQuickTerminal = true },
                     onOpen = viewModel::openProject,
                     onCreate = viewModel::createProject,
                     onCreateAndroid = viewModel::createAndroidProject,
@@ -3683,6 +3684,7 @@ private fun ProjectsScreen(
     onToggleTheme: () -> Unit,
     onInstallUpdate: () -> Unit,
     onOpenWalkthrough: () -> Unit = {},
+    onOpenQuickTerminal: () -> Unit = {},
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
@@ -3756,7 +3758,7 @@ private fun ProjectsScreen(
                         MTQuickAction(
                             label = stringResource(R.string.projects_terminal),
                             icon = Icons.Default.Terminal,
-                            onClick = { showQuickTerminal = true },
+                            onClick = onOpenQuickTerminal,
                             modifier = Modifier.weight(1f),
                         )
                         MTQuickAction(
