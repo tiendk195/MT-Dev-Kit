@@ -6,8 +6,8 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Dashboard trang chủ: lưới thao tác nhanh, dự án gần đây và tìm kiếm dự án.</item>
-        <item>GitHub kết nối bằng Personal Access Token — dán, xác thực, xong.</item>
-        <item>Một font duy nhất (Inter) — tiếng Việt hiển thị hoàn hảo ở mọi nơi.</item>
+        <item>Dự án mới có sẵn AGENTS.md: agent tự theo dõi CI và tự sửa khi fail.</item>
+        <item>Icon sắc nét hơn: nav đổi filled/outlined, quick-action có màu riêng, logo GitHub thật.</item>
+        <item>Project web có icon quả địa cầu trên thẻ và thanh tiếp tục.</item>
     </string-array>
 </resources>

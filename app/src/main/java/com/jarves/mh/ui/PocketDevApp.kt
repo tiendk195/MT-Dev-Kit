@@ -106,6 +106,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Delete
@@ -171,6 +172,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.jarves.mh.ui.design.MTChip
+import com.jarves.mh.ui.design.GitHubIcon
 import com.jarves.mh.ui.design.MTGradientTitle
 import com.jarves.mh.ui.design.MTNavTab
 import com.jarves.mh.ui.design.MTNavBar
@@ -189,6 +191,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -297,9 +302,9 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.ExtendedFloatingActionButton
 
 private enum class RootScreen(@StringRes val labelRes: Int, val icon: ImageVector) {
-    PROJECTS(R.string.tab_projects, Icons.Default.Folder),
-    AGENT(R.string.tab_agent, Icons.Default.SmartToy),
-    SETTINGS(R.string.tab_settings, Icons.Default.Settings),
+    PROJECTS(R.string.tab_projects, Icons.Outlined.Folder),
+    AGENT(R.string.tab_agent, Icons.Outlined.SmartToy),
+    SETTINGS(R.string.tab_settings, Icons.Outlined.Settings),
 }
 private enum class WorkspaceTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     CHAT(R.string.tab_chat, Icons.Default.AutoAwesome),
@@ -2551,7 +2556,16 @@ private fun RootScreenHost(
             if (!keyboardVisible) {
                 MTNavBar(
                     tabs = RootScreen.entries.map { tab ->
-                        MTNavTab(tab.labelRes, tab.icon, badge = tab == RootScreen.SETTINGS && !state.backupFeatureSeen)
+                        MTNavTab(
+                            tab.labelRes,
+                            tab.icon,
+                            iconSelected = when (tab) {
+                                RootScreen.PROJECTS -> Icons.Filled.Folder
+                                RootScreen.AGENT -> Icons.Filled.SmartToy
+                                RootScreen.SETTINGS -> Icons.Filled.Settings
+                            },
+                            badge = tab == RootScreen.SETTINGS && !state.backupFeatureSeen,
+                        )
                     },
                     currentIndex = RootScreen.entries.indexOf(screen),
                     onSelect = { index -> screen = RootScreen.entries[index] },
@@ -3743,7 +3757,7 @@ private fun ProjectsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         MTQuickAction(
                             label = stringResource(R.string.projects_quick_project),
-                            icon = Icons.Default.Chat,
+                            icon = Icons.Default.Bolt,
                             onClick = onCreateQuickProject,
                             modifier = Modifier.weight(1f),
                         )
@@ -3751,6 +3765,7 @@ private fun ProjectsScreen(
                             label = stringResource(R.string.projects_new_project),
                             icon = Icons.Default.Add,
                             onClick = { showCreate = true },
+                            tint = PocketBlue,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -3759,12 +3774,14 @@ private fun ProjectsScreen(
                             label = stringResource(R.string.projects_terminal),
                             icon = Icons.Default.Terminal,
                             onClick = onOpenQuickTerminal,
+                            tint = PocketGreen,
                             modifier = Modifier.weight(1f),
                         )
                         MTQuickAction(
                             label = stringResource(R.string.projects_zip_file),
                             icon = Icons.Default.UploadFile,
                             onClick = { importZipLauncher.launch("*/*") },
+                            tint = Color(0xFFFFC66D),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -3777,6 +3794,7 @@ private fun ProjectsScreen(
                             else -> stringResource(R.string.github_settings_disconnected)
                         },
                         selected = state.githubAuthStatus == GitHubAuthStatus.CONNECTED,
+                        icon = GitHubIcon,
                     )
                     MTChip(
                         label = when (state.apiPingStatus) {
@@ -3931,7 +3949,7 @@ private fun ProjectsScreen(
                                 ) {
                                     Column(Modifier.padding(11.dp)) {
                                         Icon(
-                                            if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Folder,
+                                            if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Language,
                                             contentDescription = null,
                                             tint = if (project.type == ProjectType.ANDROID) PocketGreen else PocketOrange,
                                             modifier = Modifier.size(18.dp),
@@ -4388,10 +4406,10 @@ private fun ProjectCard(
         Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Icon(
-                    if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Folder,
+                    if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Language,
                     null,
                     Modifier.padding(13.dp),
-                    tint = if (project.type == ProjectType.ANDROID) PocketGreen else PocketOrange,
+                    tint = if (project.type == ProjectType.ANDROID) PocketGreen else PocketBlue,
                 )
             }
             Spacer(Modifier.width(13.dp))

@@ -3,6 +3,17 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.4.1] - 2026-12-07
+
+### Added
+- AGENTS.md is written into every new project with MT's agent workflow:
+  after pushing, the agent watches CI until it passes and fixes any
+  failure, commits, and re-pushes without asking again.
+- Icon system refresh: outlined icons in the bottom navigation switch to
+  filled when selected; quick-action tiles get tinted icon containers;
+  web projects show a globe icon; the real GitHub mark appears in the
+  home status chip and Settings.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

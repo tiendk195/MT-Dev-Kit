@@ -112,6 +112,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.ui.res.stringResource
 import com.jarves.mh.R
 import com.jarves.mh.runtime.AntigravityAuthStatus
+import com.jarves.mh.ui.design.GitHubIcon
 import com.jarves.mh.ui.theme.AppLanguage
 import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketOrange
@@ -449,7 +450,7 @@ fun SettingsScreen(
                         GitHubAuthStatus.STARTING -> stringResource(R.string.github_settings_starting)
                         else -> stringResource(R.string.github_settings_disconnected)
                     },
-                    icon = Icons.Default.Code,
+                    icon = GitHubIcon,
                     expanded = expanded == SettingsSection.GITHUB,
                     onClick = { toggle(SettingsSection.GITHUB) },
                 ) {

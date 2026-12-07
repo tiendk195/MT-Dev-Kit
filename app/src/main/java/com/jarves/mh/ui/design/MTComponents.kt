@@ -87,12 +87,13 @@ fun MTPrimaryButton(
     }
 }
 
-/** Mono hairline chip — the developer-tool signature for small metadata. */
+/** Hairline chip — the developer-tool signature for small metadata. */
 @Composable
 fun MTChip(
     label: String,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
@@ -106,20 +107,33 @@ fun MTChip(
             if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
         ),
     ) {
-        Text(
-            text = label,
-            fontFamily = com.jarves.mh.ui.theme.AppFont,
-            fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon?.let {
+                Icon(it, contentDescription = null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
+                Spacer(Modifier.width(5.dp))
+            }
+            Text(
+                text = label,
+                fontFamily = com.jarves.mh.ui.theme.AppFont,
+                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
-data class MTNavTab(val labelRes: Int, val icon: ImageVector, val badge: Boolean = false)
+data class MTNavTab(
+    val labelRes: Int,
+    val icon: ImageVector,
+    val iconSelected: ImageVector? = null,
+    val badge: Boolean = false,
+)
 
-/** Square quick-action tile for the home dashboard. */
+/** Square quick-action tile for the home dashboard: tinted icon container. */
 @Composable
 fun MTQuickAction(
     label: String,
@@ -135,11 +149,17 @@ fun MTQuickAction(
         modifier = modifier.clickable(onClick = onClick),
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 14.dp),
+            modifier = Modifier.padding(vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+            Box(
+                modifier = Modifier
+                    .background(tint.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                    .padding(6.dp),
+            ) {
+                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
+            }
             Spacer(Modifier.height(7.dp))
             Text(
                 text = label,
@@ -204,7 +224,12 @@ fun MTNavBar(
                             .padding(horizontal = 18.dp, vertical = 4.dp),
                     ) {
                         BadgedBox(badge = { if (tab.badge) Badge() }) {
-                            Icon(tab.icon, contentDescription = labelOf(index), tint = contentColor, modifier = Modifier.size(22.dp))
+                            Icon(
+                                if (selected) (tab.iconSelected ?: tab.icon) else tab.icon,
+                                contentDescription = labelOf(index),
+                                tint = contentColor,
+                                modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
                     Spacer(Modifier.height(2.dp))

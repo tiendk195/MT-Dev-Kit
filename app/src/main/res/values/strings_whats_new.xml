@@ -6,8 +6,8 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Home dashboard: quick actions, recent projects, and project search.</item>
-        <item>GitHub connects with a Personal Access Token — paste, validate, done.</item>
-        <item>Single typeface (Inter) — Vietnamese text now renders perfectly everywhere.</item>
+        <item>New projects now ship with an AGENTS.md: the agent watches CI and fixes failures on its own.</item>
+        <item>Sharper icons: filled/outlined navigation states, tinted quick actions, the GitHub mark.</item>
+        <item>Web projects get a globe icon on cards and the continue rail.</item>
     </string-array>
 </resources>

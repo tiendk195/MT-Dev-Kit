@@ -3415,6 +3415,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             slug = slug,
         )
         configureBridgeRoots(project.id, project.rootPath)
+        writeAgentRules(project.id)
         val guestRoot = projectGuestRoot(project)
         _state.update {
             it.copy(
@@ -3501,6 +3502,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         val firstChat = ProjectChat(title = str(R.string.vm_new_chat))
         File(getApplication<Application>().filesDir, "workspaces/${project.id}").mkdirs()
+        writeAgentRules(project.id)
         preferences.saveProjectChats(project.id, listOf(firstChat))
         _state.update { it.copy(projects = listOf(project) + it.projects) }
         preferences.saveProjects(_state.value.projects)
@@ -3867,6 +3869,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 stopGitHubForegroundOperation()
                 githubAuthJob = null
             }
+        }
+    }
+
+    /** AGENTS.md dropped into every new project so agents follow MT's workflow. */
+    private fun writeAgentRules(projectId: String) {
+        runCatching {
+            File(getApplication<Application>().filesDir, "workspaces/$projectId/AGENTS.md")
+                .writeText(AGENT_RULES_TEMPLATE)
         }
     }
 
@@ -5802,6 +5812,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private const val UPDATE_CHECK_INTERVAL_MILLIS = 24L * 60L * 60L * 1000L
         private const val UPDATE_FAILURE_RETRY_MILLIS = 60L * 60L * 1000L
         private const val LEGACY_GITHUB_TOKEN_KEY = "GITHUB_APP"
+
+        /** Written as AGENTS.md into new projects: the CI watch-and-fix loop. */
+        private val AGENT_RULES_TEMPLATE = """
+            # Agent rules (MT Dev Kit)
+
+            ## GitHub / CI workflow
+            - Remotes are HTTPS only (https://github.com/...). Never rewrite them to SSH.
+            - After every push, run `gh run watch` (or poll `gh run list`) until the
+              CI checks finish.
+            - If a check fails: read the failure log (`gh run view <id> --log-failed`),
+              fix the code, commit, and push again. Repeat until the checks pass.
+              Do not ask the user for permission between retries.
+            - Keep commits small with descriptive messages; never force-push to main.
+        """.trimIndent()
         private const val GITHUB_DEVICE_URL = "https://github.com/login/device"
         private val GITHUB_DEVICE_CODE = Regex("\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b")
         private const val TEST_PROVIDER_DEFAULTS_VERSION = 1
