@@ -192,4 +192,16 @@
     <string name="home_provider_ok">AI provider connected</string>
     <string name="home_provider_off">No AI provider yet</string>
     <string name="vm_github_validating">Validating token…</string>
+    <string name="home_agents_apply">Apply AGENTS.md (CI guard)</string>
+    <string name="home_agents_applied">AGENTS.md applied to %1$d projects</string>
+    <string name="home_agents_already">All projects already have AGENTS.md</string>
+    <string name="rpd_title">Reply details</string>
+    <string name="rpd_subtitle">What this reply used</string>
+    <string name="rpd_model">Model</string>
+    <string name="rpd_input">Input tokens</string>
+    <string name="rpd_output">Output tokens</string>
+    <string name="rpd_cached">Cache read</string>
+    <string name="rpd_total">Total</string>
+    <string name="rpd_time">Time</string>
+    <string name="rpd_calls">Each API call (%1$d)</string>
 </resources>

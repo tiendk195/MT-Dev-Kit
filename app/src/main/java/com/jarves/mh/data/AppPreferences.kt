@@ -564,6 +564,25 @@ class AppPreferences(private val context: Context) {
                     }
                 })
                 put("workedMillis", m.workedMillis)
+                m.usage?.let { usage ->
+                    put("usage", JSONObject().apply {
+                        put("inputTokens", usage.inputTokens)
+                        put("outputTokens", usage.outputTokens)
+                        put("cachedTokens", usage.cachedTokens)
+                        put("durationMs", usage.durationMs)
+                        put("model", usage.model)
+                        put("calls", JSONArray().apply {
+                            usage.calls.forEach { call ->
+                                put(JSONObject().apply {
+                                    put("index", call.index)
+                                    put("inputTokens", call.inputTokens)
+                                    put("outputTokens", call.outputTokens)
+                                    put("cachedTokens", call.cachedTokens)
+                                })
+                            }
+                        })
+                    })
+                }
                 put("workItems", JSONArray().apply {
                     m.workItems.forEach { item ->
                         put(JSONObject().apply {
@@ -624,6 +643,29 @@ class AppPreferences(private val context: Context) {
                         }
                     }.orEmpty(),
                     workedMillis = obj.optLong("workedMillis", 0L),
+                    usage = obj.optJSONObject("usage")?.let { usage ->
+                        com.jarves.mh.model.ReplyUsage(
+                            inputTokens = usage.optLong("inputTokens"),
+                            outputTokens = usage.optLong("outputTokens"),
+                            cachedTokens = usage.optLong("cachedTokens"),
+                            durationMs = usage.optLong("durationMs"),
+                            model = usage.optString("model"),
+                            calls = usage.optJSONArray("calls")?.let { calls ->
+                                (0 until calls.length()).mapNotNull { index ->
+                                    runCatching {
+                                        calls.getJSONObject(index).let { call ->
+                                            com.jarves.mh.model.ApiCallUsage(
+                                                index = call.optInt("index"),
+                                                inputTokens = call.optLong("inputTokens"),
+                                                outputTokens = call.optLong("outputTokens"),
+                                                cachedTokens = call.optLong("cachedTokens"),
+                                            )
+                                        }
+                                    }.getOrNull()
+                                }
+                            }.orEmpty(),
+                        )
+                    },
                     workItems = obj.optJSONArray("workItems")?.let { workItems ->
                         (0 until workItems.length()).mapNotNull { index ->
                             runCatching {

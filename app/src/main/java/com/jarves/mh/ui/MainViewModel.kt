@@ -455,6 +455,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val agentRegistry = AgentRegistry.builtIns(claudeRuntime, dshRuntime, antigravityRuntime)
     private fun activeRuntime(): com.jarves.mh.runtime.RuntimeBridge = agentRegistry.require(_state.value.agentKind).runtime
     private val providerApi = ProviderApiClient(application)
+    @Volatile private var pendingReplyUsage: com.jarves.mh.model.ReplyUsage? = null
     private fun appUpdater(): AppUpdater = AppUpdater(
         getApplication(),
         if (BuildConfig.DEBUG) preferences.debugUpdateManifestUrl else "",
@@ -3880,6 +3881,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Applies the agent rules to existing projects that lack an AGENTS.md. */
+    fun applyAgentRulesToExistingProjects() {
+        viewModelScope.launch {
+            val applied = withContext(Dispatchers.IO) {
+                _state.value.projects.count { project ->
+                    val file = File(getApplication<Application>().filesDir, "workspaces/${project.id}/AGENTS.md")
+                    val missing = !file.exists()
+                    if (missing) writeAgentRules(project.id)
+                    missing
+                }
+            }
+            if (applied > 0) {
+                _state.update { it.copy(toastMessage = str(R.string.home_agents_applied, applied)) }
+            } else {
+                _state.update { it.copy(toastMessage = str(R.string.home_agents_already)) }
+            }
+        }
+    }
+
     /**
      * AntiGem-style connection: validate a Personal Access Token, keep it in
      * the Keystore vault, and hand it to the official gh CLI in the runtime.
@@ -5346,9 +5366,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val responseIndex = current.messages.indices.lastOrNull { index ->
             index > lastUserIndex && !current.messages[index].fromUser && current.messages[index].text.isNotBlank()
         } ?: return current
+        val usage = pendingReplyUsage
+        pendingReplyUsage = null
         val updated = current.messages.toMutableList()
         updated[responseIndex] = updated[responseIndex].copy(
             workedMillis = (finishedAt - startedAt).coerceAtLeast(1L),
+            usage = usage?.copy(durationMs = (finishedAt - startedAt).coerceAtLeast(1L)),
         )
         return current.copy(messages = updated)
     }
@@ -5560,6 +5583,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     liveThinking = false,
                     workSegmentStartedAtMillis = current.workSegmentStartedAtMillis ?: System.currentTimeMillis(),
                 )
+                is RuntimeEvent.ReplyUsage -> {
+                    pendingReplyUsage = com.jarves.mh.model.ReplyUsage(
+                        inputTokens = event.inputTokens,
+                        outputTokens = event.outputTokens,
+                        cachedTokens = event.cachedTokens,
+                        durationMs = event.durationMs,
+                        model = event.model,
+                        calls = event.calls,
+                    )
+                    current
+                }
                 is RuntimeEvent.SessionCompleted -> {
                     val finishedAt = System.currentTimeMillis()
                     attachTaskDuration(finishWorkSegment(current, finishedAt), finishedAt).copy(

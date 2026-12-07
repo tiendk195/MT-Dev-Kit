@@ -3,6 +3,16 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.5.0] - 2026-12-07
+
+### Added
+- Reply stats: every agent reply shows input / output / total tokens and
+  response time under the bubble; tapping opens a Reply details sheet with
+  the model, cache reads, and a per-API-call breakdown (Claude Code agents).
+- "Apply AGENTS.md (CI guard)" chip on the home dashboard: writes the CI
+  watch-and-fix agent rules into all existing projects that lack the file.
+  Usage data is persisted per message.
+
 ## [1.4.1] - 2026-12-07
 
 ### Added

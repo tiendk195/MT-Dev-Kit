@@ -6,8 +6,8 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Dự án mới có sẵn AGENTS.md: agent tự theo dõi CI và tự sửa khi fail.</item>
-        <item>Icon sắc nét hơn: nav đổi filled/outlined, quick-action có màu riêng, logo GitHub thật.</item>
-        <item>Project web có icon quả địa cầu trên thẻ và thanh tiếp tục.</item>
+        <item>Thống kê phản hồi: chạm thanh token dưới reply để xem chi tiết toàn bộ.</item>
+        <item>Nút "Áp dụng AGENTS.md" một chạm mang CI guard tới các dự án đang có.</item>
+        <item>Token usage được lưu cùng mỗi tin nhắn, khởi động lại vẫn còn.</item>
     </string-array>
 </resources>

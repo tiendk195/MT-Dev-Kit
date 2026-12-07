@@ -192,4 +192,16 @@
     <string name="home_provider_ok">Đã nối nhà cung cấp AI</string>
     <string name="home_provider_off">Chưa có nhà cung cấp AI</string>
     <string name="vm_github_validating">Đang xác thực token…</string>
+    <string name="home_agents_apply">Áp dụng AGENTS.md (CI guard)</string>
+    <string name="home_agents_applied">Đã áp dụng AGENTS.md cho %1$d dự án</string>
+    <string name="home_agents_already">Tất cả dự án đã có AGENTS.md</string>
+    <string name="rpd_title">Chi tiết phản hồi</string>
+    <string name="rpd_subtitle">Phản hồi này đã dùng gì</string>
+    <string name="rpd_model">Model</string>
+    <string name="rpd_input">Token vào</string>
+    <string name="rpd_output">Token ra</string>
+    <string name="rpd_cached">Đọc cache</string>
+    <string name="rpd_total">Tổng</string>
+    <string name="rpd_time">Thời gian</string>
+    <string name="rpd_calls">Từng lần gọi API (%1$d)</string>
 </resources>

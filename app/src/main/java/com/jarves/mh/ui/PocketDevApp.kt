@@ -2592,6 +2592,7 @@ private fun RootScreenHost(
                     listState = projectsListState,
                     onOpenWalkthrough = viewModel::showWalkthrough,
                     onOpenQuickTerminal = { showQuickTerminal = true },
+                    onApplyAgentRules = viewModel::applyAgentRulesToExistingProjects,
                     onOpen = viewModel::openProject,
                     onCreate = viewModel::createProject,
                     onCreateAndroid = viewModel::createAndroidProject,
@@ -3699,6 +3700,7 @@ private fun ProjectsScreen(
     onInstallUpdate: () -> Unit,
     onOpenWalkthrough: () -> Unit = {},
     onOpenQuickTerminal: () -> Unit = {},
+    onApplyAgentRules: () -> Unit = {},
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
@@ -3802,6 +3804,14 @@ private fun ProjectsScreen(
                             else -> stringResource(R.string.home_provider_off)
                         },
                         selected = state.apiPingStatus == ApiPingStatus.OK,
+                    )
+                }
+                if (projects.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    MTChip(
+                        label = stringResource(R.string.home_agents_apply),
+                        icon = Icons.Default.Shield,
+                        onClick = onApplyAgentRules,
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -6546,7 +6556,11 @@ private fun ChatTab(
         onDispose { view.keepScreenOn = false }
     }
     var prompt by rememberSaveable { mutableStateOf("") }
+    var replyDetailsUsage by remember { mutableStateOf<com.jarves.mh.model.ReplyUsage?>(null) }
     val chatScope = rememberCoroutineScope()
+    replyDetailsUsage?.let { usage ->
+        ReplyDetailsSheet(usage = usage, onDismiss = { replyDetailsUsage = null })
+    }
     // True while the newest item (message, live panel, or approval card) is on screen.
     val readerAtBottom by remember {
         derivedStateOf {
@@ -6565,7 +6579,12 @@ private fun ChatTab(
                     if (message.workItems.isNotEmpty()) {
                         WorkBlockCard(message)
                     } else {
-                        MessageBubble(message, onRunInTerminal, onOpenAttachment)
+                        MessageBubble(
+                            message = message,
+                            onRunInTerminal = onRunInTerminal,
+                            onOpenAttachment = onOpenAttachment,
+                            onShowReplyDetails = { replyDetailsUsage = it },
+                        )
                     }
                 }
                 if (liveProcess.isNotEmpty() || thinkingActive) {
@@ -7288,6 +7307,114 @@ private fun rememberLiveElapsedSeconds(startedAtMillis: Long): Int {
     return seconds
 }
 
+private fun formatCompactTokens(value: Long): String = when {
+    value >= 1_000_000 -> String.format(java.util.Locale.US, "%.1fM", value / 1_000_000.0)
+    value >= 1_000 -> String.format(java.util.Locale.US, "%.1fk", value / 1_000.0)
+    else -> value.toString()
+}
+
+@Composable
+private fun ReplyDetailsSheet(usage: com.jarves.mh.model.ReplyUsage, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+            Text(stringResource(R.string.rpd_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.rpd_subtitle),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
+            )
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(vertical = 4.dp)) {
+                    if (usage.model.isNotBlank()) {
+                        ReplyDetailRow(stringResource(R.string.rpd_model), usage.model)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    }
+                    ReplyDetailRow(stringResource(R.string.rpd_input), formatCompactTokens(usage.inputTokens))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    ReplyDetailRow(stringResource(R.string.rpd_output), formatCompactTokens(usage.outputTokens))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    if (usage.cachedTokens > 0) {
+                        ReplyDetailRow(stringResource(R.string.rpd_cached), formatCompactTokens(usage.cachedTokens))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    }
+                    ReplyDetailRow(stringResource(R.string.rpd_total), formatCompactTokens(usage.totalTokens))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    ReplyDetailRow(stringResource(R.string.rpd_time), formatDuration((usage.durationMs / 1_000L).coerceAtLeast(1L)))
+                }
+            }
+            if (usage.calls.size > 1) {
+                Text(
+                    stringResource(R.string.rpd_calls, usage.calls.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        Modifier
+                            .heightIn(max = 260.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 4.dp),
+                    ) {
+                        usage.calls.forEach { call ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    "#${call.index}",
+                                    fontFamily = com.jarves.mh.ui.theme.AppFont,
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.width(34.dp),
+                                )
+                                Text(
+                                    "↓${formatCompactTokens(call.inputTokens)}  ↑${formatCompactTokens(call.outputTokens)}  ⚡${formatCompactTokens(call.inputTokens + call.outputTokens + call.cachedTokens)}",
+                                    fontFamily = com.jarves.mh.ui.theme.AppFont,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (call.index != usage.calls.lastIndex) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReplyDetailRow(label: String, value: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(
+            value,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = com.jarves.mh.ui.theme.AppFont,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 @Composable
 private fun formatDuration(totalSeconds: Long): String = when {
     totalSeconds >= 3_600 -> stringResource(R.string.ws_duration_hm, totalSeconds / 3_600, (totalSeconds % 3_600) / 60)
@@ -7296,7 +7423,12 @@ private fun formatDuration(totalSeconds: Long): String = when {
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage, onRunInTerminal: (String) -> Unit, onOpenAttachment: (ChatAttachment) -> Unit) {
+private fun MessageBubble(
+    message: ChatMessage,
+    onRunInTerminal: (String) -> Unit,
+    onOpenAttachment: (ChatAttachment) -> Unit,
+    onShowReplyDetails: (com.jarves.mh.model.ReplyUsage) -> Unit,
+) {
     val displayedText = if (!message.fromUser && message.text == "Hi! Tell me what you want to build or change.") {
         stringResource(R.string.chat_welcome)
     } else {
@@ -7326,7 +7458,34 @@ private fun MessageBubble(message: ChatMessage, onRunInTerminal: (String) -> Uni
                         )
                     }
                 }
-                if (!message.fromUser && message.workedMillis > 0L) {
+                if (!message.fromUser && message.usage != null) {
+                    val usage = message.usage
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onShowReplyDetails(usage) }
+                            .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "↓${formatCompactTokens(usage.inputTokens)}  ↑${formatCompactTokens(usage.outputTokens)}" +
+                                "  ⚡${formatCompactTokens(usage.totalTokens)}  ⏱${formatDuration((usage.durationMs / 1_000L).coerceAtLeast(1L))}",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        if (usage.model.isNotBlank()) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = usage.model.substringAfterLast('/'),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                } else if (!message.fromUser && message.workedMillis > 0L) {
                     Text(
                         text = stringResource(R.string.ws_worked_for, formatDuration((message.workedMillis / 1_000L).coerceAtLeast(1L))),
                         modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp),

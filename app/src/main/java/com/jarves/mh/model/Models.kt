@@ -362,8 +362,35 @@ sealed interface RuntimeEvent {
         val paths: List<String> get() = changes.map { it.path }
     }
     data class PreviewStarted(override val sessionId: String, val url: String) : RuntimeEvent
+    data class ReplyUsage(
+        override val sessionId: String,
+        val inputTokens: Long,
+        val outputTokens: Long,
+        val cachedTokens: Long,
+        val durationMs: Long,
+        val model: String,
+        val calls: List<ApiCallUsage> = emptyList(),
+    ) : RuntimeEvent
     data class SessionCompleted(override val sessionId: String) : RuntimeEvent
     data class SessionFailed(override val sessionId: String, val reason: String) : RuntimeEvent
+}
+
+data class ApiCallUsage(
+    val index: Int,
+    val inputTokens: Long,
+    val outputTokens: Long,
+    val cachedTokens: Long,
+)
+
+data class ReplyUsage(
+    val inputTokens: Long = 0L,
+    val outputTokens: Long = 0L,
+    val cachedTokens: Long = 0L,
+    val durationMs: Long = 0L,
+    val model: String = "",
+    val calls: List<ApiCallUsage> = emptyList(),
+) {
+    val totalTokens: Long get() = inputTokens + outputTokens + cachedTokens
 }
 
 data class ChatMessage(
@@ -374,6 +401,7 @@ data class ChatMessage(
     val attachments: List<ChatAttachment> = emptyList(),
     val workItems: List<ActivityItem> = emptyList(),
     val workedMillis: Long = 0L,
+    val usage: ReplyUsage? = null,
 )
 
 data class ChatAttachment(

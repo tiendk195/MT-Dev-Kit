@@ -127,6 +127,7 @@ class ClaudeRuntimeBridge(
     private var lastReasoningUpdateAt = 0L
     private var lastThinkingUpdateAt = 0L
     private var currentThinkingBlockId = 0L
+    private val pendingApiCalls = mutableListOf<com.jarves.mh.model.ApiCallUsage>()
 
     override suspend fun startSession(projectId: String, projectSlug: String, projectKind: ProjectKind, prompt: String, conversationHistory: List<ChatMessage>, provider: ProviderProfile, selectedSkill: String?): String = withContext(Dispatchers.IO + NonCancellable) {
         val sessionId = UUID.randomUUID().toString()
@@ -564,6 +565,15 @@ class ClaudeRuntimeBridge(
             }
             "assistant" -> {
                 val message = json.optJSONObject("message") ?: return
+                message.optJSONObject("usage")?.let { usage ->
+                    pendingApiCalls += com.jarves.mh.model.ApiCallUsage(
+                        index = pendingApiCalls.size + 1,
+                        inputTokens = usage.optLong("input_tokens"),
+                        outputTokens = usage.optLong("output_tokens"),
+                        cachedTokens = usage.optLong("cache_read_input_tokens") +
+                            usage.optLong("cache_creation_input_tokens"),
+                    )
+                }
                 val content = message.optJSONArray("content") ?: return
                 for (index in 0 until content.length()) {
                     val block = content.optJSONObject(index) ?: continue
@@ -616,6 +626,28 @@ class ClaudeRuntimeBridge(
                 if (json.optBoolean("is_error")) {
                     val message = json.optString("result").ifBlank { "Claude Code reported an error" }
                     throw IllegalStateException(message)
+                }
+                // Surface what this reply consumed (tokens, cache, duration, model).
+                runCatching {
+                    val usage = json.optJSONObject("usage")
+                    if (usage != null) {
+                        val modelUsage = json.optJSONObject("modelUsage")
+                        val model = modelUsage?.keys()?.asSequence()?.firstOrNull()
+                            ?: json.optString("model")
+                        eventBus.emit(
+                            RuntimeEvent.ReplyUsage(
+                                sessionId = sessionId,
+                                inputTokens = usage.optLong("input_tokens"),
+                                outputTokens = usage.optLong("output_tokens"),
+                                cachedTokens = usage.optLong("cache_read_input_tokens") +
+                                    usage.optLong("cache_creation_input_tokens"),
+                                durationMs = json.optLong("duration_ms"),
+                                model = model,
+                                calls = pendingApiCalls.toList(),
+                            ),
+                        )
+                    }
+                    pendingApiCalls.clear()
                 }
                 // The structured result is Claude Code's authoritative terminal event.
                 // Update the UI immediately instead of waiting for a PRoot/Node wrapper
