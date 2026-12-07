@@ -129,7 +129,7 @@ fun MTNavBar(
     tabs: List<MTNavTab>,
     currentIndex: Int,
     onSelect: (Int) -> Unit,
-    labelOf: (Int) -> String,
+    labelOf: @Composable (Int) -> String,
 ) {
     Column(
         modifier = Modifier
