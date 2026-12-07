@@ -7313,6 +7313,7 @@ private fun formatCompactTokens(value: Long): String = when {
     else -> value.toString()
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReplyDetailsSheet(usage: com.jarves.mh.model.ReplyUsage, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
