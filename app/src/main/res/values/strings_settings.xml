@@ -121,4 +121,13 @@
     <string name="st_palette_ocean">Ocean</string>
     <string name="st_palette_terminal">Terminal</string>
     <string name="st_palette_sakura">Sakura</string>
+    <string name="st_update_section">App updates</string>
+    <string name="st_update_section_subtitle">Installed: %1$s</string>
+    <string name="st_update_available_short">%1$s available</string>
+    <string name="st_update_available">New version: %1$s</string>
+    <string name="st_update_up_to_date">You are on the latest version. Press "Check for updates" to look again.</string>
+    <string name="st_update_check_now">Check for updates</string>
+    <string name="st_update_download_install">Download &amp; install</string>
+    <string name="st_update_downloading_btn">Downloading…</string>
+    <string name="st_update_installing">Installing…</string>
 </resources>

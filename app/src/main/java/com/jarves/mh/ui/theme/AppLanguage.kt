@@ -7,13 +7,8 @@ enum class AppLanguage(
 ) {
     SYSTEM("system", "System Default", "Default"),
     ENGLISH("en", "English", "English"),
-    SPANISH("es", "Spanish", "Español"),
     VIETNAMESE("vi", "Vietnamese", "Tiếng Việt"),
-    CHINESE("zh", "Chinese (Simplified)", "简体中文"),
-    ARABIC("ar", "Arabic", "العربية"),
-    HINDI("hi", "Hindi", "हिन्दी"),
-    RUSSIAN("ru", "Russian", "Русский"),
-    GREEK("el", "Greek", "Ελληνικά");
+    CHINESE("zh", "Chinese (Simplified)", "简体中文");
 
     companion object {
         fun fromCode(code: String?): AppLanguage =

@@ -3,6 +3,20 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.6.0] - 2026-12-07
+
+### Added
+- App updates section in Settings: shows the installed version, a "Check for
+  updates" button, and when a new release is found — its version, changelog
+  highlight, progress, and a "Download & install" button. (The debug update
+  channel override stays debug-only.)
+
+### Changed
+- Languages trimmed to English, Vietnamese, and Chinese — four unused
+  translations removed from the APK and the language picker.
+- The Settings scroll crash MT saw on 1.5.1 was the same 16-bit requestCode
+  bug; it is fixed since 1.5.2 (ComponentActivity is back).
+
 ## [1.5.2] - 2026-12-07
 
 ### Fixed

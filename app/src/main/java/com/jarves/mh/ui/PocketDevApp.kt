@@ -2646,6 +2646,8 @@ private fun RootScreenHost(
                     onGitHubLogin = viewModel::startGitHubLogin,
                     onGitHubDisconnect = viewModel::disconnectGitHub,
                     onGitHubTokenConnect = viewModel::connectGitHubWithToken,
+                    onInstallAppUpdate = viewModel::installAppUpdate,
+                    onCheckForUpdate = { viewModel.checkForAppUpdate(force = true) },
                     showBackupDot = !state.backupFeatureSeen,
                     onBackupOpened = viewModel::markBackupFeatureSeen,
                     onSaveProvider = { profile, key ->

@@ -6,7 +6,7 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Đã sửa lỗi crash khi mở trình chọn tệp.</item>
-        <item>Thống kê phản hồi hoạt động cả trên DeepSeek Harness qua proxy usage cục bộ.</item>
+        <item>Cập nhật chuyển vào Cài đặt: kiểm tra, tải về và cài đặt tại một chỗ.</item>
+        <item>Giữ 3 ngôn ngữ Anh – Việt – Trung, app gọn hơn.</item>
     </string-array>
 </resources>

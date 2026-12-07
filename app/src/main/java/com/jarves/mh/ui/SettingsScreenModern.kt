@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tune
@@ -133,6 +134,8 @@ fun SettingsScreen(
     onGitHubLogin: () -> Unit = {},
     onGitHubDisconnect: () -> Unit = {},
     onGitHubTokenConnect: (String) -> Unit = {},
+    onInstallAppUpdate: () -> Unit = {},
+    onCheckForUpdate: () -> Unit = {},
     onSetLanguage: (String) -> Unit = {},
     onPing: () -> Unit,
     onClearTerminal: () -> Unit,
@@ -651,6 +654,69 @@ fun SettingsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.st_open_developer_options)) }
                         }
+                    }
+                }
+            }
+
+            item {
+                val update = state.appUpdate
+                val downloading = state.appUpdateStatus == AppUpdateStatus.DOWNLOADING
+                val installing = state.appUpdateStatus == AppUpdateStatus.INSTALLING
+                SettingsAccordion(
+                    title = stringResource(R.string.st_update_section),
+                    subtitle = when {
+                        update != null -> stringResource(R.string.st_update_available_short, update.versionName)
+                        else -> stringResource(R.string.st_update_section_subtitle, BuildConfig.VERSION_NAME)
+                    },
+                    icon = Icons.Default.SystemUpdateAlt,
+                    expanded = expanded == SettingsSection.UPDATE_CHANNEL,
+                    onClick = {
+                        toggle(SettingsSection.UPDATE_CHANNEL)
+                        if (expanded != SettingsSection.UPDATE_CHANNEL) onCheckForUpdate()
+                    },
+                ) {
+                    if (update != null) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    stringResource(R.string.st_update_available, update.versionName),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                update.notes.lineSequence().firstOrNull { it.isNotBlank() }?.let {
+                                    Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (downloading && state.appUpdateTotalBytes > 0) {
+                                    LinearProgressIndicator(
+                                        progress = { state.appUpdateDownloadedBytes.toFloat() / state.appUpdateTotalBytes },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                Button(onClick = onInstallAppUpdate, enabled = !downloading && !installing) {
+                                    Text(
+                                        when {
+                                            installing -> stringResource(R.string.st_update_installing)
+                                            downloading -> stringResource(R.string.st_update_downloading_btn)
+                                            else -> stringResource(R.string.st_update_download_install)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.st_update_up_to_date),
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(onClick = { onCheckForUpdate() }) {
+                        Text(stringResource(R.string.st_update_check_now))
                     }
                 }
             }
