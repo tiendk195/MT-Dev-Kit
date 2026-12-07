@@ -2425,14 +2425,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkForAppUpdate(force: Boolean = false) {
-        if (!force && System.currentTimeMillis() - preferences.lastAppUpdateCheckMillis < 24L * 60L * 60L * 1000L) return
+        val now = System.currentTimeMillis()
+        if (!force) {
+            // A clean check throttles for a day; a FAILED check retries after an
+            // hour so a release published right after the last attempt is still found.
+            if (now - preferences.lastAppUpdateCheckMillis < UPDATE_CHECK_INTERVAL_MILLIS) return
+            if (now - preferences.lastAppUpdateFailureMillis < UPDATE_FAILURE_RETRY_MILLIS) return
+        }
         viewModelScope.launch(Dispatchers.IO) {
-            val update = runCatching { appUpdater().check() }.getOrNull()
-            preferences.lastAppUpdateCheckMillis = System.currentTimeMillis()
+            val result = runCatching { appUpdater().check() }
+            val update = result.getOrNull()
             if (update != null) {
+                preferences.lastAppUpdateCheckMillis = System.currentTimeMillis()
+                preferences.lastAppUpdateFailureMillis = 0L
                 _state.update {
                     it.copy(appUpdate = update, appUpdateStatus = AppUpdateStatus.AVAILABLE, appUpdateError = null)
                 }
+                com.jarves.mh.update.UpdateNotifier.post(getApplication(), update)
+            } else if (result.isSuccess) {
+                preferences.lastAppUpdateCheckMillis = System.currentTimeMillis()
+            } else {
+                preferences.lastAppUpdateFailureMillis = System.currentTimeMillis()
             }
         }
     }
@@ -5727,6 +5740,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private const val MAX_UPLOAD_BYTES = 8L * 1024L * 1024L * 1024L
         private const val MAX_IMPORTED_PROJECT_BYTES = 8L * 1024L * 1024L * 1024L
         private const val MAX_IMPORTED_ZIP_ENTRIES = 100_000
+        private const val UPDATE_CHECK_INTERVAL_MILLIS = 24L * 60L * 60L * 1000L
+        private const val UPDATE_FAILURE_RETRY_MILLIS = 60L * 60L * 1000L
         private const val LEGACY_GITHUB_TOKEN_KEY = "GITHUB_APP"
         private const val GITHUB_DEVICE_URL = "https://github.com/login/device"
         private val GITHUB_DEVICE_CODE = Regex("\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b")

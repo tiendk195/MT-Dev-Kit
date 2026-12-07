@@ -6,9 +6,8 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Four color themes: Sunset, Ocean, Terminal, and Sakura — pick one in Settings → Appearance.</item>
-        <item>Voice input in chat: tap the mic, speak, review, then send.</item>
-        <item>Optional app lock with fingerprint or device PIN (Settings → App lock).</item>
-        <item>GitHub sign-in moved into Settings; connected agents can clone and push your repositories.</item>
+        <item>New releases now notify you — the notification includes the change list.</item>
+        <item>The in-app update dialog shows the changelog for each release.</item>
+        <item>Update checks no longer sleep through a release after one failed attempt.</item>
     </string-array>
 </resources>

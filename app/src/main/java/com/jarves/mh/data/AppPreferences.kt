@@ -170,6 +170,11 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getLong("last_app_update_check_millis", 0L)
         set(value) { preferences.edit().putLong("last_app_update_check_millis", value).apply() }
 
+    /** Last time an update check FAILED (offline, HTTP error). Failed checks retry sooner. */
+    var lastAppUpdateFailureMillis: Long
+        get() = preferences.getLong("last_app_update_failure_millis", 0L)
+        set(value) { preferences.edit().putLong("last_app_update_failure_millis", value).apply() }
+
     /**
      * Debug-only manifest URL override. Empty in release builds; populated via
      * Settings → Update channel in debug builds so a local server (exposed via

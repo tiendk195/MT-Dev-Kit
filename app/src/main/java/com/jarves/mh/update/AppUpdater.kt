@@ -36,6 +36,13 @@ class AppUpdater(
     private fun str(@androidx.annotation.StringRes id: Int, vararg args: Any): String =
         AppStrings.get(context, id, *args)
 
+    /**
+     * Checks the update manifest.
+     *
+     * Returns `null` only for a clean "no newer version" outcome. Transport
+     * problems (offline, HTTP errors, malformed responses) throw so callers
+     * can distinguish "up to date" from "could not check" and retry sooner.
+     */
     fun check(): AppUpdateInfo? {
         val manifestUrl = manifestUrlOverride.ifBlank { BuildConfig.APP_UPDATE_MANIFEST_URL }
         if (!manifestUrl.startsWith("https://")) return null
@@ -46,7 +53,7 @@ class AppUpdater(
             connection.instanceFollowRedirects = true
             connection.setRequestProperty("Accept", "application/json")
             val code = connection.responseCode
-            if (code !in 200..299) return null
+            if (code !in 200..299) throw java.io.IOException("update manifest HTTP $code")
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             val root = JSONObject(body)
             val versionCode = root.optLong("versionCode")
@@ -55,7 +62,7 @@ class AppUpdater(
                 ?: root.optJSONObject(BuildConfig.APP_VARIANT)
                 ?: root
             val url = artifact.optString("url").ifBlank { artifact.optString("apkUrl") }
-            if (!url.startsWith("https://")) return null
+            if (!url.startsWith("https://")) throw java.io.IOException("update manifest has no HTTPS artifact URL")
             AppUpdateInfo(
                 versionCode = versionCode,
                 versionName = root.optString("versionName", versionCode.toString()),

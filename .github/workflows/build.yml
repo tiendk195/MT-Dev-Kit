@@ -77,6 +77,7 @@ jobs:
             --apk out/mt-devkit-online.apk \
             --repo "${{ github.repository }}" \
             --tag "${{ github.ref_name }}" \
+            --changelog CHANGELOG.md \
             --out mt-devkit-update.json
           cat mt-devkit-update.json
 

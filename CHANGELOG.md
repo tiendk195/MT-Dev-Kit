@@ -3,6 +3,18 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.2.1] - 2026-12-07
+
+### Added
+- Update notifications: a system notification with the change list appears
+  when a new release is published, and the in-app update dialog now shows the
+  changelog for the release.
+- Failed update checks retry after an hour instead of being blocked for a day.
+
+### Fixed
+- A failed or offline update check no longer suppresses the next check for 24
+  hours — this is why new releases could go unnoticed.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

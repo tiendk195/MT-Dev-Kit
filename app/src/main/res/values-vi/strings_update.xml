@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Update-available notification (in-app dialog is the primary notice) -->
+    <string name="notify_channel_name">Cập nhật ứng dụng</string>
+    <string name="notify_update_title">Đã có MT Dev Kit %1$s</string>
+    <string name="notify_update_text">Chạm để xem bản cập nhật</string>
+</resources>

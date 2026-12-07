@@ -6,9 +6,8 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Bốn bộ màu: Sunset, Ocean, Terminal và Sakura — chọn trong Cài đặt → Giao diện.</item>
-        <item>Nhập liệu bằng giọng nói trong chat: chạm mic, nói, xem lại rồi gửi.</item>
-        <item>Khóa ứng dụng bằng vân tay hoặc mã PIN máy (Cài đặt → Khóa ứng dụng).</item>
-        <item>Đăng nhập GitHub chuyển vào Cài đặt; agent đã kết nối có thể clone và push repository của bạn.</item>
+        <item>Bản phát hành mới giờ sẽ thông báo cho bạn — thông báo kèm danh sách thay đổi.</item>
+        <item>Hộp thoại cập nhật trong app hiển thị changelog của từng phiên bản.</item>
+        <item>Việc kiểm tra cập nhật không còn "ngủ quên" bản mới sau một lần kiểm tra thất bại.</item>
     </string-array>
 </resources>

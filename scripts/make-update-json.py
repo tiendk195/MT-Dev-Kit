@@ -19,6 +19,26 @@ def gradle_value(text: str, key: str) -> str:
     return raw.strip('"')
 
 
+def extract_changelog(text: str, version: str) -> str:
+    """Return the bullet lines of CHANGELOG's `## [<version>]` section."""
+    lines = text.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line.strip().lower().startswith(f"## [{version.lower()}]"):
+            start = index + 1
+            break
+    if start is None:
+        return ""
+    bullets = []
+    for line in lines[start:]:
+        if line.strip().startswith("## "):
+            break
+        stripped = line.strip()
+        if stripped.startswith("- "):
+            bullets.append(stripped[2:])
+    return "\n".join(bullets)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apk", required=True)
@@ -26,16 +46,23 @@ def main() -> None:
     parser.add_argument("--tag", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--notes", default="MT Dev Kit release.")
+    parser.add_argument("--changelog", default="", help="CHANGELOG.md path; its section for the released version replaces --notes")
     args = parser.parse_args()
 
     gradle = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+    version_name = gradle_value(gradle, "versionName")
+    notes = args.notes
+    if args.changelog:
+        section = extract_changelog(pathlib.Path(args.changelog).read_text(encoding="utf-8"), version_name)
+        if section:
+            notes = section
     apk = pathlib.Path(args.apk)
     digest = hashlib.sha256(apk.read_bytes()).hexdigest()
 
     manifest = {
         "versionCode": int(gradle_value(gradle, "versionCode")),
-        "versionName": gradle_value(gradle, "versionName"),
-        "notes": args.notes,
+        "versionName": version_name,
+        "notes": notes,
         "artifacts": {
             "online": {
                 "url": f"https://github.com/{args.repo}/releases/download/{args.tag}/{apk.name}",
