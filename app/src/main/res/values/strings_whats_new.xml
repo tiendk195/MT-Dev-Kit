@@ -6,8 +6,7 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Reply stats: tap the token bar under any reply for the full usage breakdown.</item>
-        <item>One-tap "Apply AGENTS.md" brings the CI guard to your existing projects.</item>
-        <item>Token usage is saved with each message, even after restarting the app.</item>
+        <item>Reply stats now cover DeepSeek Harness as well — same token bar and details sheet.</item>
+        <item>Usage parsing accepts both OpenAI and Anthropic token formats.</item>
     </string-array>
 </resources>

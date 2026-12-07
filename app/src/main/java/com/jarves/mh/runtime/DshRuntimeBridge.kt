@@ -369,6 +369,19 @@ class DshRuntimeBridge(
                     sawActivity = true
                     eventBus.emit(RuntimeEvent.AssistantDelta(sessionId, protocolEvent.text))
                 }
+                is DshSdkProtocolEvent.ReplyUsage -> {
+                    sawActivity = true
+                    eventBus.emit(
+                        RuntimeEvent.ReplyUsage(
+                            sessionId = sessionId,
+                            inputTokens = protocolEvent.inputTokens,
+                            outputTokens = protocolEvent.outputTokens,
+                            cachedTokens = protocolEvent.cachedTokens,
+                            durationMs = 0L,
+                            model = protocolEvent.model,
+                        ),
+                    )
+                }
                 is DshSdkProtocolEvent.Failed -> failure = protocolEvent.message
                 DshSdkProtocolEvent.TurnCompleted -> {
                     // Some dsh builds finish a turn without publishing the expected
@@ -951,6 +964,12 @@ internal sealed interface DshSdkProtocolEvent {
     data class ToolStarted(val callId: String, val name: String, val detail: String) : DshSdkProtocolEvent
     data class ToolCompleted(val callId: String, val name: String, val summary: String) : DshSdkProtocolEvent
     data class AssistantText(val text: String) : DshSdkProtocolEvent
+    data class ReplyUsage(
+        val inputTokens: Long,
+        val outputTokens: Long,
+        val cachedTokens: Long,
+        val model: String,
+    ) : DshSdkProtocolEvent
     data class Failed(val message: String) : DshSdkProtocolEvent
     data object TurnCompleted : DshSdkProtocolEvent
     data object ShutdownAcknowledged : DshSdkProtocolEvent
@@ -1022,7 +1041,18 @@ internal class DshSdkProtocolParser(private val expectedSessionId: String) {
         return when (event.optString("type")) {
             "assistant/chunk" -> parseAssistantChunk(data)
             "assistant/message" -> {
-                val content = data.optJSONObject("message")?.optJSONArray("content")
+                val message = data.optJSONObject("message")
+                message?.optJSONObject("usage")?.let { usage ->
+                    parseUsageTotals(usage)?.let { (input, output, cached) ->
+                        DshSdkProtocolEvent.ReplyUsage(
+                            inputTokens = input,
+                            outputTokens = output,
+                            cachedTokens = cached,
+                            model = message.optString("model"),
+                        )
+                    }
+                }?.let { return it }
+                val content = message?.optJSONArray("content")
                 val text = contentText(content)
                 if (text.isBlank()) {
                     DshSdkProtocolEvent.Ignored
@@ -1073,6 +1103,16 @@ internal class DshSdkProtocolParser(private val expectedSessionId: String) {
 
     private fun String.meaningfulDshText(fallback: String): String =
         if (isMeaningfulDshText()) trim() else fallback
+
+    /** Accepts both OpenAI (prompt/completion_tokens) and Anthropic (input/output_tokens) shapes. */
+    private fun parseUsageTotals(usage: JSONObject): Triple<Long, Long, Long>? {
+        if (!usage.has("input_tokens") && !usage.has("prompt_tokens")) return null
+        val input = usage.optLong("input_tokens") + usage.optLong("prompt_tokens")
+        val output = usage.optLong("output_tokens") + usage.optLong("completion_tokens")
+        val cachedFromAnthropic = usage.optLong("cache_read_input_tokens")
+        val cachedFromOpenAi = usage.optJSONObject("prompt_tokens_details")?.optLong("cached_tokens") ?: 0L
+        return Triple(input, output, cachedFromAnthropic + cachedFromOpenAi)
+    }
 
     private fun parseAssistantChunk(data: JSONObject): DshSdkProtocolEvent {
         val chunk = data.optJSONObject("chunk") ?: return DshSdkProtocolEvent.Ignored

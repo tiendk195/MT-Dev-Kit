@@ -3,6 +3,13 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.5.1] - 2026-12-07
+
+### Fixed
+- Reply stats now work with DeepSeek Harness too: the bridge parses the
+  harness protocol's message usage (OpenAI and Anthropic shapes) and emits
+  the same token bar and Reply details sheet as Claude Code.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added
