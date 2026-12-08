@@ -149,9 +149,9 @@ fun ModelPickerSheet(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            val models = (modelsByProvider[selectedProvider].orEmpty() + providers.firstOrNull { it.kind == selectedProvider }?.defaultModel)
+            val models = (modelsByProvider[selectedProvider].orEmpty() + listOfNotNull(provider?.defaultModel))
                 .distinct()
-                .filter { query.isBlank() || it.contains(query, ignoreCase = true) || providers.firstOrNull { it.kind == selectedProvider }?.label?.contains(query, ignoreCase = true) == true }
+                .filter { model -> query.isBlank() || model.contains(query, ignoreCase = true) || provider?.label?.contains(query, ignoreCase = true) == true }
             if (loading) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)

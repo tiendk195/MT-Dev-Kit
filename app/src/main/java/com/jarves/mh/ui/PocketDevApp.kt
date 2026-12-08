@@ -4590,7 +4590,7 @@ private fun WorkspaceScreen(
     state: AppUiState,
     modelPickerProviders: List<ModelPickerProvider> = emptyList(),
     onDiscoverModelsForPicker: suspend (ProviderKind?) -> List<String> = { emptyList() },
-    onSelectModel: (ProviderKind?, String) -> Unit = {},
+    onSelectModel: (ProviderKind?, String) -> Unit = { _, _ -> },
     onBack: () -> Unit,
     selectedSkill: String?,
     onSelectSkill: (String) -> Unit,
@@ -6568,7 +6568,7 @@ private fun ChatTab(
     providerOptions: List<ModelPickerProvider> = emptyList(),
     agentLabel: String = "",
     onDiscoverModels: suspend (ProviderKind?) -> List<String> = { emptyList() },
-    onSelectModel: (ProviderKind?, String) -> Unit = {},
+    onSelectModel: (ProviderKind?, String) -> Unit = { _, _ -> },
 ) {
     var modelPickerOpen by rememberSaveable { mutableStateOf(false) }
     if (modelPickerOpen) {
