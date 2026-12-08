@@ -3065,6 +3065,72 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Providers (or Antigravity models) offered by the in-chat model switcher. */
+    fun modelPickerProviders(): List<ModelPickerProvider> {
+        val current = _state.value
+        if (current.agentKind == AgentKind.ANTIGRAVITY) {
+            return listOf(
+                ModelPickerProvider(null, "Antigravity", true, current.antigravityModel.ifBlank { "gemini-3-pro" }),
+            )
+        }
+        return providersForAgent(current.agentKind).map { kind ->
+            ModelPickerProvider(
+                kind = kind,
+                label = kind.localizedTitle(getApplication()),
+                hasKey = vault.contains(kind.name) || kind == current.provider.kind,
+                defaultModel = kind.defaultModel,
+            )
+        }
+    }
+
+    /** Discovers models for one picker entry; null kind means Antigravity's agy list. */
+    suspend fun discoverModelsForPicker(kind: ProviderKind?): List<String> {
+        val current = _state.value
+        if (kind == null) return current.antigravityModels
+        val secret = vault.get(kind.name) ?: return emptyList()
+        val profile = current.provider.takeIf { it.kind == kind }?.copy(hasSecret = true)
+            ?: ProviderProfile(kind = kind, hasSecret = true)
+        return when (val result = discoverModels(profile, secret)) {
+            is ModelDiscoveryResult.Success -> result.models.map { it.id }
+            is ModelDiscoveryResult.Failure -> emptyList()
+        }
+    }
+
+    /** Switches the active model (and provider when needed) for the current agent. */
+    fun switchModel(kind: ProviderKind?, model: String) {
+        val clean = model.trim()
+        if (clean.isBlank()) return
+        if (kind == null) {
+            setAntigravityModel(clean)
+            return
+        }
+        val current = _state.value
+        if (current.isRunning) {
+            _state.update { it.copy(toastMessage = str(R.string.mp_stop_first)) }
+            return
+        }
+        val secret = vault.get(kind.name)
+        if (secret.isNullOrBlank() && kind != current.provider.kind) {
+            _state.update { it.copy(toastMessage = str(R.string.mp_missing_key, kind.localizedTitle(getApplication()))) }
+            return
+        }
+        val profile = if (kind == current.provider.kind) {
+            current.provider.copy(model = clean, hasSecret = current.provider.hasSecret || !secret.isNullOrBlank())
+        } else {
+            ProviderProfile(kind = kind, model = clean, hasSecret = !secret.isNullOrBlank())
+        }
+        preferences.saveProvider(profile, current.agentKind)
+        _state.update {
+            it.copy(
+                provider = profile,
+                apiPingStatus = ApiPingStatus.IDLE,
+                apiPingMessage = null,
+                toastMessage = str(R.string.mp_switched, clean),
+            )
+        }
+        pingApi()
+    }
+
     suspend fun discoverModels(profile: ProviderProfile, secret: String): ModelDiscoveryResult {
         val key = secret.ifBlank { vault.get(profile.kind.name).orEmpty() }
         val headers = com.jarves.mh.model.parseCustomProviderHeaders(profile.customHeaders)

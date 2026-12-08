@@ -204,4 +204,15 @@
     <string name="rpd_total">Total</string>
     <string name="rpd_time">Time</string>
     <string name="rpd_calls">Each API call (%1$d)</string>
+    <string name="mp_title">Select model</string>
+    <string name="mp_subtitle">For %1$s · switches inside this chat</string>
+    <string name="mp_search">Search models or providers</string>
+    <string name="mp_refresh">Refresh model list</string>
+    <string name="mp_loading">Loading models…</string>
+    <string name="mp_no_key">No API key saved for this provider yet. Add one in Settings → Runtime &amp; AI provider.</string>
+    <string name="mp_manual">Model id (manual)</string>
+    <string name="mp_use">Use</string>
+    <string name="mp_stop_first">Stop the running task before switching models</string>
+    <string name="mp_missing_key">Missing API key for %1$s — open Settings first</string>
+    <string name="mp_switched">Switched to %1$s</string>
 </resources>

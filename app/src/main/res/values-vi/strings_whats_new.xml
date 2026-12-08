@@ -6,7 +6,7 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Cập nhật chuyển vào Cài đặt: kiểm tra, tải về và cài đặt tại một chỗ.</item>
-        <item>Giữ 3 ngôn ngữ Anh – Việt – Trung, app gọn hơn.</item>
+        <item>Đổi model ngay trong chat: chạm chip model phía trên ô nhập.</item>
+        <item>Áp dụng cho mọi agent và nhà cung cấp, có tìm kiếm và nhập model tay.</item>
     </string-array>
 </resources>

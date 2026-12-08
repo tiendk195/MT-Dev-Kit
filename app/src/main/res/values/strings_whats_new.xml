@@ -6,7 +6,7 @@
     <string name="whats_new_got_it">Got it</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Updates live in Settings now: check, download, and install from one place.</item>
-        <item>Languages trimmed to English, Vietnamese, and Chinese for a leaner app.</item>
+        <item>Switch models inside a chat: tap the model chip above the message box.</item>
+        <item>Works for every agent and provider, with search and manual model ids.</item>
     </string-array>
 </resources>

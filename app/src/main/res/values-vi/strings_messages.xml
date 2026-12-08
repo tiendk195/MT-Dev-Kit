@@ -204,4 +204,15 @@
     <string name="rpd_total">Tổng</string>
     <string name="rpd_time">Thời gian</string>
     <string name="rpd_calls">Từng lần gọi API (%1$d)</string>
+    <string name="mp_title">Chọn model</string>
+    <string name="mp_subtitle">Cho %1$s · đổi ngay trong chat này</string>
+    <string name="mp_search">Tìm model hoặc nhà cung cấp</string>
+    <string name="mp_refresh">Tải lại danh sách model</string>
+    <string name="mp_loading">Đang tải model…</string>
+    <string name="mp_no_key">Nhà cung cấp này chưa có API key. Thêm trong Cài đặt → Runtime &amp; AI provider.</string>
+    <string name="mp_manual">Model id (nhập tay)</string>
+    <string name="mp_use">Dùng</string>
+    <string name="mp_stop_first">Dừng task đang chạy trước khi đổi model</string>
+    <string name="mp_missing_key">Thiếu API key cho %1$s — mở Cài đặt trước</string>
+    <string name="mp_switched">Đã chuyển sang %1$s</string>
 </resources>

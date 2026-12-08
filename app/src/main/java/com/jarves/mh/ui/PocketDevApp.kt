@@ -436,6 +436,9 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
         activeProjectId != null && state.workspaceVisible -> navigationState.SaveableStateProvider("workspace:$activeProjectId") {
             WorkspaceScreen(
                 state = state,
+                modelPickerProviders = viewModel.modelPickerProviders(),
+                onDiscoverModelsForPicker = viewModel::discoverModelsForPicker,
+                onSelectModel = viewModel::switchModel,
                 onBack = {
                     navigationState.removeState("workspace:$activeProjectId")
                     viewModel.closeProject()
@@ -4585,6 +4588,9 @@ private fun ReadOnlyProjectScreen(
 @Composable
 private fun WorkspaceScreen(
     state: AppUiState,
+    modelPickerProviders: List<ModelPickerProvider> = emptyList(),
+    onDiscoverModelsForPicker: suspend (ProviderKind?) -> List<String> = { emptyList() },
+    onSelectModel: (ProviderKind?, String) -> Unit = {},
     onBack: () -> Unit,
     selectedSkill: String?,
     onSelectSkill: (String) -> Unit,
@@ -4975,6 +4981,13 @@ private fun WorkspaceScreen(
                     onSend,
                     onStop,
                     onApproval,
+                    modelLabel = if (state.agentKind == AgentKind.ANTIGRAVITY) state.antigravityModel.ifBlank { "Antigravity" } else state.provider.model,
+                    currentModel = if (state.agentKind == AgentKind.ANTIGRAVITY) state.antigravityModel else state.provider.model,
+                    currentProviderKind = if (state.agentKind == AgentKind.ANTIGRAVITY) null else state.provider.kind,
+                    providerOptions = modelPickerProviders,
+                    agentLabel = state.agentKind.localizedTitle(),
+                    onDiscoverModels = onDiscoverModelsForPicker,
+                    onSelectModel = onSelectModel,
                     listState = chatListState,
                     taskStartedAtMillis = state.workSegmentStartedAtMillis ?: state.taskStartedAtMillis,
                     taskFinishedAtMillis = state.taskFinishedAtMillis,
@@ -6549,7 +6562,26 @@ private fun ChatTab(
     readOnly: Boolean = false,
     readOnlyBlocked: Boolean = false,
     onContinueHere: () -> Unit = {},
+    modelLabel: String = "",
+    currentModel: String = "",
+    currentProviderKind: ProviderKind? = null,
+    providerOptions: List<ModelPickerProvider> = emptyList(),
+    agentLabel: String = "",
+    onDiscoverModels: suspend (ProviderKind?) -> List<String> = { emptyList() },
+    onSelectModel: (ProviderKind?, String) -> Unit = {},
 ) {
+    var modelPickerOpen by rememberSaveable { mutableStateOf(false) }
+    if (modelPickerOpen) {
+        ModelPickerSheet(
+            currentKind = currentProviderKind,
+            currentModel = currentModel,
+            providers = providerOptions,
+            agentLabel = agentLabel,
+            onDiscover = onDiscoverModels,
+            onSelect = onSelectModel,
+            onDismiss = { modelPickerOpen = false },
+        )
+    }
     val view = LocalView.current
     // Keep the screen on while the selected agent is working in this chat. Released automatically
     // when the task finishes or the user leaves the chat tab.
@@ -6730,6 +6762,16 @@ private fun ChatTab(
                         prompt = ""
                     })
                     Spacer(Modifier.height(8.dp))
+                }
+
+                if (modelLabel.isNotBlank()) {
+                    MTChip(
+                        label = modelLabel,
+                        icon = Icons.Default.SmartToy,
+                        selected = true,
+                        onClick = { modelPickerOpen = true },
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
                 }
 
                 val canSend = (prompt.isNotBlank() && prompt != "/") || pendingAttachments.isNotEmpty()

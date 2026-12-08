@@ -125,7 +125,7 @@
     <string name="st_update_section_subtitle">Đang dùng: %1$s</string>
     <string name="st_update_available_short">Có bản %1$s</string>
     <string name="st_update_available">Phiên bản mới: %1$s</string>
-    <string name="st_update_up_to_date">Bạn đang dùng phiên bản mới nhất. Bấm "Kiểm tra cập nhật" để xem lại.</string>
+    <string name="st_update_up_to_date">Bạn đang dùng phiên bản mới nhất. Bấm \"Kiểm tra cập nhật\" để xem lại.</string>
     <string name="st_update_check_now">Kiểm tra cập nhật</string>
     <string name="st_update_download_install">Tải về &amp; cài đặt</string>
     <string name="st_update_downloading_btn">Đang tải…</string>
