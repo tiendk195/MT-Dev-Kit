@@ -3,6 +3,17 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.7.0] - 2026-12-08
+
+### Added
+- In-chat model switcher: tap the model chip above the message box to switch the model (and provider) mid-session, for every agent and provider — with per-provider discovery, search, manual model ids, per-agent persistence, an instant re-ping, and a guard against switching while a task runs.
+
+## [1.6.1] - 2026-12-07
+
+### Fixed
+- Hardened the app-lock biometric probe behind runCatching so OEM biometric stacks that throw cannot crash the Settings screen while composing the Security section.
+- LocaleHelperTest now covers the trimmed three-language set (English, Vietnamese, Chinese) after the unused translations were removed.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added
