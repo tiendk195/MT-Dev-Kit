@@ -1,470 +1,544 @@
-<!doctype html>
-<!-- MT Dev Kit — landing page (tiếng Việt). kind: software (developer tool).
-     deal: hero centred (x.ai-style: centred headline over one app window), nav nav-cards,
-     footer footer-columns, close close-type, rhythm space, buttons solid, mark stack.
-     palette: brand riêng của MT — Dark Sunset của app (bg #120D14, accent #FF8A5B, ink #F4EAE6),
-     type host (Host Grotesk + JetBrains Mono), radius sharp (developer tool).
-     grounds: bg-topglow quanh nav+hero, bg-deep trên #he-thong; ground-inverse từ moment iris-opens.
-     moments: iris-opens (#danh-cho-ban), counter-rolls (#tai). Không WebGL effect (không có data-fx).
-     Ảnh: 6 ảnh chụp màn hình của chính app (assets/readme của repo) — không ảnh thư viện. -->
-<html lang="vi" data-type="software" data-radius="sharp" data-buttons="solid" data-motion>
+<!DOCTYPE html>
+<!-- MT Dev Kit site v2 (2026-12-14) kind=software page=software
+     Design: Terminal Sunset 2.0. Asymmetric hero + 3D phone, tabbed workspace demo,
+     pinned horizontal agents (desktop), bento MT edition, release timeline, gallery.
+     Motion: GSAP 3.15.1 + ScrollTrigger + Lenis 1.3.30 (memory global/web-motion-stack).
+     Facts synced 2026-12-14: latest release v1.7.0 (2026-12-08, in-chat model switcher),
+     APK 49,020,128 bytes, 13 releases/tags v1.0.0-v1.7.0. -->
+<html lang="vi" data-type="software" data-motion="gsap-lenis">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MT Dev Kit — Workspace lập trình AI trên Android</title>
-<meta name="description" content="Chat với Claude Code, DeepSeek và Antigravity, chạy lệnh trên Ubuntu 20.04 thật và build APK ngay trên điện thoại. Miễn phí, mã nguồn mở, không cần root. Bản mới: v1.6.1 — giao diện Terminal Sunset.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="MT Dev Kit — Workspace lập trình AI trên Android">
-<meta property="og:description" content="Ba agent AI, Ubuntu 20.04 thật và build APK tại chỗ, tất cả trong một app 46,7 MB cho ARM64. Không cần root, không cần laptop.">
-<meta property="og:image" content="assets/screenshots/projects.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<meta name="theme-color" content="#120d14">
-<link rel="canonical" href="https://tiendk195.github.io/MT-Dev-Kit/">
-<meta name="site-kind" content="software">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MT Dev Kit: Workspace lập trình AI trên điện thoại Android</title>
+<meta name="description" content="MT Dev Kit biến điện thoại Android thành workspace lập trình hoàn chỉnh: chat với Claude Code, DeepSeek, Antigravity, chạy terminal thật, build APK ngay trên máy. v1.7.0: đổi model ngay trong chat.">
 <meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MT Dev Kit: Không laptop, vẫn vibe coding">
+<meta property="og:description" content="Workspace lập trình AI trên Android: 3 agent, terminal thật, build APK trên máy, khóa AES-256. Bản mới nhất v1.7.0.">
+<meta property="og:image" content="https://tiendk195.github.io/MT-Dev-Kit/assets/screenshots/projects.png">
+<meta property="og:url" content="https://tiendk195.github.io/MT-Dev-Kit/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120D14">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<!-- palette: brand thật của MT Dev Kit — Dark Sunset / Terminal Sunset (v1.3.0).
-     font: Space Grotesk + Inter + JetBrains Mono, đúng hệ chữ app bundle ở v1.3.0 (OFL). -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim');setTimeout(()=>document.documentElement.classList.remove('js-anim'),2500);</script>
 <style>
-:root {
-  --p-bg: #120d14; --p-surface: #1a121c; --p-ink: #f4eae6; --p-muted: #b5a6ae;
-  --p-accent: #ff8a5b; --p-accent-ink: #120d14; --p-action: #ff8a5b; --p-action-ink: #120d14;
-  --p-inv-bg: #f4eae6; --p-inv-surface: #e2d8d5; --p-inv-ink: #120d14; --p-inv-muted: #5e575b;
-  --p-inv-accent: #120d14; --p-inv-accent-ink: #f4eae6; --p-inv-action: #120d14; --p-inv-action-ink: #f4eae6;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-text: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.04em;
+:root{
+  --bg:#120D14;--bg2:#0C0810;--surface:#1C1220;--surface2:#241627;--line:rgba(244,234,230,.12);
+  --ink:#F4EAE6;--muted:#BFA9B4;--muted2:#8F7B88;--accent:#FF8A5B;--accent2:#FF5C7A;--gold:#FFC46B;
+  --green:#4ADE80;--blue:#38BDF8;--radius:20px;--max:1240px;
+  --font-d:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--accent);color:#120D14}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.mono{font-family:var(--font-m)}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#120D14;padding:10px 18px;z-index:200;font-weight:600}
+.skip:focus{left:12px;top:12px}
+/* ---------- atmosphere ---------- */
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.orb-a{width:640px;height:640px;background:radial-gradient(circle,rgba(255,138,91,.34),transparent 65%);top:-220px;right:-120px}
+.orb-b{width:520px;height:520px;background:radial-gradient(circle,rgba(255,92,122,.22),transparent 65%);top:520px;left:-240px}
+.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(244,234,230,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(244,234,230,.045) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);pointer-events:none}
+#glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(255,138,91,.10),transparent 60%);transform:translate(-50%,-50%);left:50%;top:20%}
+/* ---------- nav ---------- */
+header{position:fixed;inset:0 0 auto 0;z-index:100;backdrop-filter:blur(14px);background:rgba(18,13,20,.68);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:26px;height:72px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--font-d);font-weight:700;font-size:19px;letter-spacing:-.02em}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand small{font-family:var(--font-m);font-weight:400;font-size:10px;color:var(--accent);border:1px solid rgba(255,138,91,.4);padding:2px 7px;border-radius:99px;margin-left:2px}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav-links a{position:relative;padding:6px 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.nav-links a:hover{color:var(--ink)} .nav-links a:hover::after{width:100%}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:15px;padding:13px 24px;border-radius:99px;border:1px solid transparent;transition:transform .18s,box-shadow .18s;min-height:48px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(92deg,var(--accent),var(--accent2));color:#190B12;box-shadow:0 8px 30px rgba(255,120,80,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(255,120,80,.45)}
+.btn-ghost{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:rgba(255,138,91,.6);transform:translateY(-2px)}
+.btn-sm{padding:9px 18px;min-height:42px;font-size:14px}
+/* ---------- hero ---------- */
+.hero{position:relative;padding:158px 0 90px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center;position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-m);font-size:12px;color:var(--gold);border:1px solid rgba(255,196,107,.35);background:rgba(255,196,107,.07);padding:6px 14px;border-radius:99px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+h1{font-family:var(--font-d);font-weight:700;font-size:clamp(44px,6.2vw,84px);line-height:1.02;letter-spacing:-.035em;margin:26px 0 22px}
+.h-line{display:block;overflow:hidden}
+.h-line>span{display:inline-block}
+.grad{background:linear-gradient(90deg,var(--accent),var(--accent2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:18px;max-width:560px}
+.lead strong{color:var(--ink)}
+.hero-cta{display:flex;gap:14px;margin:34px 0 26px;flex-wrap:wrap}
+.hero-facts{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-m);font-size:12px;color:var(--muted)}
+.hero-facts span{border:1px solid var(--line);border-radius:99px;padding:6px 13px;background:rgba(255,255,255,.02)}
+.hero-facts b{color:var(--accent);font-weight:600}
+/* phone stage */
+.stage{position:relative;perspective:1200px;display:flex;justify-content:center}
+.phone{position:relative;width:min(320px,84vw);aspect-ratio:320/640;background:#0A0612;border:1px solid rgba(244,234,230,.22);border-radius:44px;padding:11px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 8px rgba(255,138,91,.06),0 0 90px rgba(255,110,80,.18);transform-style:preserve-3d;z-index:2}
+.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:96px;height:24px;background:#000;border-radius:99px;z-index:5}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px}
+.chip-float{position:absolute;z-index:4;background:rgba(28,18,32,.92);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:13px;box-shadow:0 18px 40px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.chip-float .t{font-family:var(--font-m);font-size:10px;letter-spacing:.12em;color:var(--muted2);text-transform:uppercase}
+.chip-float .v{font-weight:600;margin-top:2px}
+.chip-float .v em{color:var(--accent);font-style:normal}
+.cf-model{top:8%;left:-46px;transform:rotate(-3deg)}
+.cf-token{bottom:26%;right:-52px;transform:rotate(2.5deg)}
+.cf-build{bottom:4%;left:-30px;transform:rotate(-2deg)}
+.cf-build .v{color:var(--green)}
+.ring{position:absolute;width:520px;height:520px;border:1px dashed rgba(255,138,91,.28);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:spin 60s linear infinite;z-index:1}
+.ring::after{content:"";position:absolute;top:8%;left:50%;width:9px;height:9px;background:var(--accent);border-radius:50%;box-shadow:0 0 18px var(--accent)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* marquee */
+.marquee{border-block:1px solid var(--line);padding:18px 0;overflow:hidden;position:relative;z-index:2;background:rgba(255,255,255,.015)}
+.mq-track{display:flex;gap:0;width:max-content;animation:mq 26s linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-track span{font-family:var(--font-d);font-size:19px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:0 26px;white-space:nowrap}
+.mq-track span i{color:var(--accent);font-style:normal;padding-right:26px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* ---------- sections generic ---------- */
+section{position:relative;padding:118px 0}
+.eyebrow{font-family:var(--font-m);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--accent)}
+h2{font-family:var(--font-d);font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 16px;max-width:720px}
+.sub{color:var(--muted);max-width:620px;font-size:17px}
+.sec-head{margin-bottom:56px}
+/* workspace tabs */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.tab{font-family:var(--font-m);font-size:13px;padding:11px 20px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;min-height:46px;transition:.2s}
+.tab:hover{color:var(--ink);border-color:rgba(255,138,91,.5)}
+.tab[aria-selected="true"]{background:linear-gradient(92deg,var(--accent),var(--accent2));color:#190B12;border-color:transparent;font-weight:600}
+.panel{display:none}
+.panel.active{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+.device{background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.device-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--font-m);font-size:12px;color:var(--muted)}
+.device-bar i{width:10px;height:10px;border-radius:50%;background:#3A2438}
+.device-bar i:first-child{background:var(--accent2)} .device-bar i:nth-child(2){background:var(--gold)} .device-bar i:nth-child(3){background:var(--green)}
+.device-body{padding:24px;font-family:var(--font-m);font-size:13.5px;line-height:1.75;min-height:300px}
+.msg{margin-bottom:16px;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-family:var(--font-b);font-size:14.5px}
+.msg.me{background:rgba(255,138,91,.1);border-color:rgba(255,138,91,.35);margin-left:44px}
+.msg.ai{margin-right:44px}
+.msg .who{font-family:var(--font-m);font-size:10px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;display:block;margin-bottom:5px}
+.c-ok{color:var(--green)} .c-dim{color:var(--muted2)} .c-acc{color:var(--accent)} .c-gold{color:var(--gold)}
+.modelchip{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,138,91,.45);color:var(--gold);border-radius:99px;padding:5px 13px;font-size:12px;margin-bottom:16px;background:rgba(255,138,91,.08)}
+.panel-text h3{font-family:var(--font-d);font-size:30px;letter-spacing:-.02em;margin-bottom:14px}
+.panel-text p{color:var(--muted);margin-bottom:18px}
+.panel-text ul{list-style:none}
+.panel-text li{padding:9px 0 9px 30px;position:relative;color:var(--muted);border-bottom:1px dashed var(--line)}
+.panel-text li::before{content:"▸";position:absolute;left:4px;color:var(--accent)}
+.panel-text li b{color:var(--ink)}
+/* agents horizontal */
+#agents{background:var(--bg2);border-block:1px solid var(--line);overflow:hidden}
+.agents-viewport{overflow-x:auto;scrollbar-width:thin}
+.agents-viewport.pin-ok{overflow:hidden}
+.agents-track{display:flex;gap:28px;padding:6px 28px 10px;max-width:var(--max);margin:0 auto}
+.agent-card{min-width:min(520px,86vw);background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:38px;position:relative;overflow:hidden}
+.agent-card::before{content:attr(data-num);position:absolute;top:8px;right:22px;font-family:var(--font-d);font-size:110px;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,138,91,.28);line-height:1}
+.agent-card h3{font-family:var(--font-d);font-size:32px;letter-spacing:-.02em;margin:14px 0 10px}
+.agent-card p{color:var(--muted);max-width:420px}
+.agent-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-m);font-size:11.5px}
+.agent-meta span{border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--muted)}
+.agent-meta span b{color:var(--gold);font-weight:600}
+.agent-tag{font-family:var(--font-m);font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+.bcard:hover{transform:translateY(-4px);border-color:rgba(255,138,91,.5)}
+.bcard .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:var(--font-m);font-size:18px;background:rgba(255,138,91,.12);color:var(--accent);margin-bottom:18px}
+.bcard h3{font-family:var(--font-d);font-size:20px;margin-bottom:9px;letter-spacing:-.01em}
+.bcard p{color:var(--muted);font-size:14.5px}
+.bcard .ver{position:absolute;top:22px;right:22px;font-family:var(--font-m);font-size:11px;color:var(--gold);border:1px solid rgba(255,196,107,.4);padding:3px 10px;border-radius:99px}
+.b-hero{grid-column:span 2;background:linear-gradient(135deg,#2A1420,#1C1220 60%);border-color:rgba(255,138,91,.4)}
+.b-hero::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,89,.22),transparent 65%);top:-120px;right:-100px;pointer-events:none}
+.b-wide{grid-column:span 2}
+/* timeline */
+.tl{position:relative;margin-top:20px;padding:34px 0 6px}
+.tl-line{position:absolute;left:0;top:44px;height:2px;width:100%;background:var(--line)}
+.tl-progress{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold));transform-origin:left;transform:scaleX(0)}
+.tl-items{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;position:relative}
+.tl-item .pt{width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);margin:3px 0 18px}
+.tl-item.latest .pt{background:var(--accent);box-shadow:0 0 22px var(--accent)}
+.tl-item .v{font-family:var(--font-m);font-size:12px;color:var(--gold)}
+.tl-item h3{font-family:var(--font-d);font-size:17px;margin:5px 0 6px}
+.tl-item p{color:var(--muted);font-size:13.5px;line-height:1.55}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:70px}
+.stat{text-align:left;border-left:2px solid var(--accent);padding:6px 0 6px 22px}
+.stat .n{font-family:var(--font-d);font-size:clamp(38px,4vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.stat .n sup{font-size:.5em;color:var(--accent)}
+.stat .l{color:var(--muted);font-size:14px;margin-top:8px}
+/* gallery */
+.shots{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 28px 26px;max-width:var(--max);margin:0 auto;scrollbar-width:thin}
+.shot{flex:0 0 248px;scroll-snap-align:center}
+.shot .frame{border:1px solid var(--line);border-radius:32px;padding:8px;background:#0A0612;transition:transform .25s}
+.shot:hover .frame{transform:translateY(-6px) rotate(-1deg)}
+.shot img{border-radius:25px;aspect-ratio:248/520;object-fit:cover;object-position:top;width:100%}
+.shot figcaption{font-family:var(--font-m);font-size:12px;color:var(--muted);text-align:center;padding:13px 4px 0}
+/* security + setup */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.scard h3{font-family:var(--font-d);font-size:19px;margin-bottom:10px}
+.scard p{color:var(--muted);font-size:14.5px}
+.scard .no{font-family:var(--font-m);color:var(--accent);font-size:12px;letter-spacing:.15em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.step img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.step .in{padding:24px 26px 28px}
+.step h3{font-family:var(--font-d);font-size:19px;margin:8px 0 8px}
+.step p{color:var(--muted);font-size:14.5px}
+/* download */
+.dl-panel{position:relative;border-radius:34px;padding:64px;overflow:hidden;background:linear-gradient(120deg,#33101E,#1C1220 55%,#120D14);border:1px solid rgba(255,138,91,.35);text-align:center}
+.dl-panel::before{content:"";position:absolute;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,91,.28),transparent 62%);top:-380px;left:50%;transform:translateX(-50%)}
+.dl-panel>*{position:relative}
+.dl-panel h2{margin-inline:auto}
+.dl-meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0;font-family:var(--font-m);font-size:12.5px;color:var(--muted)}
+.dl-meta span{border:1px solid var(--line);border-radius:99px;padding:7px 15px;background:rgba(0,0,0,.25)}
+.dl-meta b{color:var(--gold)}
+.hash{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 auto 30px;max-width:640px;flex-wrap:wrap}
+.hash code{font-family:var(--font-m);font-size:11.5px;color:var(--muted);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:11px 16px;border-radius:12px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hash button{font-family:var(--font-m);font-size:12px;background:transparent;color:var(--accent);border:1px solid rgba(255,138,91,.5);border-radius:12px;padding:11px 17px;cursor:pointer;min-height:44px}
+.hash button:hover{background:rgba(255,138,91,.12)}
+.req{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;text-align:left}
+.req div{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.22)}
+.req .k{font-family:var(--font-m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2)}
+.req .v2{font-weight:600;margin-top:6px;font-size:15px}
+/* footer */
+footer{border-top:1px solid var(--line);padding:80px 0 40px;position:relative;overflow:hidden;background:var(--bg2)}
+.foot-word{font-family:var(--font-d);font-weight:700;font-size:clamp(58px,11vw,168px);line-height:.95;letter-spacing:-.04em;text-align:center;color:transparent;-webkit-text-stroke:1.5px rgba(255,138,91,.4);user-select:none;margin-bottom:50px}
+.foot-grid{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.foot-grid h4{font-family:var(--font-m);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);margin-bottom:16px}
+.foot-grid a{display:block;color:var(--muted);padding:5px 0;font-size:14.5px}
+.foot-grid a:hover{color:var(--accent)}
+.legal{margin-top:56px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted2);font-size:12.5px;line-height:1.7}
+/* reveal defaults (JS adds .js-anim; failsafe timeout in head removes it) */
+.js-anim [data-reveal]{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .mq-track,.ring,.pill .dot{animation:none!important}
+  html{scroll-behavior:auto}
+}
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:70px}
+  .bento{grid-template-columns:repeat(2,1fr)} .b-hero,.b-wide{grid-column:span 2}
+  .tl-items{grid-template-columns:repeat(3,1fr)} .tl-line{display:none}
+  .stats,.req{grid-template-columns:repeat(2,1fr)}
+  .grid3,.steps{grid-template-columns:1fr}
+  .panel.active{grid-template-columns:1fr;gap:34px}
+  .nav-links{display:none}
+  .agents-viewport{overflow-x:auto}
+  .agents-track{max-width:none;margin:0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px} section{padding:86px 0} .hero{padding:128px 0 70px}
+  .cf-model{left:-8px}.cf-token{right:-8px}.cf-build{left:-4px}
+  .bento,.tl-items,.stats,.req{grid-template-columns:1fr}
+  .b-hero,.b-wide{grid-column:span 1}
+  .dl-panel{padding:44px 24px}
+  .hero-cta .btn{flex:1;justify-content:center}
+  .agents-track{flex-direction:column}
 }
 </style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
-<link rel="stylesheet" href="assets/layout/demo.css">
-<link rel="stylesheet" href="assets/moments/iris-opens/moment.css">
-<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<!-- GSAP + Lenis: chỉ chạy khi máy không đặt prefers-reduced-motion; nội dung không bao giờ mất
-     (cờ js-anim tự gỡ sau 2.5s nếu thư viện không tải được) -->
-<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}</script>
-<style>
-  .js-anim:not(.js-anim-done) :is(.section-head,.card,.stat):not([data-moment] *) { visibility: hidden; opacity: 0; }
-  .js-anim:not(.js-anim-done) .hero__window { will-change: transform; }
-</style>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
-<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
-<!-- page CSS: chỉ những gì nằm trong visual mà kit không có sẵn -->
-<style>
-  /* cửa sổ hero: nền tối của app với quầng cam Dark Sunset (thay cho effect WebGL không dùng) */
-  .hero__window { background:
-    radial-gradient(90% 80% at 50% 120%, rgb(255 138 91 / .22) 0 40%, transparent 62%),
-    linear-gradient(180deg, #1a121c, #120d14); }
-  #agents .panel { --p-h: 300px; }
-  #he-thong .panel { --p-h: 316px; }
-  #huong-dan .panel { --p-h: 320px; }
-  .nav__menu .menu-card .panel { --p-h: 132px; }
-  /* chips mono trong các thẻ tính năng */
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-4); list-style: none; padding: 0; margin-block: var(--s-4); }
-  .chip-row code { font: 400 13px/1 var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
-  @media (max-width: 639px) {
-    .d-win--dark .d-win__body { grid-template-columns: 1fr; }
-    .inbox { display: none; }
-    .hero__window .d-chat { font-size: 13px; padding: 12px 14px; }
-    .hero__window .d-msg--bot small, .hero__window .d-tool { display: none; }
-  }
-</style>
 </head>
-
 <body>
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Tới nội dung</a>
-    <a class="nav__logo" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22" style="border-radius:6px"> MT Dev Kit</a>
-    <nav class="nav__links" aria-label="Chính">
-      <div class="nav__item">
-        <a class="nav__link" href="#agents">Tính năng <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <a class="menu-card span-4" href="#agents">
-              <div class="panel"><img class="frame__img" src="assets/screenshots/projects.png" alt="Màn hình dự án của MT Dev Kit" loading="lazy"></div>
-              <span class="t-card">Ba agent, một workspace</span>
-              <span class="t-small muted">Claude Code, DeepSeek, Antigravity</span>
-            </a>
-            <a class="menu-card span-4" href="#he-thong">
-              <div class="panel"><img class="frame__img" src="assets/screenshots/terminal.png" alt="Terminal Ubuntu chạy trên điện thoại" loading="lazy"></div>
-              <span class="t-card">Máy tính thật dưới mui</span>
-              <span class="t-small muted">Ubuntu 20.04 trong PRoot</span>
-            </a>
-            <a class="menu-card span-4" href="#danh-cho-ban">
-              <div class="panel"><img class="frame__img" src="assets/screenshots/settings.png" alt="Màn cài đặt của MT Dev Kit" loading="lazy"></div>
-              <span class="t-card">Phần chỉ MT Dev Kit có</span>
-              <span class="t-small muted">Việt hoá, 4 theme, khoá app</span>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#bao-mat">Bảo mật</a></div>
-      <div class="nav__item"><a class="nav__link" href="#huong-dan">Hướng dẫn</a></div>
-      <div class="nav__item"><a class="nav__link" href="#tai">Tải xuống</a></div>
+<a class="skip" href="#main">Bỏ qua tới nội dung chính</a>
+<div id="glow" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="MT Dev Kit trang chủ"><img src="assets/logo.svg" alt="">MT Dev Kit<small>v1.7.0</small></a>
+    <nav class="nav-links" aria-label="Điều hướng chính">
+      <a href="#workspace">Workspace</a><a href="#agents">Agent</a><a href="#mt-only">Bản MT</a><a href="#bao-mat">Bảo mật</a><a href="#huong-dan">Hướng dẫn</a>
     </nav>
-    <div class="nav__actions">
-      <a class="nav__link" href="https://github.com/tiendk195/MT-Dev-Kit" aria-label="Kho mã nguồn MT Dev Kit trên GitHub">GitHub</a>
-      <a class="btn btn--primary" href="#tai">Tải APK</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
+    <a class="btn btn-primary btn-sm" href="https://github.com/tiendk195/MT-Dev-Kit/releases/latest/download/mt-devkit-online.apk">Tải APK</a>
   </div>
 </header>
 
-<div class="bg-topglow">
-<main id="top">
-
-  <!-- HERO — centred: headline giữa, một cửa sổ agent chat -->
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
-        <a class="pill" href="#tai"><span>Mới: v1.6.1</span><span class="muted">Terminal Sunset · thống kê token · dashboard</span></a>
-        <h1 id="hero-h" aria-label="Workspace lập trình AI hoàn chỉnh, ngay trong túi bạn"><span class="ly-mark" aria-hidden="true"></span> Workspace AI trong túi bạn</h1>
-        <p class="hero__lead">Chat với Claude Code, DeepSeek Harness và Antigravity CLI, chạy lệnh trên Ubuntu 20.04 thật và build APK tại chỗ. Tất cả trên điện thoại: không cần root, không cần laptop.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#tai">Tải APK 46,7 MB<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-          <a class="btn btn--secondary" href="#huong-dan">Xem hướng dẫn</a>
-        </div>
+<main id="main">
+<!-- ================= HERO ================= -->
+<div class="hero" id="top" style="position:relative">
+  <div class="gridbg" aria-hidden="true"></div>
+  <div class="orb orb-a" data-parallax="-12" aria-hidden="true"></div>
+  <div class="orb orb-b" data-parallax="10" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><span class="dot"></span>v1.7.0 mới nhất · Đổi model ngay trong đoạn chat</span>
+      <h1>
+        <span class="h-line"><span>Vibe coding</span></span>
+        <span class="h-line"><span>không cần <span class="grad">laptop.</span></span></span>
+      </h1>
+      <p class="lead">MT Dev Kit biến điện thoại Android thành <strong>workspace lập trình hoàn chỉnh</strong>: nhắn cho agent AI, chạy terminal thật, sửa code và <strong>build APK ngay trên máy</strong>. Mã nguồn mở, chạy offline khi cần, khóa của bạn nằm trên máy của bạn.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://github.com/tiendk195/MT-Dev-Kit/releases/latest/download/mt-devkit-online.apk">⬇ Tải APK v1.7.0 · 46,7 MB</a>
+        <a class="btn btn-ghost" href="#workspace">Xem workspace chạy thử ↓</a>
       </div>
-      <div class="hero__window" role="img" aria-label="Một agent đang thêm màn hình đặt bàn vào app quán cà phê rồi build APK ngay trên điện thoại">
-        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>MT Dev Kit</b> · app-quan-cafe</span><span class="sp"></span><span>Ubuntu 20.04 · PRoot</span></div>
-          <div class="d-win__body">
-            <div class="inbox">
-              <div class="q">Dự án gần đây</div>
-              <div class="t is-on"><i style="background:#ff8a5b">QC</i><b>app-quan-cafe</b><time>10:42</time><span>Thêm màn hình đặt bàn…</span></div>
-              <div class="t"><i style="background:#38bdf8">LP</i><b>landing-page</b><time>10:15</time><span>Sửa hero xong, build pass</span></div>
-              <div class="t"><i style="background:#f27da8">TB</i><b>bot-thong-bao</b><time>09:58</time><span>Deploy xong, test OK</span></div>
-            </div>
-            <div class="convo">
-              <div class="d-chat" data-ly-steps="900">
-                <div class="d-msg d-msg--me">Thêm màn hình đặt bàn cho app quán cà phê, chạy build luôn nhé.<small>10:42</small></div>
-                <div class="d-tool" data-step>Đang đọc ui/ và models/: 9 file Kotlin</div>
-                <div class="d-msg d-msg--bot" data-step>Xong: BookingScreen.kt với Room repository và 3 test ViewModel. Build release trong 52 giây, APK đã cài trực tiếp lên máy.<small>BookingScreen.kt · 3 test</small></div>
-                <div class="acts" data-step><span>Cài APK</span><span>Mở dự án</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 01 — AGENTS -->
-  <section class="section g2" id="agents" aria-labelledby="agents-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="agents-h">Ba agent, một workspace. <span class="muted">Mỗi agent có driver cách ly, cài đặt riêng, và hội thoại dự án nối tiếp được.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row span-4">
-            <h3>Claude Code.</h3>
-            <p>Agent tham chiếu đi kèm runtime Core, nói giao thức API tương thích Anthropic. Gắn khoá trực tiếp hoặc qua gateway bạn đang dùng.</p>
-            <div class="chip-row"><code>Anthropic</code><code>OpenRouter</code><code>DeepSeek</code><code>Kimi</code><code>endpoint riêng</code></div>
-          </article>
-          <article class="card card--row span-4">
-            <h3>DeepSeek Harness.</h3>
-            <p>Agent thứ hai với driver và hội thoại riêng: đổi mô hình giữa chừng mà không rời dự án đang mở.</p>
-            <div class="chip-row"><code>chat stream</code><code>tool calling</code></div>
-          </article>
-          <article class="card card--row span-4">
-            <h3>Antigravity CLI.</h3>
-            <p>Đăng nhập OAuth qua CLI chính thức; token nằm trong home của CLI; app không đọc và không sao chép.</p>
-            <div class="chip-row"><code>OAuth</code><code>token cách ly</code></div>
-          </article>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-5">
-          <h3>Mỗi dự án một phiên.</h3>
-          <p>Dự án giữ file, hội thoại và ngữ cảnh nhiệm vụ ở đúng chỗ. Mở lại là tiếp tục từ dòng dừng, kể cả sau khi khởi động lại máy.</p>
-          <div class="panel"><img class="frame__img" src="assets/screenshots/projects.png" alt="Danh sách dự án với các phiên hội thoại trong MT Dev Kit" loading="lazy"></div>
-        </article>
-        <article class="card card--row span-7">
-          <h3>Kết nối provider trong một cú tick.</h3>
-          <p>Màn hình hướng dẫn chỉ chỗ lấy API key cho từng nhà cung cấp, rồi niêm phong khoá vào Keystore. Đổi provider không phải sửa lại dự án.</p>
-          <div class="chip-row"><code>API key</code><code>gateway</code><code>đổi giữa chừng</code></div>
-        </article>
+      <div class="hero-facts">
+        <span><b>Android 9+</b> arm64</span><span><b>13</b> bản phát hành</span><span><b>3</b> ngôn ngữ EN · VI · ZH</span><span>MIT · mã nguồn mở</span>
       </div>
     </div>
-  </section>
-
-  <!-- 02 — SYSTEM (ground dealt: bg-deep) -->
-  <section class="section g2 bg-deep" id="he-thong" aria-labelledby="he-thong-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="he-thong-h">Dưới mui là một máy tính. <span class="muted">Ubuntu 20.04 ARM64 chạy trong PRoot, nối với Android qua cầu JNI.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
-            <h3>Chạy lệnh thật.</h3>
-            <p>Node.js, npm, Git và OpenSSL có sẵn trong subsystem: lệnh chạy ngay trên máy, output trả về tức thì.</p>
-            <div class="panel">
-              <div class="stage"><div class="at-rise fit" style="--fit-max:420px;--ax:24px;--ay:36px;--ay-sm:16px">
-                <div class="ui ui-panel ui-term" data-ui="terminal-run">
-                  <div class="ui-term__head">
-                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="ui-term__title">app-quan-cafe</span>
-                    <span class="ui-meta">bash · proot</span>
-                    <span class="ui-spacer"></span>
-                    <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>main</span>
-                  </div>
-                  <div class="ui-term__screen" data-term-screen>
-                    <div class="ui-term__track" data-term-track>
-                      <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">app-quan-cafe/</span></span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>npm run build</span></div>
-                      <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 of 4 modules</span></div>
-                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">vite v5 · transforming</span><span class="ui-term__n">18 kb</span><span class="ui-term__t">412ms</span></div>
-                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">dist/index.html</span><span class="ui-term__n">3 kb</span><span class="ui-term__t">868ms</span></div>
-                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">dist/assets/app.js</span><span class="ui-term__n">46 kb</span><span class="ui-term__t">1.21s</span></div>
-                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">git status -sb</span><span class="ui-term__n">clean</span><span class="ui-term__t">377ms</span></div>
-                      <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
-                      <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Build</span><span class="ui-term__val">4 passed</span><span class="ui-term__dim">(4)</span></div>
-                      <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Xong</b><span class="ui-term__dim">trong 3.84s</span></div>
-                      <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">app-quan-cafe/</span></span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
-                    </div>
-                  </div>
-                </div>
-              </div></div>
-            </div>
-          </article>
-          <article class="card card--row span-6">
-            <h3>Xem trước web tức thì.</h3>
-            <p>Mở Vite, Next.js hay Express và thử giao diện ngay trong WebView cách ly trên máy, kèm log console để bắt lỗi tại chỗ.</p>
-            <div class="chip-row"><code>vite dev</code><code>next start</code><code>express :3000</code></div>
-          </article>
-        </div>
+    <div class="stage" id="stage">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="phone" id="heroPhone">
+        <img src="assets/screenshots/projects.png" alt="Giao diện MT Dev Kit trên điện thoại: dashboard dự án với các thao tác nhanh" width="640" height="1280">
       </div>
-      <div class="grid">
-        <article class="card card--row span-6">
-          <h3>Build APK tại chỗ.</h3>
-          <p>Nút Play build, cài và mở APK ngay trong workspace: không USB, không wireless ADB, không mã ghép nối.</p>
-          <div class="chip-row"><code>OpenJDK 17</code><code>Android SDK</code><code>gradle assemble</code></div>
-        </article>
-        <article class="card card--row span-6">
-          <h3>File và toolchain theo nhu cầu.</h3>
-          <p>Duyệt, sửa, tìm và đính kèm file qua Storage Access Framework. Python, OpenJDK hay GCC chỉ cài khi dự án thật sự cần, để tiết kiệm bộ nhớ.</p>
-          <div class="chip-row"><code>python 3.10+</code><code>gcc · clang</code><code>php</code></div>
-        </article>
-      </div>
+      <div class="chip-float cf-model" data-chip><div class="t">v1.7.0 · Model switcher</div><div class="v">Đổi model <em>giữa phiên chat</em></div></div>
+      <div class="chip-float cf-token" data-chip><div class="t">Token mỗi lần trả lời</div><div class="v">Input · Output · <em>chi tiết từng lượt</em></div></div>
+      <div class="chip-float cf-build" data-chip><div class="t">Build trên máy</div><div class="v">✓ APK dựng xong ngay trong app</div></div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- 03 — PHẦN CHỈ MT DEV KIT CÓ (moment: iris-opens, ground-inverse) -->
-  <section class="section g2 ground-inverse" id="danh-cho-ban" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="danh-cho-ban-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="section-head span-6">
-          <h2 id="danh-cho-ban-h">Và phần chỉ MT Dev Kit có. <span class="muted">Bản fork cho dev Việt: giao diện, trợ giúp và riêng tư theo tay bạn.</span></h2>
-          <p>Mọi tính năng lõi của Mobile Harness vẫn nguyên vẹn. Phần dưới là lớp MT dựng thêm, cập nhật theo từng bản phát hành.</p>
-          <a class="link" href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/CHANGELOG.md">Đọc changelog đầy đủ</a>
-        </div>
-        <div class="span-6">
-          <div class="frame frame--photo">
-            <img class="frame__img" src="assets/screenshots/settings.png" alt="Màn cài đặt MT Dev Kit với phần giao diện và khoá app" loading="lazy">
-          </div>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row span-4">
-          <h3>Việt hoá 100%.</h3>
-          <p>Giao diện phục vụ ba ngôn ngữ: Anh, Việt, Trung, với tiếng Việt dịch trọn từ onboarding tới thông báo lỗi. Hướng dẫn 7 bước mở lại bằng icon 💡.</p>
-        </article>
-        <article class="card card--row span-4">
-          <h3>Giao diện Terminal Sunset.</h3>
-          <p>Nhận diện mới từ v1.3.0: chữ Space Grotesk, bo góc sắc, viền hairline, thanh điều hướng pill chạy mượt. Bốn palette Sunset, Ocean, Terminal, Sakura vẫn nguyên.</p>
-        </article>
-        <article class="card card--row span-4">
-          <h3>Dashboard mở máy là làm được việc.</h3>
-          <p>Màn dự án được dựng lại thành dashboard: lời chào, 4 nút nhanh, chip áp AGENTS.md cho CI ngay trên trang chủ (v1.4.0).</p>
-        </article>
-      </div>
-      <div class="grid">
-        <article class="card card--row span-4">
-          <h3>Nhập bằng giọng nói.</h3>
-          <p>Tap mic trong hội thoại agent, nói yêu cầu, xem lại lời ghi rồi mới gửi.</p>
-        </article>
-        <article class="card card--row span-4">
-          <h3>Khoá app sinh trắc học.</h3>
-          <p>Vân tay hoặc PIN của máy khi app chạy nền, để code và hội thoại không lộ lúc bạn bỏ điện thoại xuống.</p>
-        </article>
-        <article class="card card--row span-4">
-          <h3>GitHub bằng Personal Access Token.</h3>
-          <p>Dán token theo kiểu AntiGem trong Cài đặt: agent clone repo riêng và push HTTPS qua <code>gh</code> như credential helper toàn cục.</p>
-        </article>
-      </div>
-      <div class="grid">
-        <article class="card card--row span-6">
-          <h3>Thống kê token từng câu trả lời.</h3>
-          <p>Mỗi reply hiện input, output và tổng token, đủ cả trên DeepSeek Harness (v1.5.0) — nhìn rõ mức tiêu thụ trước khi hết quota.</p>
-        </article>
-        <article class="card card--row span-6">
-          <h3>Cập nhật minh bạch.</h3>
-          <p>Mục App updates trong Settings hiển thị bản đang cài và nút kiểm tra thủ công; thông báo hệ thống kèm changelog, lỗi kiểm tra tự thử lại sau một giờ (v1.6.0).</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<div class="marquee" aria-hidden="true">
+  <div class="mq-track" id="mqTrack">
+    <span>Claude Code <i>✦</i></span><span>DeepSeek Harness <i>✦</i></span><span>Antigravity CLI <i>✦</i></span><span>Terminal Ubuntu thật <i>✦</i></span><span>Build APK trên máy <i>✦</i></span><span>7 chuẩn provider <i>✦</i></span><span>Khóa AES-256 <i>✦</i></span><span>Tiếng Việt 100% <i>✦</i></span>
+  </div>
+</div>
 
-  <!-- 04 — SECURITY -->
-  <section class="section" id="bao-mat" aria-labelledby="bao-mat-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="bao-mat-h">Chìa khoá nằm trong máy bạn. <span class="muted">Không relay, không proxy, không server telemetry giữa điện thoại và provider.</span></h2>
-      </div>
-      <div class="grid">
-        <article class="card card--row span-6">
-          <h3>AES-256-GCM.</h3>
-          <p>API key niêm phong trong Android Keystore do phần cứng bảo vệ: không đĩa nào đọc được.</p>
-        </article>
-        <article class="card card--row span-6">
-          <h3>Kết nối thẳng.</h3>
-          <p>Prompt và code đi thẳng từ điện thoại tới endpoint bạn cấu hình, không qua trung gian nào.</p>
-        </article>
-        <article class="card card--row span-6">
-          <h3>SHA-256.</h3>
-          <p>Gói root filesystem và CLI được kiểm tra checksum trước khi giải nén. SHA-256 của từng bản APK đăng công khai trên Releases.</p>
-        </article>
-        <article class="card card--row span-6">
-          <h3>SAF.</h3>
-          <p>Nhập và xuất file qua Storage Access Framework, không xin quyền đọc bộ nhớ dùng chung.</p>
-        </article>
-      </div>
-      <p class="t-small muted" style="margin-top: var(--s-5); max-width: 72ch;">Nói thẳng: PRoot là lớp userspace chứ không phải hộp kín cứng hoá. Nó kế thừa sandbox của Android, nên chỉ chạy những dự án và thư viện bạn tin tưởng.</p>
-    </div>
-  </section>
-
-  <!-- 05 — DOWNLOAD (moment: counter-rolls) -->
-  <section class="section g2" id="tai" aria-labelledby="tai-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="tai-h">Một bản cài, miễn phí. <span class="muted">Runtime tải theo nhu cầu sau khi cài; lần đầu cần mạng.</span></h2>
-        </div>
-        <div class="grid fill">
-          <div class="span-7 stack-5">
-            <p>Cài trực tiếp APK đã ký từ GitHub Releases. Bản cập nhật mới sẽ thông báo trong app kèm danh sách thay đổi, và bạn kiểm tra chéo bằng SHA-256 đăng cạnh từng bản phát hành.</p>
-            <div class="btn-row">
-              <a class="btn btn--primary" href="https://github.com/tiendk195/MT-Dev-Kit/releases/latest/download/mt-devkit-online.apk">Tải mt-devkit-online.apk<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-              <a class="btn btn--secondary" href="https://github.com/tiendk195/MT-Dev-Kit/releases">Xem các bản phát hành</a>
-            </div>
-            <p class="t-small muted">APK ký trực tiếp · ARM64 · Android 9 trở lên · không root · cập nhật ngay trong app.</p>
-          </div>
-          <div class="span-5 stats" data-moment="counter-rolls">
-            <div class="stat"><p class="t-stat">46,7 MB</p><p class="t-small muted">bản cài online, runtime tải theo nhu cầu</p></div>
-            <div class="stat"><p class="t-stat">12</p><p class="t-small muted">bản phát hành tính tới v1.6.1</p></div>
-            <div class="stat"><p class="t-stat">3</p><p class="t-small muted">ngôn ngữ giao diện: Anh, Việt, Trung</p></div>
-            <div class="stat"><p class="t-stat">Android 9+</p><p class="t-small muted">mức tối thiểu, khuyên dùng Android 13+</p></div>
-          </div>
-        </div>
-      </div>
-      <div class="grid">
-        <div class="span-12">
-          <h3 class="t-label" style="margin-bottom: var(--s-4);">Yêu cầu máy</h3>
-          <ul class="rows span-12">
-            <li><span class="rows__name">Hệ điều hành</span><p>Android 9.0 (API 28) tối thiểu · Android 13+ cho trải nghiệm tốt nhất</p></li>
-            <li><span class="rows__name">CPU</span><p>64-bit ARM (arm64-v8a) · khuyên dùng 8 nhân</p></li>
-            <li><span class="rows__name">RAM</span><p>4 GB tối thiểu · 8 GB trở lên cho build lớn</p></li>
-            <li><span class="rows__name">Bộ nhớ</span><p>2,5 GB trống cho runtime nền · 8 GB+ cho toolchain và cache</p></li>
-            <li><span class="rows__name">Mạng</span><p>Cần cho lần chạy đầu và API mô hình · khuyên dùng Wi-Fi khi tải runtime</p></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 — GUIDE -->
-  <section class="section g2" id="huong-dan" aria-labelledby="huong-dan-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="huong-dan-h">Lên máy trong ba bước. <span class="muted">Khoảng ba phút từ cài đặt tới câu lệnh agent đầu tiên.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-4">
-            <h3>1 · Kiểm tra và chọn toolchain.</h3>
-            <p>App kiểm tra bộ nhớ, kiến trúc CPU và quyền trước; sau đó bạn chọn gói: Core Ubuntu cộng các stack công việc cần.</p>
-            <div class="panel"><img class="frame__img" src="assets/screenshots/setup-toolchains.png" alt="Bước chọn toolchain trong lần chạy đầu của MT Dev Kit" loading="lazy"></div>
-          </article>
-          <article class="card card--row card--open span-4">
-            <h3>2 · Nối một provider.</h3>
-            <p>Màn hướng dẫn chỉ chỗ lấy API key cho Anthropic, OpenRouter, DeepSeek, Kimi hoặc endpoint riêng, rồi niêm phong khoá vào Keystore.</p>
-            <div class="panel"><img class="frame__img" src="assets/screenshots/setup-provider.png" alt="Bước kết nối nhà cung cấp AI trong MT Dev Kit" loading="lazy"></div>
-          </article>
-          <article class="card card--row card--open span-4">
-            <h3>3 · Bật thông báo bản mới.</h3>
-            <p>Chấp nhận quyền thông báo để nhận changelog của bản phát hành tiếp theo. Nếu build dài, miễn tối ưu hoá pin cho app.</p>
-            <div class="panel"><img class="frame__img" src="assets/screenshots/setup-notifications.png" alt="Bước bật thông báo cập nhật trong MT Dev Kit" loading="lazy"></div>
-          </article>
-        </div>
-      </div>
-      <div class="grid">
-        <div class="span-8">
-          <p>Sau khi setup xong, hướng dẫn 7 bước trong app hiện đúng một lần: cách lấy key, chỗ đổi theme, cách build APK đầu tiên. Mở lại bất cứ lúc nào bằng icon 💡 trên thanh trên cùng, hoặc trong Cài đặt → Hướng dẫn sử dụng.</p>
-          <div class="btn-row"><a class="btn btn--primary" href="#tai">Tải APK 46,7 MB<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</main>
-</div><!-- /bg-topglow -->
-
-<!-- FOOTER CLOSING — close-type + footer-columns -->
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<!-- ================= WORKSPACE DEMO ================= -->
+<section id="workspace">
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Tải MT Dev Kit cho Android.</h2>
-        <p>Miễn phí, mã nguồn mở: fork MIT của Mobile Harness, do MT (tiendk195) duy trì.</p>
-      </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/tiendk195/MT-Dev-Kit/releases/latest/download/mt-devkit-online.apk">Tải APK 46,7 MB<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    <div class="sec-head" data-reveal>
+      <p class="eyebrow">Workspace chạy thử</p>
+      <h2>Mở máy lên là vào việc,<br>không qua máy chủ trung gian.</h2>
+      <p class="sub">Ba bề mặt chính của app. Bấm để chuyển qua lại, mọi thứ bạn thấy đều là giao diện thật của MT Dev Kit thu nhỏ.</p>
     </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22" style="border-radius:6px"> MT Dev Kit</a>
-          <p class="footer__lede">Workspace lập trình AI trên Android, của dev Việt cho dev Việt. Không có laptop vẫn vibe coding được.</p>
-        </div>
-        <div class="span-2 footer__col"><h3>Sản phẩm</h3><ul><li><a href="#agents">Agent AI</a></li><li><a href="#he-thong">Hệ thống</a></li><li><a href="#danh-cho-ban">Tính năng MT</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Tài nguyên</h3><ul><li><a href="#huong-dan">Hướng dẫn</a></li><li><a href="#tai">Tải xuống</a></li><li><a href="https://github.com/tiendk195/MT-Dev-Kit/releases">Bản phát hành</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dự án</h3><ul><li><a href="https://github.com/tiendk195/MT-Dev-Kit">Kho mã nguồn</a></li><li><a href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/techjarves/Mobile-Harness">Mobile Harness gốc</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Pháp lý</h3><ul><li><a href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/PRIVACY.md">Quyền riêng tư</a></li><li><a href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/LICENSE">Giấy phép MIT</a></li></ul></div>
+
+    <div class="tabs" role="tablist" aria-label="Các bề mặt workspace" data-reveal>
+      <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">Chat với agent</button>
+      <button class="tab" role="tab" id="tab-term" aria-selected="false" aria-controls="panel-term" data-tab="term" tabindex="-1">Terminal Ubuntu</button>
+      <button class="tab" role="tab" id="tab-build" aria-selected="false" aria-controls="panel-build" data-tab="build" tabindex="-1">Build APK</button>
+    </div>
+
+    <div class="panel active" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" data-panel="chat">
+      <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>app-quan-cafe · Claude Code</span></div>
+        <div class="device-body">
+          <span class="modelchip">⬡ claude-sonnet · chạm để đổi model</span>
+          <div class="msg me"><span class="who">Bạn</span>Thêm trang đặt món, có chọn bàn và khung giờ.</div>
+          <div class="msg ai"><span class="who">Agent</span>Đã tạo <span class="mono">BookingScreen.kt</span>: chọn bàn trống, giờ ăn, tổng tiền cập nhật trực tiếp. Chạy thử build nhé?</div>
+          <div class="msg me"><span class="who">Bạn</span>Build luôn.</div>
+          <p><span class="c-dim">↳ 12.480 in · 1.036 out · 3,2s · cache 8.192</span> <span class="c-acc">· xem chi tiết</span></p>
+        </div></div>
+      <div class="panel-text">
+        <h3>Đổi model giữa cuộc trò chuyện</h3>
+        <p>Chạm vào chip model phía trên ô nhắn: chọn model khác, hoặc provider khác, ngay giữa phiên v1.7.0. App tự dò danh sách model của provider, có tìm kiếm, nhập tay model id và lưu riêng theo từng agent.</p>
+        <ul><li><b>Tự dò model</b> từ provider, không phải đoán tên</li><li><b>Lưu theo agent</b>: mỗi agent nhớ model lần cuối</li><li><b>Chặn đổi khi đang chạy</b> để phiên không bị cắt giữa chừng</li><li><b>Thống kê token</b> dưới mỗi câu trả lời (v1.5.0)</li></ul>
       </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 MT (tiendk195) &nbsp;·&nbsp; Dự án độc lập, fork của Mobile Harness (MIT). Claude Code là thương hiệu của Anthropic, PBC; Ubuntu, Android, Kotlin và Git thuộc chủ sở hữu tương ứng.</span>
+    </div>
+
+    <div class="panel" id="panel-term" role="tabpanel" aria-labelledby="tab-term" data-panel="term" hidden>
+      <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>ubuntu@mt-devkit: ~/app-quan-cafe</span></div>
+        <div class="device-body">
+          <p><span class="c-gold">$</span> npm run dev</p>
+          <p class="c-dim">VITE ready in 412ms · localhost:5173</p>
+          <p><span class="c-gold">$</span> git status</p>
+          <p class="c-dim">On branch main · 4 files changed, 212 insertions</p>
+          <p><span class="c-gold">$</span> ls</p>
+          <p>src/ <span class="c-dim">public/ package.json vite.config.ts</span></p>
+          <p><span class="c-gold">$</span> <span class="c-ok">▊</span></p>
+        </div></div>
+      <div class="panel-text">
+        <h3>Ubuntu thật, chạy trong app</h3>
+        <p>Runtime PRoot Ubuntu 20.04 ARM64 tải về một lần, kiểm tra SHA-256 trước khi cài. Sau đó mỗi dự án có terminal riêng với Node, Python và bộ toolchain đầy đủ.</p>
+        <ul><li><b>Không root, không máy tính</b>: chạy trong vùng lưu trữ của app</li><li><b>Kiểm tra SHA-256</b> trước khi cài runtime và toolchain</li><li><b>Mở xem web</b> ngay trong máy sau khi dev server chạy</li><li><b>Nhập dự án</b> từ file ZIP sẵn có</li></ul>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build" hidden>
+      <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>AndroidBuildSupport · release</span></div>
+        <div class="device-body">
+          <p><span class="c-acc">▸</span> ./gradlew assembleOnlineRelease</p>
+          <p class="c-dim">> Task :app:compileReleaseKotlin</p>
+          <p class="c-dim">> Task :app:packageRelease</p>
+          <p><span class="c-ok">✓ BUILD SUCCESSFUL</span> <span class="c-dim">· mt-devkit-online.apk</span></p>
+          <p><span class="c-gold">$</span> sha256sum mt-devkit-online.apk</p>
+          <p class="c-dim">1b6a9fac…28b95504 · khớp bản phát hành</p>
+          <p><span class="c-ok">▸ Cài thử ngay trên máy này</span></p>
+        </div></div>
+      <div class="panel-text">
+        <h3>Build và cài APK ngay trên điện thoại</h3>
+        <p>MT Dev Kit tự dựng APK bản release bằng chính toolchain Android trong runtime, ký sẵn và cài thử trực tiếp. Vòng sửa, build, mở app khép kín trong một thiết bị.</p>
+        <ul><li><b>Gradle + Android SDK</b> chạy ngay trong runtime</li><li><b>Ký release</b> bằng keystore của bạn, cấu hình một lần</li><li><b>Cài thử một chạm</b> sau khi build xong</li><li><b>Checksum đi kèm</b> mọi bản phát hành trên GitHub</li></ul>
       </div>
     </div>
   </div>
+</section>
+
+<!-- ================= AGENTS ================= -->
+<section id="agents">
+  <div class="wrap sec-head" data-reveal>
+    <h2>Chọn agent hợp việc, đổi lúc nào cũng được.</h2>
+    <p class="sub">Cả ba đều chạy qua cầu nối riêng trong app, dùng chung hộp chat, chung terminal và chung thống kê token. Cuộn tiếp để xem từng agent.</p>
+  </div>
+  <div class="agents-viewport" id="agentsViewport">
+    <div class="agents-track" id="agentsTrack">
+      <article class="agent-card" data-num="01">
+        <p class="agent-tag">Anthropic · Agent lập trình</p>
+        <h3>Claude Code</h3>
+        <p>Agent lập trình đầy đủ của Anthropic, chạy nguyên bản trong runtime: đọc dự án, sửa file, chạy lệnh và build như trên máy tính. Hợp với dự án lớn, nhiều file.</p>
+        <div class="agent-meta"><span>Runtime tải <b>~72 MB</b></span><span>Đăng nhập hoặc API key</span><span>Thống kê token từng lượt</span></div>
+      </article>
+      <article class="agent-card" data-num="02">
+        <p class="agent-tag">DeepSeek · Nhẹ và nhanh</p>
+        <h3>DeepSeek Harness</h3>
+        <p>Bản harness gọn nhẹ qua API DeepSeek: khởi động nhanh, hợp việc hằng ngày và các vòng sửa nhỏ. Token vẫn được ghi lại đầy đủ qua proxy usage trong app.</p>
+        <div class="agent-meta"><span>Runtime tải <b>~27 MB</b></span><span>API key</span><span>Usage proxy nội bộ</span></div>
+      </article>
+      <article class="agent-card" data-num="03">
+        <p class="agent-tag">Google · Đăng nhập tài khoản</p>
+        <h3>Antigravity CLI</h3>
+        <p>Dùng tài khoản Google của bạn với giao thức Antigravity OAuth, không cần quản lý API key riêng. Đổi qua lại với hai agent còn lại ngay trong cùng dự án.</p>
+        <div class="agent-meta"><span>OAuth Google</span><span>Model picker dùng chung</span><span>Đổi giữa phiên chat</span></div>
+      </article>
+      <article class="agent-card" data-num="07">
+        <p class="agent-tag">Cổng provider · 7 chuẩn</p>
+        <h3>Mang khóa của bạn</h3>
+        <p>Ứng dụng kết nối thẳng tới nhà cung cấp bạn chọn: Anthropic, cổng Anthropic, đăng nhập Claude, OpenRouter, OpenAI Chat, OpenAI Responses và Antigravity. Thêm endpoint OpenAI-compatible tùy ý.</p>
+        <div class="agent-meta"><span><b>7</b> chuẩn giao thức</span><span>Khóa mã hóa AES-256-GCM</span><span>Tự dò danh sách model</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MT ONLY BENTO ================= -->
+<section id="mt-only">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <h2>Những thứ chỉ có ở bản MT.</h2>
+      <p class="sub">MT Dev Kit là bản Việt hóa và nâng cấp từ Mobile-Harness mã nguồn mở. Đây là phần việc riêng của MT, từ v1.1.0 tới hôm nay.</p>
+    </div>
+    <div class="bento">
+      <article class="bcard b-hero" data-reveal><span class="ver">v1.7.0</span><div class="ic">⇄</div><h3>Đổi model ngay trong chat</h3><p>Chạm chip model, đổi cả model lẫn provider giữa phiên cho mọi agent. Tự dò model, tìm kiếm, nhập tay, lưu theo từng agent, chặn đổi lúc đang chạy và ping lại tức thì.</p></article>
+      <article class="bcard" data-reveal><div class="ic">∑</div><h3>Demo workspace tương tác</h3><p>Trang này có demo chat, terminal và build chạy thử ngay phía trên, để bạn thấy nhịp làm việc trước khi tải.</p></article>
+      <article class="bcard" data-reveal><div class="ic">◍</div><h3>Terminal Sunset</h3><p>Nhận diện thị giác riêng từ v1.3.0, kèm ba giao diện Ocean, Terminal và Sakura. Một app, bốn cá tính.</p></article>
+      <article class="bcard" data-reveal><span class="ver">v1.5.0</span><div class="ic">≡</div><h3>Token từng câu trả lời</h3><p>Input, output, cache đọc và thời gian phản hồi dưới mỗi bong bóng chat. Chạm vào để xem bảng chi tiết từng lượt gọi.</p></article>
+      <article class="bcard" data-reveal><span class="ver">v1.4.0</span><div class="ic">▦</div><h3>Dashboard trang chủ</h3><p>Lời chào, bốn thao tác nhanh, chip trạng thái GitHub và provider, hàng “Tiếp tục làm” với dự án gần nhất.</p></article>
+      <article class="bcard b-wide" data-reveal><div class="ic">文</div><h3>Tiếng Việt 100% trong app</h3><p>Giao diện tiếng Việt đầy đủ từ v1.1.0, cùng tiếng Anh và tiếng Trung. Ba ngôn ngữ được giữ lại sau đợt cắt giảm ở v1.6.0 để APK gọn và nhất quán.</p></article>
+      <article class="bcard" data-reveal><div class="ic">🔒</div><h3>Khóa app sinh trắc học</h3><p>Vân tay hoặc khuôn mặt mở app, dùng prompt sinh trắc của hệ thống để không vỡ tương thích với từng hãng máy.</p></article>
+      <article class="bcard" data-reveal><span class="ver">v1.6.0</span><div class="ic">↻</div><h3>Cập nhật minh bạch</h3><p>Mục cập nhật trong Cài đặt hiện phiên bản đang dùng, có bản mới là thấy chữ ký thay đổi, tiến trình tải và nút cài đặt.</p></article>
+      <article class="bcard" data-reveal><div class="ic">⌥</div><h3>Giọng nói và GitHub PAT</h3><p>Nhập liệu bằng giọng nói, dán token GitHub cá nhân để agent làm việc với kho thật, kèm credential helper `gh`.</p></article>
+    </div>
+
+    <div class="tl" data-reveal>
+      <div class="tl-line"><div class="tl-progress" id="tlProgress"></div></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="pt"></div><p class="v">v1.0.0 · 06/12</p><h3>Ra mắt bản MT</h3><p>Từ Mobile-Harness mã nguồn mở, đổi tên MT Dev Kit, ký bản dựng riêng.</p></div>
+        <div class="tl-item"><div class="pt"></div><p class="v">v1.2.0</p><h3>Bốn giao diện</h3><p>Sunset, Ocean, Terminal, Sakura. Thêm giọng nói, khóa app, GitHub trong Cài đặt.</p></div>
+        <div class="tl-item"><div class="pt"></div><p class="v">v1.3.0</p><h3>Terminal Sunset</h3><p>Nhận diện thị giác mới: bảng màu hoàng hôn, font Space Grotesk, biểu tượng vẽ lại.</p></div>
+        <div class="tl-item"><div class="pt"></div><p class="v">v1.4.0</p><h3>Dashboard</h3><p>Trang chủ việc thật: thao tác nhanh, chip GitHub, hàng tiếp tục dự án, AGENTS.md.</p></div>
+        <div class="tl-item"><div class="pt"></div><p class="v">v1.5.0</p><h3>Token stats</h3><p>Thống kê token từng câu trả lời và bảng chi tiết cho cả Claude Code lẫn DeepSeek.</p></div>
+        <div class="tl-item latest"><div class="pt"></div><p class="v">v1.7.0 · 08/12</p><h3>Model switcher</h3><p>Đổi model và provider ngay trong chat, cho mọi agent, lưu riêng theo agent.</p></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" data-reveal><p class="n"><span data-count="13">13</span></p><p class="l">bản phát hành từ v1.0.0 tới v1.7.0</p></div>
+      <div class="stat" data-reveal><p class="n"><span data-count="3">3</span><sup> agents</sup></p><p class="l">Claude Code, DeepSeek, Antigravity</p></div>
+      <div class="stat" data-reveal><p class="n"><span data-count="7">7</span><sup> chuẩn</sup></p><p class="l">giao thức provider được hỗ trợ</p></div>
+      <div class="stat" data-reveal><p class="n"><span data-count="3">3</span><sup> ngôn ngữ</sup></p><p class="l">Tiếng Anh, tiếng Việt, tiếng Trung</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section id="gallery" style="padding-top:20px">
+  <div class="wrap sec-head" data-reveal>
+    <h2>Giao diện thật, không phải hình minh họa.</h2>
+    <p class="sub">Chụp từ bản đang dùng: dashboard, terminal, cài đặt và ba bước thiết lập đầu tiên.</p>
+  </div>
+  <div class="shots" data-reveal>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/projects.png" alt="Dashboard dự án MT Dev Kit" loading="lazy"></div><figcaption>Dashboard dự án</figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/terminal.png" alt="Terminal Ubuntu trong MT Dev Kit" loading="lazy"></div><figcaption>Terminal Ubuntu</figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/settings.png" alt="Cài đặt MT Dev Kit với các mục bảo mật và cập nhật" loading="lazy"></div><figcaption>Cài đặt và bảo mật</figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/setup-provider.png" alt="Chọn provider và dán khóa API" loading="lazy"></div><figcaption>Bước 1 · Provider</figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/setup-toolchains.png" alt="Cài toolchain Node và Python" loading="lazy"></div><figcaption>Bước 2 · Toolchain</figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/screenshots/setup-notifications.png" alt="Bật thông báo cập nhật phần mềm" loading="lazy"></div><figcaption>Bước 3 · Thông báo</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= SECURITY ================= -->
+<section id="bao-mat">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <h2>Khóa của bạn, máy của bạn, luật của bạn.</h2>
+      <p class="sub">MT Dev Kit không có máy chủ trung gian đứng giữa bạn và nhà cung cấp AI. Những gì app làm để bảo vệ khóa và dữ liệu dự án:</p>
+    </div>
+    <div class="grid3">
+      <article class="scard" data-reveal><p class="no">01 · MÃ HÓA</p><h3>AES-256-GCM trong Keystore</h3><p>API key và token GitHub được mã hóa bằng AES-256-GCM với khóa nằm trong Android Keystore, không ghi dạng thô trong file cấu hình.</p></article>
+      <article class="scard" data-reveal><p class="no">02 · KẾT NỐI THẲNG</p><h3>Đi thẳng tới provider</h3><p>App kết nối trực tiếp tới endpoint của nhà cung cấp bạn chọn. Không có máy chủ MT đứng giữa để đọc hay lưu nội dung chat.</p></article>
+      <article class="scard" data-reveal><p class="no">03 · TOÀN VẸN</p><h3>Kiểm tra SHA-256</h3><p>Runtime và toolchain được đối chiếu chữ ký SHA-256 trước khi cài. Mỗi bản APK phát hành đều kèm file .sha256 để bạn tự kiểm tra.</p></article>
+      <article class="scard" data-reveal><p class="no">04 · NÊU THẲNG</p><h3>PRoot không phải máy ảo cách ly</h3><p>Terminal chạy bằng PRoot trong vùng lưu trữ của app, không root máy. Nó tiện cho lập trình di động, nhưng không thay thế được cách ly kiểu máy ảo hay sandbox hệ điều hành.</p></article>
+      <article class="scard" data-reveal><p class="no">05 · KHÓA MÀN HÌNH</p><h3>Chốt app bằng sinh trắc</h3><p>Tùy chọn khóa app bằng vân tay hoặc khuôn mặt ngay khi mở, hữu ích khi điện thoại chung trong gia đình hay lớp học.</p></article>
+      <article class="scard" data-reveal><p class="no">06 · HỒI PHỤC</p><h3>CrashGuard tự cứu</h3><p>Nếu app sập lặp lại, màn hình hồi phục sẽ hiện thay vì vòng lặp crash, để bạn vào việc tiếp theo thay vì cài lại.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETUP ================= -->
+<section id="huong-dan" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <h2>Cài một lần. Code cả ngày.</h2>
+      <p class="sub">Lần mở đầu tiên, app dẫn bạn qua ba bước bằng chính giao diện của nó: chọn provider, cài toolchain, bật thông báo cập nhật.</p>
+    </div>
+    <div class="steps">
+      <article class="step" data-reveal><img src="assets/screenshots/setup-provider.png" alt="Màn hình chọn provider trong bước thiết lập" loading="lazy"><div class="in"><p class="no mono" style="color:var(--accent);font-size:12px">BƯỚC 1</p><h3>Nối provider của bạn</h3><p>Chọn Claude, DeepSeek, OpenRouter hay cổng OpenAI-compatible, dán khóa. Khóa được mã hóa AES-256-GCM ngay khi lưu.</p></div></article>
+      <article class="step" data-reveal><img src="assets/screenshots/setup-toolchains.png" alt="Màn hình cài toolchain trong bước thiết lập" loading="lazy"><div class="in"><p class="no mono" style="color:var(--accent);font-size:12px">BƯỚC 2</p><h3>Cài runtime và toolchain</h3><p>Ubuntu PRoot, Node, Python và các công cụ build tải về một lần, có kiểm tra SHA-256. Cần mạng ổn định ở bước này.</p></div></article>
+      <article class="step" data-reveal><img src="assets/screenshots/setup-notifications.png" alt="Màn hình bật thông báo trong bước thiết lập" loading="lazy"><div class="in"><p class="no mono" style="color:var(--accent);font-size:12px">BƯỚC 3</p><h3>Bật thông báo cập nhật</h3><p>Để app báo khi có bản mới kèm ghi chú thay đổi. Việc cập nhật nằm ngay trong Cài đặt, không phải mò lại trang tải.</p></div></article>
+    </div>
+    <p data-reveal style="margin-top:26px;color:var(--muted);border:1px solid var(--line);border-radius:16px;padding:20px 24px;background:var(--surface)">💡 <b style="color:var(--ink)">Mẹo:</b> cắm sạc và dùng Wi-Fi ở lần đầu. Runtime cộng toolchain nặng vài trăm MB, những lần sau mở app là vào việc ngay.</p>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="tai" style="padding-top:30px">
+  <div class="wrap">
+    <div class="dl-panel" data-reveal>
+      <p class="eyebrow" style="justify-content:center">Tải xuống · Miễn phí · MIT</p>
+      <h2>Tải MT Dev Kit<br>cho điện thoại của bạn.</h2>
+      <p class="sub" style="margin:0 auto">Một file APK duy nhất, bản trực tuyến có cập nhật trong app. Cài xong mở lên là có workspace lập trình AI đầy đủ.</p>
+      <div class="dl-meta">
+        <span>Phiên bản <b>v1.7.0</b></span><span>Dung lượng <b>46,7 MB</b></span><span>Phát hành <b>08/12/2026</b></span><span>Nền tảng <b>Android 9+</b></span>
+      </div>
+      <div class="hash">
+        <code id="hashCode" title="1b6a9fac584c5efd7eaa4ebab7e6206c28b9550494b4752998ff429ec2747828">SHA-256 · 1b6a9fac584c…b9550494b4752998ff429ec2747828</code>
+        <button type="button" id="copyHash" aria-label="Sao chép mã SHA-256 đầy đủ">Sao chép</button>
+      </div>
+      <a class="btn btn-primary" href="https://github.com/tiendk195/MT-Dev-Kit/releases/latest/download/mt-devkit-online.apk" style="font-size:17px;padding:17px 38px">⬇ Tải mt-devkit-online.apk</a>
+      <p style="margin-top:18px;color:var(--muted);font-size:13.5px">Hoặc xem <a href="https://github.com/tiendk195/MT-Dev-Kit/releases" style="color:var(--accent);text-decoration:underline">mọi bản phát hành trên GitHub</a> · Đọc ghi chú thay đổi trong <a href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/CHANGELOG.md" style="color:var(--accent);text-decoration:underline">CHANGELOG.md</a></p>
+      <div class="req">
+        <div><p class="k">Hệ điều hành</p><p class="v2">Android 9+ (API 28)</p></div>
+        <div><p class="k">Kiến trúc</p><p class="v2">arm64-v8a</p></div>
+        <div><p class="k">RAM khuyến nghị</p><p class="v2">8 GB trở lên</p></div>
+        <div><p class="k">Bộ nhớ trống</p><p class="v2">~8 GB cho runtime</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-word" aria-hidden="true">MT DEV KIT</p>
+    <div class="foot-grid">
+      <div><h4>Sản phẩm</h4><a href="#workspace">Workspace</a><a href="#agents">Agent</a><a href="#mt-only">Bản MT</a><a href="#tai">Tải xuống</a></div>
+      <div><h4>Mã nguồn</h4><a href="https://github.com/tiendk195/MT-Dev-Kit">GitHub · tiendk195/MT-Dev-Kit</a><a href="https://github.com/tiendk195/MT-Dev-Kit/releases">Bản phát hành</a><a href="https://github.com/tiendk195/MT-Dev-Kit/blob/main/CHANGELOG.md">Ghi chú thay đổi</a></div>
+      <div><h4>Gốc mã mở</h4><a href="https://github.com/techjarves/Mobile-Harness">Mobile-Harness · techjarves</a><a href="https://techjarves.github.io/Mobile-Harness/">Trang gốc Mobile-Harness</a></div>
+      <div><h4>Hỗ trợ</h4><a href="#huong-dan">Hướng dẫn cài đặt</a><a href="#bao-mat">Chính sách bảo mật</a><a href="https://github.com/tiendk195/MT-Dev-Kit/issues">Báo lỗi trên GitHub</a></div>
+    </div>
+    <p class="legal">MT Dev Kit là bản Việt hóa và phát triển tự nhân danh MT từ Mobile-Harness (bản quyền techjarves, giấy phép MIT). Trang này là trang giới thiệu cộng đồng, không phải trang chính thức của thương hiệu các bên nhắc tên. Claude và Anthropic là thương hiệu của Anthropic PBC; Google, Android và Antigravity là thương hiệu của Google LLC; DeepSeek là thương hiệu của chủ sở hữu tương ứng. Các tên này được dùng để mô tả khả năng tương thích, không hàm ý tài trợ hay xác nhận. © 2026 MT (tiendk195).</p>
+  </div>
 </footer>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" defer></script>
-<script src="assets/page-motion.js" defer></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script defer src="assets/page-motion.js"></script>
 </body>
 </html>
