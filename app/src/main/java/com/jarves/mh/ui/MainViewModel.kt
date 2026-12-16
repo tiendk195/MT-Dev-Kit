@@ -568,7 +568,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         com.jarves.mh.ui.theme.ActiveThemePalette.set(
             com.jarves.mh.ui.theme.ThemePalette.entries
                 .firstOrNull { it.storageId == preferences.themePalette }
-                ?: com.jarves.mh.ui.theme.ThemePalette.SUNSET,
+                ?: com.jarves.mh.ui.theme.ThemePalette.ANVIL,
         )
         if (!preferences.onboardingComplete) preferences.whatsNewSeenVersionCode = BuildConfig.VERSION_CODE
     }

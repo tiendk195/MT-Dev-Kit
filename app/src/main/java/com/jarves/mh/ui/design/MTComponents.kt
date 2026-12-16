@@ -1,9 +1,14 @@
 package com.jarves.mh.ui.design
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,33 +30,54 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jarves.mh.ui.theme.PocketBlue
 import com.jarves.mh.ui.theme.PocketOrange
 
-/** Signature gradient: the active palette's primary into its secondary. */
+/** Legacy name kept for call sites: the ANVIL system paints a solid primary, no gradient. */
 @Composable
-fun mtGradientBrush(): Brush = Brush.linearGradient(listOf(PocketOrange, PocketBlue))
+fun mtGradientBrush(): Brush = Brush.linearGradient(listOf(PocketOrange, PocketOrange))
 
-/** Display title painted with the signature gradient — one dealt moment per screen. */
+/** Display title in the solid accent color — one dealt moment per screen. */
 @Composable
 fun MTGradientTitle(text: String, style: TextStyle = MaterialTheme.typography.headlineMedium) {
     Text(
         text = text,
-        style = style.copy(brush = mtGradientBrush()),
+        style = style,
+        color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
     )
 }
 
-/** Primary action: sharp corners, signature gradient, scheme-guaranteed contrast. */
+/** Cheap press feedback: the element dips to 97% while pressed, springing back on release. */
+@Composable
+fun Modifier.mtPressScale(interactionSource: MutableInteractionSource): Modifier {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = spring<Float>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "pressScale",
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/** Primary action: sharp corners, solid accent, press dip, scheme-guaranteed contrast. */
 @Composable
 fun MTPrimaryButton(
     label: String,
@@ -59,11 +85,13 @@ fun MTPrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .height(48.dp)
-            .background(brush = mtGradientBrush(), shape = RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick),
+            .mtPressScale(interactionSource)
+            .background(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(6.dp))
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -100,7 +128,7 @@ fun MTChip(
     val background = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(4.dp),
         color = background,
         border = androidx.compose.foundation.BorderStroke(1.dp, borderColor),
         modifier = modifier.then(
@@ -117,8 +145,8 @@ fun MTChip(
             }
             Text(
                 text = label,
-                fontFamily = com.jarves.mh.ui.theme.AppFont,
-                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Normal,
                 fontSize = 11.sp,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -142,11 +170,14 @@ fun MTQuickAction(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.primary,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(6.dp),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .mtPressScale(interactionSource)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 13.dp),
@@ -155,7 +186,7 @@ fun MTQuickAction(
         ) {
             Box(
                 modifier = Modifier
-                    .background(tint.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                    .background(tint.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
                     .padding(6.dp),
             ) {
                 Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
@@ -209,18 +240,20 @@ fun MTNavBar(
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     label = "navContent",
                 )
+                val tabInteraction = remember(index) { MutableInteractionSource() }
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .clickable { onSelect(index) }
+                        .mtPressScale(tabInteraction)
+                        .clickable(interactionSource = tabInteraction, indication = null) { onSelect(index) }
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
                         modifier = Modifier
-                            .background(pillColor, RoundedCornerShape(8.dp))
+                            .background(pillColor, RoundedCornerShape(4.dp))
                             .padding(horizontal = 18.dp, vertical = 4.dp),
                     ) {
                         BadgedBox(badge = { if (tab.badge) Badge() }) {
@@ -234,10 +267,11 @@ fun MTNavBar(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = labelOf(index),
-                        fontFamily = com.jarves.mh.ui.theme.AppFont,
+                        text = labelOf(index).uppercase(),
+                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
-                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                        letterSpacing = 0.8.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                         color = contentColor,
                         maxLines = 1,
                     )

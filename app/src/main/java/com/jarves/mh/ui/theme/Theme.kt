@@ -14,6 +14,7 @@ import androidx.core.view.WindowCompat
 
 /** Built-in palettes. Each carries its own dark and light scheme. */
 enum class ThemePalette(val storageId: String) {
+    ANVIL("anvil"),
     SUNSET("sunset"),
     OCEAN("ocean"),
     TERMINAL("terminal"),
@@ -22,7 +23,7 @@ enum class ThemePalette(val storageId: String) {
 
     /** Read before the first composition (MainViewModel init) and on Settings changes. */
     object Registry {
-        @Volatile var current: ThemePalette = SUNSET
+        @Volatile var current: ThemePalette = ANVIL
     }
 }
 
@@ -87,6 +88,10 @@ private fun lightScheme(
 
 private val ThemePalette.base: PaletteBase
     get() = when (this) {
+        ThemePalette.ANVIL -> PaletteBase(
+            Color(0xFFFFB224), Color(0xFF8AA0B5), Color(0xFF3DD68C),
+            Color(0xFF0B0E12), Color(0xFF11151C), Color(0xFF1A2029), Color(0xFF2A333F),
+        )
         ThemePalette.SUNSET -> PaletteBase(
             Color(0xFFFF8A5B), Color(0xFFF27DA8), Color(0xFFB98BFF),
             Color(0xFF120D14), Color(0xFF1A121C), Color(0xFF251A29), Color(0xFF3B2B3F),
@@ -107,6 +112,18 @@ private val ThemePalette.base: PaletteBase
 
 private val ThemePalette.schemes: Pair<ColorScheme, ColorScheme>
     get() = when (this) {
+        ThemePalette.ANVIL -> darkScheme(
+            Color(0xFFFFB224), Color(0xFF201300), Color(0xFF4D3800), Color(0xFFFFD889),
+            Color(0xFF8AA0B5), Color(0xFF0B141D), Color(0xFF3DD68C), Color(0xFF042015),
+            Color(0xFF0B0E12), Color(0xFFE8EDF2), Color(0xFF11151C),
+            Color(0xFF1A2029), Color(0xFF9AA7B4), Color(0xFF2A333F), Color(0xFF232C38),
+        ) to lightScheme(
+            Color(0xFFA66A00), Color(0xFFFFE3B3), Color(0xFF3A2400),
+            Color(0xFF51606E), Color(0xFF15803D),
+            Color(0xFFF6F7F9), Color(0xFF14181D),
+            Color(0xFFE6E9EE), Color(0xFF55606B),
+            Color(0xFFC3CBD4), Color(0xFFD8DEE5),
+        )
         ThemePalette.SUNSET -> darkScheme(
             Color(0xFFFF8A5B), Color(0xFF2B1207), Color(0xFF4A2012), Color(0xFFFFD9C7),
             Color(0xFFF27DA8), Color(0xFF3A0A20), Color(0xFFB98BFF), Color(0xFF2A1058),
