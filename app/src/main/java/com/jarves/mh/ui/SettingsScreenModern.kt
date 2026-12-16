@@ -2,6 +2,7 @@ package com.jarves.mh.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -312,7 +313,8 @@ fun SettingsScreen(
                         ModernThemeChoice(stringResource(R.string.theme_system), Icons.Default.PhoneAndroid, state.themeMode == AppThemeMode.SYSTEM, { onSetThemeMode(AppThemeMode.SYSTEM) }, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        PaletteChip(stringResource(R.string.st_palette_anvil), 0xFFFFB224, 0xFF8AA0B5, 0xFF3DD68C, state.paletteId == "anvil", { onSetPalette("anvil") }, Modifier.weight(1f))
                         PaletteChip(stringResource(R.string.st_palette_sunset), 0xFFFF8A5B, 0xFFF27DA8, 0xFFB98BFF, state.paletteId == "sunset", { onSetPalette("sunset") }, Modifier.weight(1f))
                         PaletteChip(stringResource(R.string.st_palette_ocean), 0xFF38BDF8, 0xFF7DA7FF, 0xFF818CF8, state.paletteId == "ocean", { onSetPalette("ocean") }, Modifier.weight(1f))
                         PaletteChip(stringResource(R.string.st_palette_terminal), 0xFF22C55E, 0xFFA3E635, 0xFF2DD4BF, state.paletteId == "terminal", { onSetPalette("terminal") }, Modifier.weight(1f))
@@ -680,6 +682,9 @@ fun SettingsScreen(
                 }
                 val downloading = state.appUpdateStatus == AppUpdateStatus.DOWNLOADING
                 val installing = state.appUpdateStatus == AppUpdateStatus.INSTALLING
+                val installError = state.appUpdateStatus == AppUpdateStatus.ERROR
+                val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                    context.packageManager.canRequestPackageInstalls()
                 SettingsAccordion(
                     title = stringResource(R.string.st_update_section),
                     subtitle = when {
@@ -710,15 +715,44 @@ fun SettingsScreen(
                                 update.notes.lineSequence().firstOrNull { it.isNotBlank() }?.let {
                                     Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                if (!canInstall) {
+                                    Text(
+                                        stringResource(R.string.ws_update_allow_unknown_apps),
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                                if (installError) {
+                                    checkError?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
                                 if (downloading && state.appUpdateTotalBytes > 0) {
                                     LinearProgressIndicator(
                                         progress = { state.appUpdateDownloadedBytes.toFloat() / state.appUpdateTotalBytes },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
-                                Button(onClick = onInstallAppUpdate, enabled = !downloading && !installing) {
+                                Button(
+                                    onClick = {
+                                        if (!canInstall && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                        Uri.parse("package:${context.packageName}"),
+                                                    ),
+                                                )
+                                            }
+                                        } else {
+                                            onInstallAppUpdate()
+                                        }
+                                    },
+                                    enabled = !downloading && !installing,
+                                ) {
                                     Text(
                                         when {
+                                            !canInstall -> stringResource(R.string.ws_grant_permission)
                                             installing -> stringResource(R.string.st_update_installing)
                                             downloading -> stringResource(R.string.st_update_downloading_btn)
                                             else -> stringResource(R.string.st_update_download_install)

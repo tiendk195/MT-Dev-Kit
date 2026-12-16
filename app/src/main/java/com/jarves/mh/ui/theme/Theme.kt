@@ -8,6 +8,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -23,7 +26,7 @@ enum class ThemePalette(val storageId: String) {
 
     /** Read before the first composition (MainViewModel init) and on Settings changes. */
     object Registry {
-        @Volatile var current: ThemePalette = ANVIL
+        var current: ThemePalette by mutableStateOf(ANVIL)
     }
 }
 
@@ -43,8 +46,8 @@ object ActiveThemePalette {
 }
 
 // Historical val names kept: they are internal identifiers referenced from
-// several screens. They now resolve against the active palette at read time,
-// and the activity is recreated when the palette changes in Settings.
+// several screens. They resolve against the active palette at read time; the
+// palette is snapshot state, so composition updates immediately on change.
 val PocketOrange: Color get() = ActiveThemePalette.current.base.primary
 val PocketBlue: Color get() = ActiveThemePalette.current.base.secondary
 val PocketGreen: Color get() = ActiveThemePalette.current.base.tertiary

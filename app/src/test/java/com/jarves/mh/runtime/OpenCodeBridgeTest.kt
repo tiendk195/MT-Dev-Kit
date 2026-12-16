@@ -106,6 +106,22 @@ class OpenCodeBridgeTest {
     }
 
     @Test
+    fun `parses step finish token usage`() {
+        val parsed = OpenCodeEventParser.parse(
+            """{"type":"step_finish","sessionID":"ses_1","part":{"type":"step-finish","tokens":{"input":1000,"output":200,"reasoning":34,"cache":{"read":480,"write":20}}}}""",
+        )
+        assertEquals(OpenCodeParsedEvent.StepUsage(1000L, 200L, 500L), parsed)
+    }
+
+    @Test
+    fun `step finish without tokens falls back to session`() {
+        val parsed = OpenCodeEventParser.parse(
+            """{"type":"step_finish","sessionID":"ses_2","part":{"type":"step-finish"}}""",
+        )
+        assertEquals(OpenCodeParsedEvent.Session("ses_2"), parsed)
+    }
+
+    @Test
     fun `opencode agent has no api key providers`() {
         assertTrue(providersForAgent(AgentKind.OPENCODE).isEmpty())
         assertFalse(providersForAgent(AgentKind.CLAUDE_CODE).isEmpty())

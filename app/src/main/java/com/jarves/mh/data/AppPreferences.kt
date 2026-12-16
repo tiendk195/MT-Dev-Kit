@@ -159,7 +159,7 @@ class AppPreferences(private val context: Context) {
 
     /** Color palette id, one of ThemePalette.storageId. */
     var themePalette: String
-        get() = preferences.getString("theme_palette", "sunset") ?: "sunset"
+        get() = preferences.getString("theme_palette", "anvil") ?: "anvil"
         set(value) { preferences.edit().putString("theme_palette", value).apply() }
 
     /** Whether the app requires biometric/credential unlock after backgrounding. */

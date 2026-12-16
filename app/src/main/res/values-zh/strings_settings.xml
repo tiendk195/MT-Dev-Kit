@@ -60,6 +60,7 @@
     <string name="st_official_antigravity_cli">官方 Antigravity CLI</string>
     <string name="st_one_time_auth_code">一次性授权码</string>
     <string name="st_open_developer_options">打开开发者选项</string>
+    <string name="st_palette_anvil">Anvil</string>
     <string name="st_processing">正在处理…</string>
     <string name="st_processing_files">正在处理文件</string>
     <string name="st_provider_message">提供商：%1$s</string>

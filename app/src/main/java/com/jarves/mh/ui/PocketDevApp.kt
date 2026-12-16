@@ -2673,7 +2673,6 @@ private fun RootScreenHost(
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
     var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
     var walkthroughFocusProvider by rememberSaveable { mutableStateOf(false) }
-    val activityContext = LocalContext.current
 
     if (state.showWhatsNew) {
         WhatsNewDialog(onDismiss = viewModel::dismissWhatsNew)
@@ -2814,10 +2813,7 @@ private fun RootScreenHost(
                     onDiscoverModels = viewModel::discoverModels,
                     onValidateProvider = viewModel::validateProvider,
                     onSetThemeMode = viewModel::setThemeMode,
-                    onSetPalette = { id ->
-                        viewModel.setThemePalette(id)
-                        (activityContext as? android.app.Activity)?.recreate()
-                    },
+                    onSetPalette = viewModel::setThemePalette,
                     onSetLanguage = viewModel::setLanguage,
                     onPing = viewModel::pingApi,
                     onClearTerminal = viewModel::clearTerminal,

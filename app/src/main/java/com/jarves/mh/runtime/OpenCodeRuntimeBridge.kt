@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.ContextCompat
 import com.jarves.mh.R
 import com.jarves.mh.ui.AppStrings
+import com.jarves.mh.model.ApiCallUsage
 import com.jarves.mh.model.ChatMessage
 import com.jarves.mh.model.ChangeItem
 import com.jarves.mh.model.ProjectKind
@@ -28,6 +29,7 @@ internal sealed interface OpenCodeParsedEvent {
     data class Session(val id: String) : OpenCodeParsedEvent
     data class Text(val id: String, val value: String) : OpenCodeParsedEvent
     data class Tool(val id: String, val name: String, val detail: String, val output: String, val completed: Boolean) : OpenCodeParsedEvent
+    data class StepUsage(val inputTokens: Long, val outputTokens: Long, val cachedTokens: Long) : OpenCodeParsedEvent
 }
 
 /** Parses `opencode run --format json` NDJSON events. */
@@ -36,7 +38,20 @@ internal object OpenCodeEventParser {
         val root = runCatching { JSONObject(line) }.getOrNull() ?: return null
         val sessionId = root.optString("sessionID").takeIf(String::isNotBlank)
         return when (root.optString("type")) {
-            "step_start", "step_finish" -> sessionId?.let(OpenCodeParsedEvent::Session)
+            "step_start" -> sessionId?.let(OpenCodeParsedEvent::Session)
+            "step_finish" -> {
+                val tokens = root.optJSONObject("part")?.optJSONObject("tokens")
+                if (tokens != null) {
+                    val cache = tokens.optJSONObject("cache")
+                    OpenCodeParsedEvent.StepUsage(
+                        tokens.optLong("input"),
+                        tokens.optLong("output"),
+                        (cache?.optLong("read") ?: 0L) + (cache?.optLong("write") ?: 0L),
+                    )
+                } else {
+                    sessionId?.let(OpenCodeParsedEvent::Session)
+                }
+            }
             "text" -> {
                 val part = root.optJSONObject("part") ?: return sessionId?.let(OpenCodeParsedEvent::Session)
                 val text = part.optString("text")
@@ -272,6 +287,10 @@ class OpenCodeRuntimeBridge(
             var activeToolDetail = ""
             var activeToolStartedAtMillis = 0L
             var lastToolProgressAtMillis = 0L
+            val usageCalls = mutableListOf<ApiCallUsage>()
+            var usageInputTokens = 0L
+            var usageOutputTokens = 0L
+            var usageCachedTokens = 0L
 
             suspend fun handleLine(line: String) {
                 runCatching { JSONObject(line).optString("sessionID") }
@@ -313,6 +332,12 @@ class OpenCodeRuntimeBridge(
                             pushForegroundProgress(R.string.rt_bridge_working, "OpenCode")
                             eventBus.emit(RuntimeEvent.ToolCompleted(sessionId, parsed.name, parsed.output.ifBlank { parsed.detail }))
                         }
+                    }
+                    is OpenCodeParsedEvent.StepUsage -> {
+                        usageCalls += ApiCallUsage(usageCalls.size + 1, parsed.inputTokens, parsed.outputTokens, parsed.cachedTokens)
+                        usageInputTokens += parsed.inputTokens
+                        usageOutputTokens += parsed.outputTokens
+                        usageCachedTokens += parsed.cachedTokens
                     }
                     is OpenCodeParsedEvent.Session -> Unit
                 }
@@ -370,6 +395,19 @@ class OpenCodeRuntimeBridge(
             checkpoints.saveChangedPaths(projectId, paths)
             if (paths.isNotEmpty()) {
                 eventBus.emit(RuntimeEvent.FilesChanged(sessionId, checkpoints.buildChangeDetails(projectId, workspace, paths)))
+            }
+            if (usageCalls.isNotEmpty()) {
+                eventBus.emit(
+                    RuntimeEvent.ReplyUsage(
+                        sessionId,
+                        usageInputTokens,
+                        usageOutputTokens,
+                        usageCachedTokens,
+                        0L,
+                        model(),
+                        usageCalls.toList(),
+                    ),
+                )
             }
             emitCompleted(sessionId)
             finishForegroundRuntime(true, projectSlug, AppStrings.get(context, R.string.rt_bridge_finished_in, "OpenCode", projectSlug))
