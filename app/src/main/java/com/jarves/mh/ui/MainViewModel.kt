@@ -426,6 +426,8 @@ data class AppUiState(
     val appUpdateDownloadedBytes: Long = 0L,
     val appUpdateTotalBytes: Long = -1L,
     val appUpdateError: String? = null,
+    val appUpdateChecking: Boolean = false,
+    val appUpdateCheckedAtMillis: Long = 0L,
     val showWhatsNew: Boolean = false,
     val showWalkthrough: Boolean = false,
     val backupFeatureSeen: Boolean = true,
@@ -2448,6 +2450,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkForAppUpdate(force: Boolean = false) {
+        // A scan already in flight owns the result; a download or install in
+        // progress must not have its status replaced by a fresh "up to date".
+        if (_state.value.appUpdateChecking) return
+        if (_state.value.appUpdateStatus == AppUpdateStatus.DOWNLOADING ||
+            _state.value.appUpdateStatus == AppUpdateStatus.INSTALLING
+        ) return
         val now = System.currentTimeMillis()
         if (!force) {
             // A clean check throttles for a day; a FAILED check retries after an
@@ -2455,20 +2463,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (now - preferences.lastAppUpdateCheckMillis < UPDATE_CHECK_INTERVAL_MILLIS) return
             if (now - preferences.lastAppUpdateFailureMillis < UPDATE_FAILURE_RETRY_MILLIS) return
         }
+        _state.update { it.copy(appUpdateChecking = true, appUpdateError = null) }
         viewModelScope.launch(Dispatchers.IO) {
             val result = runCatching { appUpdater().check() }
             val update = result.getOrNull()
+            val completedAt = System.currentTimeMillis()
             if (update != null) {
-                preferences.lastAppUpdateCheckMillis = System.currentTimeMillis()
+                preferences.lastAppUpdateCheckMillis = completedAt
                 preferences.lastAppUpdateFailureMillis = 0L
                 _state.update {
-                    it.copy(appUpdate = update, appUpdateStatus = AppUpdateStatus.AVAILABLE, appUpdateError = null)
+                    it.copy(
+                        appUpdate = update,
+                        appUpdateStatus = AppUpdateStatus.AVAILABLE,
+                        appUpdateError = null,
+                        appUpdateChecking = false,
+                        appUpdateCheckedAtMillis = completedAt,
+                    )
                 }
                 com.jarves.mh.update.UpdateNotifier.post(getApplication(), update)
             } else if (result.isSuccess) {
-                preferences.lastAppUpdateCheckMillis = System.currentTimeMillis()
+                preferences.lastAppUpdateCheckMillis = completedAt
+                preferences.lastAppUpdateFailureMillis = 0L
+                _state.update {
+                    it.copy(
+                        appUpdate = null,
+                        appUpdateStatus = null,
+                        appUpdateError = null,
+                        appUpdateChecking = false,
+                        appUpdateCheckedAtMillis = completedAt,
+                    )
+                }
             } else {
-                preferences.lastAppUpdateFailureMillis = System.currentTimeMillis()
+                preferences.lastAppUpdateFailureMillis = completedAt
+                val reason = result.exceptionOrNull()?.message?.takeIf(String::isNotBlank)
+                    ?: str(R.string.st_update_check_failed)
+                _state.update {
+                    it.copy(
+                        appUpdateChecking = false,
+                        appUpdateCheckedAtMillis = completedAt,
+                        appUpdateError = reason,
+                    )
+                }
             }
         }
     }

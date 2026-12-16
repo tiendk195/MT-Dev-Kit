@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,6 +99,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.DateFormat
+import java.util.Date
 import com.jarves.mh.BuildConfig
 import com.jarves.mh.data.ApiKeyInfo
 import com.jarves.mh.model.AgentKind
@@ -660,12 +664,25 @@ fun SettingsScreen(
 
             item {
                 val update = state.appUpdate
+                val checking = state.appUpdateChecking
+                val checkError = state.appUpdateError
+                val checkedAt = state.appUpdateCheckedAtMillis
+                val checkedAtText = remember(checkedAt) {
+                    if (checkedAt > 0L) {
+                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                            .format(Date(checkedAt))
+                    } else {
+                        ""
+                    }
+                }
                 val downloading = state.appUpdateStatus == AppUpdateStatus.DOWNLOADING
                 val installing = state.appUpdateStatus == AppUpdateStatus.INSTALLING
                 SettingsAccordion(
                     title = stringResource(R.string.st_update_section),
                     subtitle = when {
+                        checking -> stringResource(R.string.st_update_checking)
                         update != null -> stringResource(R.string.st_update_available_short, update.versionName)
+                        checkError != null -> stringResource(R.string.st_update_check_failed)
                         else -> stringResource(R.string.st_update_section_subtitle, BuildConfig.VERSION_NAME)
                     },
                     icon = Icons.Default.SystemUpdateAlt,
@@ -708,15 +725,72 @@ fun SettingsScreen(
                             }
                         }
                     } else {
-                        Text(
-                            stringResource(R.string.st_update_up_to_date),
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        val statusKey = when {
+                            checking -> "checking"
+                            checkError != null -> "error"
+                            checkedAt > 0L -> "checked"
+                            else -> "never"
+                        }
+                        Crossfade(targetState = statusKey, label = "update-check-status") { key ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                when (key) {
+                                    "checking" -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            stringResource(R.string.st_update_checking),
+                                            fontSize = 13.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    "error" -> Text(
+                                        stringResource(R.string.st_update_check_failed),
+                                        fontSize = 13.sp,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    "checked" -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            stringResource(R.string.st_update_up_to_date),
+                                            fontSize = 13.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            stringResource(R.string.st_update_last_checked, checkedAtText),
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    else -> Text(
+                                        stringResource(R.string.st_update_never_checked),
+                                        fontSize = 13.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        AnimatedVisibility(checkError != null && !checking) {
+                            Text(
+                                checkError.orEmpty(),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { onCheckForUpdate() }) {
-                        Text(stringResource(R.string.st_update_check_now))
+                    TextButton(onClick = { onCheckForUpdate() }, enabled = !checking) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (checking) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.st_update_checking))
+                            } else {
+                                Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.st_update_check_now))
+                            }
+                        }
                     }
                 }
             }
@@ -946,7 +1020,10 @@ private fun SettingsAccordion(
             AnimatedVisibility(expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+                    Column(
+                        Modifier.padding(16.dp).animateContentSize(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) { content() }
                 }
             }
         }

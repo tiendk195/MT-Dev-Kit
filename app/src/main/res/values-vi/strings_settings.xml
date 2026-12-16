@@ -127,6 +127,10 @@
     <string name="st_update_available">Phiên bản mới: %1$s</string>
     <string name="st_update_up_to_date">Bạn đang dùng phiên bản mới nhất. Bấm \"Kiểm tra cập nhật\" để xem lại.</string>
     <string name="st_update_check_now">Kiểm tra cập nhật</string>
+    <string name="st_update_checking">Đang kiểm tra cập nhật…</string>
+    <string name="st_update_check_failed">Không kiểm tra được cập nhật. Kiểm tra mạng rồi thử lại.</string>
+    <string name="st_update_last_checked">Lần kiểm tra cuối: %1$s</string>
+    <string name="st_update_never_checked">Chưa kiểm tra trong phiên này. Bấm \"Kiểm tra cập nhật\" để kiểm tra.</string>
     <string name="st_update_download_install">Tải về &amp; cài đặt</string>
     <string name="st_update_downloading_btn">Đang tải…</string>
     <string name="st_update_installing">Đang cài đặt…</string>

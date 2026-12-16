@@ -172,7 +172,6 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.jarves.mh.ui.design.MTChip
-import com.jarves.mh.ui.design.GitHubIcon
 import com.jarves.mh.ui.design.MTGradientTitle
 import com.jarves.mh.ui.design.MTNavTab
 import com.jarves.mh.ui.design.MTNavBar
@@ -2731,7 +2730,6 @@ private fun RootScreenHost(
                     listState = projectsListState,
                     onOpenWalkthrough = viewModel::showWalkthrough,
                     onOpenQuickTerminal = { showQuickTerminal = true },
-                    onApplyAgentRules = viewModel::applyAgentRulesToExistingProjects,
                     onOpen = viewModel::openProject,
                     onCreate = viewModel::createProject,
                     onCreateAndroid = viewModel::createAndroidProject,
@@ -3843,7 +3841,6 @@ private fun ProjectsScreen(
     onInstallUpdate: () -> Unit,
     onOpenWalkthrough: () -> Unit = {},
     onOpenQuickTerminal: () -> Unit = {},
-    onApplyAgentRules: () -> Unit = {},
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
@@ -3932,32 +3929,6 @@ private fun ProjectsScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MTChip(
-                        label = when (state.githubAuthStatus) {
-                            GitHubAuthStatus.CONNECTED -> stringResource(R.string.github_settings_connected, state.githubLogin ?: "")
-                            else -> stringResource(R.string.github_settings_disconnected)
-                        },
-                        selected = state.githubAuthStatus == GitHubAuthStatus.CONNECTED,
-                        icon = GitHubIcon,
-                    )
-                    MTChip(
-                        label = when (state.apiPingStatus) {
-                            ApiPingStatus.OK -> stringResource(R.string.home_provider_ok)
-                            else -> stringResource(R.string.home_provider_off)
-                        },
-                        selected = state.apiPingStatus == ApiPingStatus.OK,
-                    )
-                }
-                if (projects.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    MTChip(
-                        label = stringResource(R.string.home_agents_apply),
-                        icon = Icons.Default.Shield,
-                        onClick = onApplyAgentRules,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
                 val isImportExpanded = importExpanded || state.projectImporting || state.gitCloneRunning
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
