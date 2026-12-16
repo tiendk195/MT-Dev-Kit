@@ -6,6 +6,8 @@ import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,6 +89,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -982,9 +985,14 @@ private fun SettingsAccordion(
     opensScreen: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded && !opensScreen) 180f else 0f,
+        animationSpec = tween(200),
+        label = "settingsAccordionChevron",
+    )
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -993,7 +1001,7 @@ private fun SettingsAccordion(
                 Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(shape = RoundedCornerShape(11.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(40.dp)) {
+                Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(40.dp)) {
                     Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary) }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -1007,15 +1015,20 @@ private fun SettingsAccordion(
                     }
                     Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Icon(
-                    when {
-                        opensScreen -> Icons.AutoMirrored.Filled.KeyboardArrowRight
-                        expanded -> Icons.Default.KeyboardArrowUp
-                        else -> Icons.Default.KeyboardArrowDown
-                    },
-                    if (opensScreen) null else stringResource(if (expanded) R.string.st_collapse else R.string.st_expand),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (opensScreen) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Icon(
+                        Icons.Default.KeyboardArrowDown,
+                        stringResource(if (expanded) R.string.st_collapse else R.string.st_expand),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
+                    )
+                }
             }
             AnimatedVisibility(expanded) {
                 Column {
