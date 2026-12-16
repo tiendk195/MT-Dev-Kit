@@ -26,6 +26,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloat
@@ -113,6 +119,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -176,7 +184,7 @@ import com.jarves.mh.ui.design.MTGradientTitle
 import com.jarves.mh.ui.design.MTNavTab
 import com.jarves.mh.ui.design.MTNavBar
 import com.jarves.mh.ui.design.MTPrimaryButton
-import com.jarves.mh.ui.design.MTQuickAction
+import com.jarves.mh.ui.design.mtPressScale
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -191,9 +199,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SmartToy
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -301,9 +312,9 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.ExtendedFloatingActionButton
 
 private enum class RootScreen(@StringRes val labelRes: Int, val icon: ImageVector) {
-    PROJECTS(R.string.tab_projects, Icons.Outlined.Folder),
-    AGENT(R.string.tab_agent, Icons.Outlined.SmartToy),
-    SETTINGS(R.string.tab_settings, Icons.Outlined.Settings),
+    PROJECTS(R.string.tab_projects, Icons.Outlined.FolderOpen),
+    AGENT(R.string.tab_agent, Icons.Outlined.Terminal),
+    SETTINGS(R.string.tab_settings, Icons.Outlined.Tune),
 }
 private enum class WorkspaceTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     CHAT(R.string.tab_chat, Icons.Default.AutoAwesome),
@@ -2698,9 +2709,9 @@ private fun RootScreenHost(
                             tab.labelRes,
                             tab.icon,
                             iconSelected = when (tab) {
-                                RootScreen.PROJECTS -> Icons.Filled.Folder
-                                RootScreen.AGENT -> Icons.Filled.SmartToy
-                                RootScreen.SETTINGS -> Icons.Filled.Settings
+                                RootScreen.PROJECTS -> Icons.Filled.FolderOpen
+                                RootScreen.AGENT -> Icons.Filled.Terminal
+                                RootScreen.SETTINGS -> Icons.Filled.Tune
                             },
                             badge = tab == RootScreen.SETTINGS && !state.backupFeatureSeen,
                         )
@@ -2719,12 +2730,22 @@ private fun RootScreenHost(
                     text = { Text(stringResource(R.string.projects_terminal), fontWeight = FontWeight.SemiBold) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(10.dp),
                 )
             }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (screen) {
+          AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                (slideInHorizontally(tween(220)) { it / 8 * direction } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(220)) { -it / 8 * direction } + fadeOut(tween(220)))
+            },
+            label = "rootScreen",
+          ) { current ->
+            when (current) {
                 RootScreen.PROJECTS -> ProjectsScreen(
                     state = state,
                     listState = projectsListState,
@@ -2826,6 +2847,7 @@ private fun RootScreenHost(
                     onClearRuntimeCache = viewModel::clearDeveloperRuntimeCache,
                 )
             }
+          }
         }
     }
     if (showQuickTerminal) {
@@ -3889,50 +3911,112 @@ private fun ProjectsScreen(
         ) {
             item {
                 Text(
-                    text = stringResource(R.string.home_greeting),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    text = stringResource(R.string.home_greeting).uppercase(),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.sp,
                 )
                 MTGradientTitle(stringResource(R.string.projects_hero_title), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(14.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        MTQuickAction(
-                            label = stringResource(R.string.projects_quick_project),
-                            icon = Icons.Default.Bolt,
-                            onClick = onCreateQuickProject,
-                            modifier = Modifier.weight(1f),
-                        )
-                        MTQuickAction(
-                            label = stringResource(R.string.projects_new_project),
-                            icon = Icons.Default.Add,
-                            onClick = { showCreate = true },
-                            tint = PocketBlue,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        MTQuickAction(
-                            label = stringResource(R.string.projects_terminal),
-                            icon = Icons.Default.Terminal,
-                            onClick = onOpenQuickTerminal,
-                            tint = PocketGreen,
-                            modifier = Modifier.weight(1f),
-                        )
-                        MTQuickAction(
-                            label = stringResource(R.string.projects_zip_file),
-                            icon = Icons.Default.UploadFile,
-                            onClick = { importZipLauncher.launch("*/*") },
-                            tint = Color(0xFFFFC66D),
-                            modifier = Modifier.weight(1f),
-                        )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                ) {
+                    Column {
+                        val quickInteraction = remember { MutableInteractionSource() }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .mtPressScale(quickInteraction)
+                                .clickable(quickInteraction, indication = null, onClick = onCreateQuickProject)
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(32.dp).background(PocketOrange.copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Default.Bolt, null, tint = PocketOrange, modifier = Modifier.size(17.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(R.string.projects_quick_project), Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        val newInteraction = remember { MutableInteractionSource() }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .mtPressScale(newInteraction)
+                                .clickable(newInteraction, indication = null) { showCreate = true }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(32.dp).background(PocketBlue.copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Default.Add, null, tint = PocketBlue, modifier = Modifier.size(17.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(R.string.projects_new_project), Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        val terminalInteraction = remember { MutableInteractionSource() }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .mtPressScale(terminalInteraction)
+                                .clickable(terminalInteraction, indication = null, onClick = onOpenQuickTerminal)
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(32.dp).background(PocketGreen.copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Default.Terminal, null, tint = PocketGreen, modifier = Modifier.size(17.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(R.string.projects_terminal), Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        val zipInteraction = remember { MutableInteractionSource() }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .mtPressScale(zipInteraction)
+                                .clickable(zipInteraction, indication = null) { importZipLauncher.launch("*/*") }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(32.dp).background(Color(0xFFFFC66D).copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Default.UploadFile, null, tint = Color(0xFFFFC66D), modifier = Modifier.size(17.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(R.string.projects_zip_file), Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 val isImportExpanded = importExpanded || state.projectImporting || state.gitCloneRunning
+                val importChevronRotation by animateFloatAsState(
+                    targetValue = if (isImportExpanded) 180f else 0f,
+                    animationSpec = tween(200),
+                    label = "importChevron",
+                )
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
                 ) {
@@ -3953,10 +4037,10 @@ private fun ProjectsScreen(
                                 )
                             }
                             Icon(
-                                imageVector = if (isImportExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                imageVector = Icons.Default.KeyboardArrowDown,
                                 contentDescription = if (isImportExpanded) stringResource(R.string.ws_collapse) else stringResource(R.string.ws_expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = importChevronRotation },
                             )
                         }
                         AnimatedVisibility(visible = isImportExpanded) {
@@ -4023,12 +4107,12 @@ private fun ProjectsScreen(
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { showUpdateDialog = true },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = PocketOrange.copy(alpha = 0.11f),
                         border = BorderStroke(1.dp, PocketOrange.copy(alpha = 0.45f)),
                     ) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Surface(shape = CircleShape, color = PocketOrange.copy(alpha = 0.18f), modifier = Modifier.size(46.dp)) {
+                            Surface(shape = RoundedCornerShape(8.dp), color = PocketOrange.copy(alpha = 0.18f), modifier = Modifier.size(46.dp)) {
                                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Download, null, tint = PocketOrange) }
                             }
                             Spacer(Modifier.width(12.dp))
@@ -4049,27 +4133,32 @@ private fun ProjectsScreen(
                     placeholder = { Text(stringResource(R.string.projects_search), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(6.dp),
                 )
             }
             if (projectQuery.isBlank() && projects.size > 1) {
                 item {
                     Column {
                         Text(
-                            stringResource(R.string.home_continue),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = stringResource(R.string.home_continue).uppercase(),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            letterSpacing = 0.8.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             items(projects.take(5), key = { "rail-" + it.id }) { project ->
+                                val railInteraction = remember { MutableInteractionSource() }
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(6.dp),
                                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                     modifier = Modifier
                                         .width(148.dp)
-                                        .clickable { onOpen(project) },
+                                        .mtPressScale(railInteraction)
+                                        .clickable(railInteraction, indication = null) { onOpen(project) },
                                 ) {
                                     Column(Modifier.padding(11.dp)) {
                                         Icon(
@@ -4099,14 +4188,23 @@ private fun ProjectsScreen(
                     }
                 }
             }
-            item { Text(stringResource(R.string.projects_your_projects), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+            item {
+                Text(
+                    text = stringResource(R.string.projects_your_projects).uppercase(),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 0.8.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             if (projects.isEmpty()) {
                 item {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 10.dp),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
                     ) {
                         Column(
@@ -4117,13 +4215,13 @@ private fun ProjectsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Surface(
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(8.dp),
                                 color = PocketOrange.copy(alpha = 0.15f),
                                 modifier = Modifier.size(56.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Default.Folder,
+                                        Icons.Default.FolderOpen,
                                         contentDescription = null,
                                         tint = PocketOrange,
                                         modifier = Modifier.size(28.dp),
@@ -4429,7 +4527,7 @@ private fun ImportSourceButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.height(46.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(6.dp),
         contentPadding = PaddingValues(horizontal = 10.dp),
     ) {
         if (loading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -4463,7 +4561,7 @@ private fun ApiStatusChip(state: AppUiState, onSettings: () -> Unit, onPing: () 
     }
 
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(6.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     ) {
@@ -4525,26 +4623,29 @@ private fun ProjectCard(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpen)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(8.dp)),
-        shape = RoundedCornerShape(8.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(6.dp)),
+        shape = RoundedCornerShape(6.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Icon(
-                    if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Language,
-                    null,
-                    Modifier.padding(13.dp),
-                    tint = if (project.type == ProjectType.ANDROID) PocketGreen else PocketBlue,
-                )
+        Row(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(44.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (project.type == ProjectType.ANDROID) Icons.Default.Android else Icons.Default.Language,
+                        null,
+                        Modifier.size(20.dp),
+                        tint = if (project.type == ProjectType.ANDROID) PocketGreen else MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
-            Spacer(Modifier.width(13.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         project.name,
                         modifier = Modifier.weight(1f, fill = false),
                         fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -4571,7 +4672,7 @@ private fun ProjectCard(
                     maxLines = 1,
                 )
                 Text("/workspace/${project.slug}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                Text("${project.language} · ${project.localizedUpdatedAt()}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("${project.language} · ${project.localizedUpdatedAt()}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace)
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.ws_project_options)) }
@@ -4588,6 +4689,13 @@ private fun ProjectCard(
                     )
                 }
             }
+            Spacer(Modifier.width(2.dp))
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
     if (showRename) {

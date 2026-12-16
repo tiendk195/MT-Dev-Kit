@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -214,67 +215,81 @@ fun MTNavBar(
     onSelect: (Int) -> Unit,
     labelOf: @Composable (Int) -> String,
 ) {
-    Column(
+    // Floating dock: an inset graphite slab with square tiles. The active tile is a
+    // solid accent block with a dark glyph; inactive tiles stay ghost-quiet.
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.98f)),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(66.dp)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            tabs.forEachIndexed { index, tab ->
-                val selected = index == currentIndex
-                val pillColor by animateColorAsState(
-                    targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                    else Color.Transparent,
-                    label = "navPill",
-                )
-                val contentColor by animateColorAsState(
-                    targetValue = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "navContent",
-                )
-                val tabInteraction = remember(index) { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .mtPressScale(tabInteraction)
-                        .clickable(interactionSource = tabInteraction, indication = null) { onSelect(index) }
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .background(pillColor, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 18.dp, vertical = 4.dp),
-                    ) {
-                        BadgedBox(badge = { if (tab.badge) Badge() }) {
-                            Icon(
-                                if (selected) (tab.iconSelected ?: tab.icon) else tab.icon,
-                                contentDescription = labelOf(index),
-                                tint = contentColor,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = labelOf(index).uppercase(),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.8.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        color = contentColor,
-                        maxLines = 1,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    val selected = index == currentIndex
+                    val tileColor by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.primary
+                        else Color.Transparent,
+                        label = "navTile",
                     )
+                    val iconTint by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        label = "navIconTint",
+                    )
+                    val labelColor by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        label = "navLabel",
+                    )
+                    val tabInteraction = remember(index) { MutableInteractionSource() }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .mtPressScale(tabInteraction)
+                            .clickable(interactionSource = tabInteraction, indication = null) { onSelect(index) }
+                            .padding(vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .background(tileColor, RoundedCornerShape(6.dp))
+                                .padding(horizontal = 16.dp, vertical = 5.dp),
+                        ) {
+                            BadgedBox(badge = { if (tab.badge) Badge() }) {
+                                Icon(
+                                    if (selected) (tab.iconSelected ?: tab.icon) else tab.icon,
+                                    contentDescription = labelOf(index),
+                                    tint = iconTint,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = labelOf(index).uppercase(),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            letterSpacing = 0.8.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = labelColor,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
