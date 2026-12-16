@@ -6,7 +6,9 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Đổi model ngay trong chat: chạm chip model phía trên ô nhập.</item>
-        <item>Áp dụng cho mọi agent và nhà cung cấp, có tìm kiếm và nhập model tay.</item>
+        <item>Phân tích tệp bằng REA ngay trên điện thoại của bạn từ tab Files. Thiết lập sẽ tải các công cụ về một lần duy nhất.</item>
+        <item>Antigravity cài đặt hoặc nâng cấp lên CLI 1.5.20 và làm mới các model khả dụng cho tài khoản Google của bạn.</item>
+        <item>Claude Code hỗ trợ HTTP header tùy chỉnh và WebSearch. Việc đọc tệp log không còn gây ra lỗi khóa API giả nữa.</item>
+        <item>Bản cập nhật này cũng cải thiện việc khôi phục phiên DeepSeek, tải về runtime và ký APK.</item>
     </string-array>
 </resources>
