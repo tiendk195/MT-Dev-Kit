@@ -3,6 +3,19 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.7.1] - 2026-12-16
+
+### Added
+- OpenCode CLI as a fourth coding agent: installs the glibc build into the guest with a patched ELF interpreter and bundled loader, runs `opencode run --standalone --format json --auto`, streams text/tool events, supports checkpoints with undo/accept, and offers OpenCode's free models with no account or API key needed.
+
+### Changed
+- Settings update check now shows a loading spinner while checking, surfaces failures with the reason and a retry path, and records the last-checked time; status transitions crossfade and accordion heights animate.
+- Projects tab no longer shows the GitHub/provider status chips or the apply-agent-rules chip.
+
+### Fixed
+- OpenCode onboarding screen missing the experimental Material API opt-in.
+- ELF interpreter test assertion range in the OpenCode bridge test.
+
 ## [1.7.0] - 2026-12-08
 
 ### Added
