@@ -88,8 +88,9 @@ class OpenCodeBridgeTest {
             patchOpenCodeElfInterpreter(binary, "/opt/oc/ld.so")
 
             val patched = binary.readBytes()
-            assertEquals("/opt/oc/ld.so", patched.copyOfRange(200, 214).toString(Charsets.US_ASCII))
-            assertTrue(patched.copyOfRange(214, 232).all { it == 0.toByte() })
+            val interpreter = "/opt/oc/ld.so"
+            assertEquals(interpreter, patched.copyOfRange(200, 200 + interpreter.length).toString(Charsets.US_ASCII))
+            assertTrue(patched.copyOfRange(200 + interpreter.length, 232).all { it == 0.toByte() })
         } finally {
             binary.delete()
         }
