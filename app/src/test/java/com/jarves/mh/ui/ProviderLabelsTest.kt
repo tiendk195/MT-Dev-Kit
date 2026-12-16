@@ -11,4 +11,10 @@ class ProviderLabelsTest {
         assertEquals(R.string.provider_title_opencode_go, ProviderKind.OPENCODE_GO.titleRes())
         assertEquals(R.string.provider_subtitle_opencode_go, ProviderKind.OPENCODE_GO.subtitleRes())
     }
+
+    @Test
+    fun openCodeFreeHasDedicatedTitleAndSubtitle() {
+        assertEquals(R.string.provider_title_opencode_free, ProviderKind.OPENCODE_FREE.titleRes())
+        assertEquals(R.string.provider_subtitle_opencode_free, ProviderKind.OPENCODE_FREE.subtitleRes())
+    }
 }

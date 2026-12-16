@@ -217,6 +217,7 @@
     <string name="provider_title_kimi">Kimi</string>
     <string name="provider_title_opencode">OpenCode Zen</string>
     <string name="provider_title_opencode_go">OpenCode Go</string>
+    <string name="provider_title_opencode_free">OpenCode Free</string>
     <string name="provider_title_nvidia">NVIDIA NIM</string>
     <string name="provider_title_custom">Custom API</string>
     <string name="provider_subtitle_claude">Pro, Max, Team or Enterprise</string>
@@ -226,6 +227,7 @@
     <string name="provider_subtitle_anthropic_compatible">Anthropic-compatible endpoint</string>
     <string name="provider_subtitle_opencode">Models through the OpenCode Zen gateway</string>
     <string name="provider_subtitle_opencode_go">Models through the OpenCode Go subscription</string>
+    <string name="provider_subtitle_opencode_free">Free models, no account or API key</string>
     <string name="provider_subtitle_nvidia">OpenAI-compatible models hosted by NVIDIA</string>
     <string name="provider_gateway_protocol">Gateway protocol</string>
     <string name="provider_gateway_protocol_help">Pick the protocol your gateway speaks; DeepSeek Harness routes it directly.</string>
@@ -237,6 +239,7 @@
     <string name="provider_no_matching_models">No matching models</string>
     <string name="provider_free"> FREE</string>
     <string name="provider_encrypted_locally">Encrypted locally</string>
+    <string name="provider_no_key_needed">No key needed</string>
     <string name="provider_endpoint_deepseek">DeepSeek Harness will connect through this API endpoint.</string>
     <string name="provider_endpoint_translate">MT Dev Kit will translate Claude Code requests for this provider.</string>
     <string name="provider_endpoint_claude">Claude Code will connect through this API endpoint.</string>

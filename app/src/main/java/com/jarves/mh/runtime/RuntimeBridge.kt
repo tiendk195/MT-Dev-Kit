@@ -1,6 +1,7 @@
 package com.jarves.mh.runtime
 
 import com.jarves.mh.model.ChatMessage
+import com.jarves.mh.model.anonymousAccessKey
 import com.jarves.mh.model.ChangeItem
 import com.jarves.mh.model.ProviderProfile
 import com.jarves.mh.model.ProjectKind
@@ -46,8 +47,11 @@ internal fun List<ChatMessage>.recentWithinCharacterBudget(maxCharacters: Int): 
  * Self-hosted Custom API servers (llama.cpp, LM Studio, Strata…) often need no key, but the agent
  * CLIs refuse to start without one. Send a harmless placeholder that such servers ignore.
  */
-internal fun localServerPlaceholderKey(profile: ProviderProfile): String =
-    if (profile.kind == com.jarves.mh.model.ProviderKind.CUSTOM) "no-key-required" else ""
+internal fun localServerPlaceholderKey(profile: ProviderProfile): String = when {
+    profile.kind.isAnonymous -> com.jarves.mh.model.ProviderKind.OPENCODE_FREE.anonymousAccessKey
+    profile.kind == com.jarves.mh.model.ProviderKind.CUSTOM -> "no-key-required"
+    else -> ""
+}
 
 object RuntimeLaunchConfigBuilder {
     fun build(profile: ProviderProfile, authToken: String? = null, localGatewayUrl: String? = null): RuntimeLaunchConfig {

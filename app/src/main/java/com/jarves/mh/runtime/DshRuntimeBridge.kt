@@ -842,10 +842,14 @@ internal fun withOpenCodeGoSession(
 ): DshRoute {
     val reachesGo = provider.kind == ProviderKind.OPENCODE_GO ||
         com.jarves.mh.network.isOpenCodeGoEndpoint(route.custom?.baseUrl.orEmpty())
-    if (!reachesGo) return route
-    return route.copy(
-        headers = route.headers + ("x-opencode-session" to openCodeGoSessionId(conversationId)),
-    )
+    val reachesFree = provider.kind == ProviderKind.OPENCODE_FREE ||
+        com.jarves.mh.network.isOpenCodeFreeEndpoint(route.custom?.baseUrl.orEmpty())
+    if (!reachesGo && !reachesFree) return route
+    val headers = route.headers + ("x-opencode-session" to openCodeGoSessionId(conversationId))
+    if (reachesFree) {
+        return route.copy(headers = headers + ("User-Agent" to com.jarves.mh.network.OPENCODE_FREE_CLIENT_UA))
+    }
+    return route.copy(headers = headers)
 }
 
 /** Pure settings.yaml body so the dsh contract can be tested without a rootfs. */
@@ -919,6 +923,12 @@ internal object DshRouteMapper {
                 keyEnv = DshRuntimeBridge.FALLBACK_KEY_ENV,
                 defaultModel = model,
                 custom = DshCustomRoute("anthropic-messages", profile.resolvedBaseUrl),
+            )
+            ProviderKind.OPENCODE_FREE -> DshRoute(
+                name = "opencode-free",
+                keyEnv = DshRuntimeBridge.FALLBACK_KEY_ENV,
+                defaultModel = model,
+                custom = DshCustomRoute("openai-completions", profile.resolvedBaseUrl),
             )
             ProviderKind.NVIDIA_NIM -> DshRoute(
                 name = "nvidia-nim",

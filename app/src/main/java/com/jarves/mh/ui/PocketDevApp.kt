@@ -3161,6 +3161,7 @@ private fun providerTitleResource(provider: ProviderKind): Int = when (provider)
     ProviderKind.KIMI -> R.string.provider_title_kimi
     ProviderKind.OPENCODE_ZEN -> R.string.provider_title_opencode
     ProviderKind.OPENCODE_GO -> R.string.provider_title_opencode_go
+    ProviderKind.OPENCODE_FREE -> R.string.provider_title_opencode_free
     ProviderKind.NVIDIA_NIM -> R.string.provider_title_nvidia
     ProviderKind.CUSTOM -> R.string.provider_title_custom
 }
@@ -3174,6 +3175,7 @@ private fun providerSubtitleResource(provider: ProviderKind): Int = when (provid
     ProviderKind.KIMI, ProviderKind.CUSTOM -> R.string.provider_subtitle_anthropic_compatible
     ProviderKind.OPENCODE_ZEN -> R.string.provider_subtitle_opencode
     ProviderKind.OPENCODE_GO -> R.string.provider_subtitle_opencode_go
+    ProviderKind.OPENCODE_FREE -> R.string.provider_subtitle_opencode_free
     ProviderKind.NVIDIA_NIM -> R.string.provider_subtitle_nvidia
 }
 
@@ -3191,6 +3193,7 @@ private fun ProviderChoiceRow(
         ProviderKind.KIMI -> Color(0xFF8B7CF6)
         ProviderKind.OPENCODE_ZEN -> Color(0xFF22C55E)
         ProviderKind.OPENCODE_GO -> Color(0xFF0EA5E9)
+        ProviderKind.OPENCODE_FREE -> Color(0xFF14B8A6)
         ProviderKind.NVIDIA_NIM -> Color(0xFF76B900)
         ProviderKind.CUSTOM -> PocketOrange
     }
@@ -3202,6 +3205,7 @@ private fun ProviderChoiceRow(
         ProviderKind.KIMI -> "K"
         ProviderKind.OPENCODE_ZEN -> "Z"
         ProviderKind.OPENCODE_GO -> "GO"
+        ProviderKind.OPENCODE_FREE -> "FR"
         ProviderKind.NVIDIA_NIM -> "NV"
         ProviderKind.CUSTOM -> "<>"
     }
@@ -3307,7 +3311,7 @@ private fun ProviderCredentialsStep(
     var modelSearch by rememberSaveable { mutableStateOf("") }
     val modelSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // Custom API servers that are self-hosted (llama.cpp, LM Studio…) often need no key.
-    val hasKey = apiKey.isNotBlank() || hasStoredSecret || provider == ProviderKind.CUSTOM
+    val hasKey = apiKey.isNotBlank() || hasStoredSecret || provider == ProviderKind.CUSTOM || provider.isAnonymous
     val filteredModels = remember(models, modelSearch) {
         val query = modelSearch.trim()
         if (query.isEmpty()) models else models.filter {
@@ -3449,7 +3453,11 @@ private fun ProviderCredentialsStep(
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Key, null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.provider_encrypted_locally), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(if (provider.isAnonymous) R.string.provider_no_key_needed else R.string.provider_encrypted_locally),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -3495,19 +3503,21 @@ private fun ProviderCredentialsStep(
                     if (agentKind == AgentKind.DEEPSEEK_HARNESS && provider in DSH_PROTOCOL_PROVIDERS && !provider.fixedProtocol) {
                         DshApiProtocolPicker(selected = dshApi, onSelected = { onDshApi(it); status = null })
                     }
-                    OutlinedTextField(
-                        apiKey,
-                        { onApiKey(it); status = null; statusDetails = null },
-                        label = { Text(stringResource(R.string.provider_api_key)) },
-                        placeholder = { Text(stringResource(if (hasStoredSecret) R.string.provider_saved_key_placeholder else R.string.provider_enter_key)) },
-                        supportingText = {
-                            if (hasStoredSecret && apiKey.isBlank()) Text(stringResource(R.string.provider_saved_key_ready))
-                        },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (!provider.isAnonymous) {
+                        OutlinedTextField(
+                            apiKey,
+                            { onApiKey(it); status = null; statusDetails = null },
+                            label = { Text(stringResource(R.string.provider_api_key)) },
+                            placeholder = { Text(stringResource(if (hasStoredSecret) R.string.provider_saved_key_placeholder else R.string.provider_enter_key)) },
+                            supportingText = {
+                                if (hasStoredSecret && apiKey.isBlank()) Text(stringResource(R.string.provider_saved_key_ready))
+                            },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     OutlinedTextField(
                         model,
                         { onModel(it); status = null; statusDetails = null },
@@ -3557,24 +3567,30 @@ private fun ProviderCredentialsStep(
         item {
             Button(
                     onClick = {
-                        scope.launch {
-                            isValidating = true
-                            status = context.getString(R.string.provider_checking_settings)
-                            statusDetails = null
-                            statusOk = true
-                            when (val result = onValidate(models)) {
-                                is ConnectionValidation.Success -> {
-                                    status = result.message
-                                    statusOk = true
-                                    onSave()
+                        if (provider.isAnonymous) {
+                            // Free models need no credential check; saving immediately keeps
+                            // onboarding usable even when the shared free quota is exhausted.
+                            onSave()
+                        } else {
+                            scope.launch {
+                                isValidating = true
+                                status = context.getString(R.string.provider_checking_settings)
+                                statusDetails = null
+                                statusOk = true
+                                when (val result = onValidate(models)) {
+                                    is ConnectionValidation.Success -> {
+                                        status = result.message
+                                        statusOk = true
+                                        onSave()
+                                    }
+                                    is ConnectionValidation.Failure -> {
+                                        status = result.message
+                                        statusDetails = result.providerMessage
+                                        statusOk = false
+                                    }
                                 }
-                                is ConnectionValidation.Failure -> {
-                                    status = result.message
-                                    statusDetails = result.providerMessage
-                                    statusOk = false
-                                }
+                                isValidating = false
                             }
-                            isValidating = false
                         }
                     },
                     enabled = baseUrl.isNotBlank() && model.isNotBlank() && hasKey && !isDiscovering && !isValidating,

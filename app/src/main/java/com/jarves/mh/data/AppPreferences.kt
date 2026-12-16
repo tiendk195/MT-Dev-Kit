@@ -350,7 +350,7 @@ class AppPreferences(private val context: Context) {
                 ""
             },
             model = model,
-            hasSecret = vault.contains(kind.name),
+            hasSecret = kind.isAnonymous || vault.contains(kind.name),
             dshApi = if (useStoredValues) {
                 preferences.getString("${sourcePrefix}dsh_api", defaultDshApiForProvider(kind))
                     ?: defaultDshApiForProvider(kind)

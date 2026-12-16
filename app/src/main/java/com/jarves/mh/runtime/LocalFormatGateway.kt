@@ -21,6 +21,7 @@ internal class LocalFormatGateway(
     private val apiKey: String,
 ) : AutoCloseable {
     private val running = AtomicBoolean(true)
+    private val openCodeSessionId = "ses_" + UUID.randomUUID().toString().replace("-", "")
     private val server = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
     val url: String = "http://127.0.0.1:${server.localPort}"
 
@@ -181,7 +182,7 @@ internal class LocalFormatGateway(
     }
 
     private fun callProvider(body: JSONObject): Pair<Int, String> {
-        val endpoint = profile.baseUrl.trimEnd('/') + "/chat/completions"
+        val endpoint = profile.resolvedBaseUrl.trimEnd('/') + "/chat/completions"
         if (!com.jarves.mh.network.LocalNetwork.isPlainHttpAllowed(endpoint)) {
             return 400 to errorJson("invalid_request_error", "Plain http:// is only allowed for local network addresses")
         }
@@ -193,6 +194,8 @@ internal class LocalFormatGateway(
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Authorization", "Bearer $apiKey")
+            com.jarves.mh.network.openCodeFreeHeaders(endpoint, openCodeSessionId)
+                .forEach { (name, value) -> connection.setRequestProperty(name, value) }
             connection.outputStream.use { it.write(body.toString().toByteArray()) }
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream

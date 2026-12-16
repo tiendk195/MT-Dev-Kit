@@ -2,6 +2,8 @@ package com.jarves.mh.runtime
 
 import com.jarves.mh.model.AgentKind
 import com.jarves.mh.model.DEEPSEEK_HARNESS_PROVIDERS
+import com.jarves.mh.model.OPENCODE_FREE_MODELS
+import com.jarves.mh.model.anonymousAccessKey
 import com.jarves.mh.model.ProviderKind
 import com.jarves.mh.model.ProviderProfile
 import com.jarves.mh.model.ProviderProtocol
@@ -336,6 +338,17 @@ class DshRouteMapperTest {
         assertEquals("deepseek-v4.1-flash", route.defaultModel)
     }
 
+    @Test
+    fun openCodeFreeUsesFixedOpenAiCompletionsRouteWithoutKey() {
+        val route = DshRouteMapper.forProfile(ProviderProfile(ProviderKind.OPENCODE_FREE))
+        assertEquals("opencode-free", route.name)
+        assertEquals("openai-completions", route.custom?.api)
+        assertEquals("https://opencode.ai/inference/openai/v1", route.custom?.baseUrl)
+        assertEquals(DshRuntimeBridge.FALLBACK_KEY_ENV, route.keyEnv)
+        assertEquals("deepseek-v4.1-flash-free", route.defaultModel)
+        assertEquals("public", ProviderKind.OPENCODE_FREE.anonymousAccessKey)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun claudeSubscriptionIsRejected() {
         DshRouteMapper.forProfile(ProviderProfile(ProviderKind.CLAUDE))
@@ -357,6 +370,24 @@ class DshSettingsBuilderTest {
         assertTrue(yaml, yaml.contains("api: anthropic-messages"))
         assertTrue(yaml, yaml.contains("baseURL: 'https://opencode.ai/inference/go/anthropic'"))
         assertTrue(yaml, yaml.contains("apiKeyEnv: ${DshRuntimeBridge.FALLBACK_KEY_ENV}"))
+        assertFalse(yaml, yaml.contains("oc_sk_"))
+    }
+
+    @Test
+    fun openCodeFreeSettingsCarryClientHeadersAndNoStoredKey() {
+        val profile = ProviderProfile(ProviderKind.OPENCODE_FREE)
+        val route = withOpenCodeGoSession(
+            DshRouteMapper.forProfile(profile),
+            profile,
+            "6f1c9a0e-2b3d-4e5f-8a9b-0c1d2e3f4a5b",
+        )
+        val yaml = buildDshSettings(route, profile)
+
+        assertTrue(yaml, yaml.contains("x-opencode-session: 'ses_6f1c9a0e2b3d4e5f8a9b0c1d2e3f4a5b'"))
+        assertTrue(yaml, yaml.contains("User-Agent: 'opencode/2.4.6'"))
+        assertTrue(yaml, yaml.contains("api: openai-completions"))
+        assertTrue(yaml, yaml.contains("baseURL: 'https://opencode.ai/inference/openai/v1'"))
+        assertTrue(yaml, yaml.contains("model: 'deepseek-v4.1-flash-free'"))
         assertFalse(yaml, yaml.contains("oc_sk_"))
     }
 
@@ -452,7 +483,8 @@ class AgentProviderPresetTest {
         assertTrue(ProviderKind.DEEPSEEK in DEEPSEEK_HARNESS_PROVIDERS)
         assertTrue(ProviderKind.NVIDIA_NIM in DEEPSEEK_HARNESS_PROVIDERS)
         assertTrue(ProviderKind.OPENCODE_GO in DEEPSEEK_HARNESS_PROVIDERS)
-        assertEquals(7, DEEPSEEK_HARNESS_PROVIDERS.size)
+        assertTrue(ProviderKind.OPENCODE_FREE in DEEPSEEK_HARNESS_PROVIDERS)
+        assertEquals(8, DEEPSEEK_HARNESS_PROVIDERS.size)
     }
 
     @Test
@@ -472,6 +504,27 @@ class AgentProviderPresetTest {
         assertEquals("anthropic-messages", defaultDshApiForProvider(go))
         assertEquals(ProviderProtocol.ANTHROPIC_GATEWAY, providerProtocolForAgent(ProviderProfile(go), AgentKind.DEEPSEEK_HARNESS))
         assertEquals("https://opencode.ai/inference/go/anthropic", ProviderProfile(go, baseUrl = "https://evil.example/").resolvedBaseUrl)
+    }
+
+    @Test
+    fun openCodeFreeIsOfferedToBothAgentsAndUsesAnonymousPublicKey() {
+        assertTrue(ProviderKind.OPENCODE_FREE in providersForAgent(AgentKind.DEEPSEEK_HARNESS))
+        assertTrue(ProviderKind.OPENCODE_FREE in providersForAgent(AgentKind.CLAUDE_CODE))
+        assertFalse(ProviderKind.OPENCODE_FREE in providersForAgent(AgentKind.ANTIGRAVITY))
+        val free = ProviderKind.OPENCODE_FREE
+        assertEquals("https://opencode.ai/inference/openai/v1", free.defaultBaseUrl)
+        assertEquals("deepseek-v4.1-flash-free", free.defaultModel)
+        assertTrue(free.fixedBaseUrl)
+        assertTrue(free.fixedProtocol)
+        assertTrue(free.isAnonymous)
+        assertEquals("public", free.anonymousAccessKey)
+        assertEquals("", ProviderKind.OPENCODE_GO.anonymousAccessKey)
+        assertEquals(ProviderProtocol.OPENAI_CHAT, providerProtocolForAgent(ProviderProfile(free), AgentKind.DEEPSEEK_HARNESS))
+        assertEquals(ProviderProtocol.OPENAI_CHAT, providerProtocolForAgent(ProviderProfile(free), AgentKind.CLAUDE_CODE))
+        assertEquals("https://opencode.ai/inference/openai/v1", ProviderProfile(free, baseUrl = "https://evil.example/").resolvedBaseUrl)
+        assertTrue(OPENCODE_FREE_MODELS.any { it.id == free.defaultModel })
+        assertTrue(OPENCODE_FREE_MODELS.all { it.isFree })
+        assertEquals(11, OPENCODE_FREE_MODELS.size)
     }
 
     @Test

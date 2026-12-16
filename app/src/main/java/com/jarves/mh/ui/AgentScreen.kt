@@ -314,6 +314,7 @@ fun AgentScreen(
         val supportsPublicDiscovery = selectedKind == ProviderKind.LLM_ROUTER ||
             selectedKind == ProviderKind.OPENCODE_ZEN ||
             selectedKind == ProviderKind.OPENCODE_GO ||
+            selectedKind.isAnonymous ||
             selectedKind == ProviderKind.CUSTOM // self-hosted servers often need no key
         if (effectiveKey.isBlank() && !supportsPublicDiscovery) {
             status = context.getString(R.string.st_discover_need_key)
@@ -1164,7 +1165,22 @@ fun AgentScreen(
                                     openRouterAllowFallbacks = openRouterAllowFallbacks,
                                     customHeaders = customHeaders,
                                 )
-                                if (kind == ProviderKind.CLAUDE) {
+                                if (kind.isAnonymous) {
+                                    // Anonymous free access has no key to verify; persist the selection
+                                    // first so a transient quota/network error never blocks enabling it.
+                                    onSaveProvider(profile, "")
+                                    when (val result = onValidateProvider(profile, "", models)) {
+                                        is ConnectionValidation.Success -> {
+                                            status = selectedProviderVerifiedMessage
+                                            statusOk = true
+                                        }
+                                        is ConnectionValidation.Failure -> {
+                                            status = result.message
+                                            statusOk = false
+                                            statusProviderMessage = result.providerMessage
+                                        }
+                                    }
+                                } else if (kind == ProviderKind.CLAUDE) {
                                     onSaveProvider(profile, apiKey.trim())
                                     status = context.getString(R.string.st_claude_token_saved_status)
                                     statusOk = true
@@ -1857,6 +1873,7 @@ private fun AgentProviderCard(
                 }
             }
 
+            if (!selectedKind.isAnonymous) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
 
             PremiumSummaryRow(
@@ -1989,11 +2006,12 @@ private fun AgentProviderCard(
                     }
                 }
             }
+            }
 
             Spacer(Modifier.height(12.dp))
             OutlinedButton(
                 onClick = onValidate,
-                enabled = (apiKey.isNotBlank() || selectedKind == ProviderKind.CUSTOM) && !isDiscovering && !isValidating &&
+                enabled = (apiKey.isNotBlank() || selectedKind == ProviderKind.CUSTOM || selectedKind.isAnonymous) && !isDiscovering && !isValidating &&
                     (selectedKind == ProviderKind.CLAUDE || (baseUrl.isNotBlank() && model.isNotBlank())),
                 modifier = Modifier.fillMaxWidth().height(46.dp),
                 shape = RoundedCornerShape(13.dp),
@@ -2274,6 +2292,9 @@ private fun defaultModelsForProvider(kind: ProviderKind, context: android.conten
         DiscoveredModel("gpt-6-luna", "GPT-6 Luna"),
         DiscoveredModel("claude-haiku-5-5", "Claude Haiku 5.5"),
     )
+    ProviderKind.OPENCODE_FREE -> com.jarves.mh.model.OPENCODE_FREE_MODELS.map {
+        DiscoveredModel(it.id, it.displayName, it.isFree)
+    }
     ProviderKind.NVIDIA_NIM -> listOf(
         DiscoveredModel(ProviderKind.NVIDIA_NIM.defaultModel, "Qwen 2.5 Coder 32B"),
     )

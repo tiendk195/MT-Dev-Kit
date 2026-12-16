@@ -218,6 +218,7 @@
     <string name="provider_title_kimi">Kimi</string>
     <string name="provider_title_opencode">OpenCode Zen</string>
     <string name="provider_title_opencode_go">OpenCode Go</string>
+    <string name="provider_title_opencode_free">OpenCode Free</string>
     <string name="provider_title_nvidia">NVIDIA NIM</string>
     <string name="provider_title_custom">API tùy chỉnh</string>
     <string name="provider_subtitle_claude">Pro, Max, Team hoặc Enterprise</string>
@@ -227,6 +228,7 @@
     <string name="provider_subtitle_anthropic_compatible">Endpoint tương thích Anthropic</string>
     <string name="provider_subtitle_opencode">Các mô hình qua gateway OpenCode Zen</string>
     <string name="provider_subtitle_opencode_go">Các mô hình qua gói đăng ký OpenCode Go</string>
+    <string name="provider_subtitle_opencode_free">Mô hình miễn phí, không cần tài khoản hay khóa API</string>
     <string name="provider_subtitle_nvidia">Các mô hình tương thích OpenAI do NVIDIA lưu trữ</string>
     <string name="provider_gateway_protocol">Giao thức gateway</string>
     <string name="provider_gateway_protocol_help">Chọn giao thức mà gateway của bạn sử dụng; DeepSeek Harness sẽ định tuyến trực tiếp.</string>
@@ -238,6 +240,7 @@
     <string name="provider_no_matching_models">Không có mô hình phù hợp</string>
     <string name="provider_free"> MIỄN PHÍ</string>
     <string name="provider_encrypted_locally">Được mã hóa cục bộ</string>
+    <string name="provider_no_key_needed">Không cần khóa</string>
     <string name="provider_endpoint_deepseek">DeepSeek Harness sẽ kết nối qua API endpoint này.</string>
     <string name="provider_endpoint_translate">MT Dev Kit sẽ dịch các yêu cầu của Claude Code cho nhà cung cấp này.</string>
     <string name="provider_endpoint_claude">Claude Code sẽ kết nối qua API endpoint này.</string>
