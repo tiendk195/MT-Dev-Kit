@@ -3,6 +3,15 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.8.1] - 2026-12-16
+
+### Fixed
+- Theme palette now switches instantly in the same light/dark mode (palette registry is snapshot state); added the missing ANVIL palette chip in Settings and made fresh installs default to ANVIL.
+- Settings update card no longer appears to do nothing when the install permission is missing: it shows guidance, opens the unknown-apps settings, and surfaces download/install errors.
+
+### Added
+- OpenCode replies now show per-reply token usage (input, output, cached, time, model) with tap-to-open reply details, matching Claude/DSH replies.
+
 ## [1.8.0] - 2026-12-16
 
 ### Changed
