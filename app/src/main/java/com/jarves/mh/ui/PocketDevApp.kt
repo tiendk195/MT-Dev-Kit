@@ -649,6 +649,7 @@ private fun AntigravityOnboardingScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OpenCodeOnboardingScreen(
     state: AppUiState,
