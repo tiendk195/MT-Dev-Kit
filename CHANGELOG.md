@@ -3,6 +3,15 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.8.0] - 2026-12-16
+
+### Changed
+- Full UI redesign in the ANVIL direction: new graphite + amber default palette, solid accents instead of gradients, sharper corners, and monospace labels for navigation, chips, and metadata.
+- Root and workspace navigation are now floating docks with animated active tiles, press-scale feedback, and fade/slide screen transitions; tab icons refreshed (folder, terminal, tune).
+- Projects screen rebuilt as a ledger: command-strip quick actions, hairline cards with square icon tiles, and rotating disclosure chevrons.
+- Chat rebuilt as ledger bubbles with an amber assistant tick, mono usage stats, and a square composer with sharp send/stop buttons.
+- Agent selector is now a 2x2 square grid with a check tick on the active engine; settings accordions use sharp surfaces, square icon tiles, and rotating chevrons.
+
 ## [1.7.1] - 2026-12-16
 
 ### Added
