@@ -73,6 +73,19 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getLong("agent_antigravity_models_refreshed", 0L)
         set(value) { preferences.edit().putLong("agent_antigravity_models_refreshed", value).apply() }
 
+    var openCodeModel: String
+        get() = preferences.getString("agent_opencode_model", "") ?: ""
+        set(value) { preferences.edit().putString("agent_opencode_model", value).apply() }
+
+    var openCodeModels: List<String>
+        get() = preferences.getString("agent_opencode_models", "").orEmpty()
+            .split("\n").map(String::trim).filter(String::isNotEmpty)
+        set(value) { preferences.edit().putString("agent_opencode_models", value.joinToString("\n")).apply() }
+
+    var openCodeModelsRefreshedMillis: Long
+        get() = preferences.getLong("agent_opencode_models_refreshed", 0L)
+        set(value) { preferences.edit().putLong("agent_opencode_models_refreshed", value).apply() }
+
     fun clearAntigravityModelCache() {
         preferences.edit()
             .remove("agent_antigravity_model")

@@ -81,6 +81,12 @@ enum class AgentKind(
         "Google's official coding agent · Google account",
         "39.9 MB",
     ),
+    OPENCODE(
+        "opencode",
+        "OpenCode",
+        "OpenCode's coding agent · free models, no account",
+        "135.2 MB",
+    ),
     ;
 
     companion object {
@@ -150,7 +156,7 @@ fun providerProtocolForAgent(profile: ProviderProfile, agent: AgentKind): Provid
 fun providersForAgent(agent: AgentKind): List<ProviderKind> = when (agent) {
     AgentKind.DEEPSEEK_HARNESS -> ProviderKind.entries.filter { it in DEEPSEEK_HARNESS_PROVIDERS }
     AgentKind.CLAUDE_CODE -> ProviderKind.entries.filterNot { it == ProviderKind.OPENCODE_ZEN }
-    AgentKind.ANTIGRAVITY -> emptyList()
+    AgentKind.ANTIGRAVITY, AgentKind.OPENCODE -> emptyList()
 }
 
 data class ProviderProfile(

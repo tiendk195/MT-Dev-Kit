@@ -90,6 +90,7 @@ class RuntimeInstaller(private val context: Context) {
     private val devStacksFile = File(rootfs, ".pocket-dev-stacks.json")
     private val dshMarker = File(rootfs, ".pocket-dsh-version")
     private val agyMarker = File(rootfs, ".pocket-agy-version")
+    private val openCodeMarker = File(rootfs, ".pocket-opencode-version")
     private val githubCliMarker = File(rootfs, ".pocket-github-cli-version")
     private val dshAndroidCompatibilityMarker = File(rootfs, ".pocket-dsh-android-compat-version")
     private val macosMetadataRepairMarker = File(rootfs, ".pocket-macos-metadata-repair")
@@ -252,6 +253,7 @@ class RuntimeInstaller(private val context: Context) {
             com.jarves.mh.model.AgentKind.CLAUDE_CODE -> ensureClaudeInstalled(proot, 0.985f, onProgress)
             com.jarves.mh.model.AgentKind.DEEPSEEK_HARNESS -> ensureDshInstalled(proot, 0.985f, onProgress)
             com.jarves.mh.model.AgentKind.ANTIGRAVITY -> ensureAgyInstalled(proot, 0.985f, onProgress)
+            com.jarves.mh.model.AgentKind.OPENCODE -> ensureOpenCodeInstalled(proot, 0.985f, onProgress)
         }
         onProgress(RuntimeInstallProgress(str(R.string.rt_install_setup_complete), 1f))
         return InstalledRuntime(proot, rootfs)
@@ -270,6 +272,7 @@ class RuntimeInstaller(private val context: Context) {
             com.jarves.mh.model.AgentKind.CLAUDE_CODE -> ensureClaudeInstalled(runtime.proot, 0.05f, onProgress)
             com.jarves.mh.model.AgentKind.DEEPSEEK_HARNESS -> ensureDshInstalled(runtime.proot, 0.05f, onProgress)
             com.jarves.mh.model.AgentKind.ANTIGRAVITY -> ensureAgyInstalled(runtime.proot, 0.05f, onProgress)
+            com.jarves.mh.model.AgentKind.OPENCODE -> ensureOpenCodeInstalled(runtime.proot, 0.05f, onProgress)
         }
         onProgress(RuntimeInstallProgress(str(R.string.rt_install_ready, agent.localizedTitle(context)), 1f))
     }
@@ -289,6 +292,10 @@ class RuntimeInstaller(private val context: Context) {
             com.jarves.mh.model.AgentKind.ANTIGRAVITY -> isInstalled() &&
                 File(rootfs, AGY_GUEST_PATH.removePrefix("/")).canExecute() &&
                 !agyMarker.readTextOrNull().isNullOrBlank()
+            com.jarves.mh.model.AgentKind.OPENCODE -> isInstalled() &&
+                File(rootfs, OPENCODE_GUEST_PATH.removePrefix("/")).canExecute() &&
+                File(rootfs, "opt/oc/opencode.bin").isFile &&
+                !openCodeMarker.readTextOrNull().isNullOrBlank()
         }
     }
 
@@ -300,6 +307,8 @@ class RuntimeInstaller(private val context: Context) {
     }
 
     val agyVersion: String get() = agyMarker.readTextOrNull().orEmpty()
+
+    val openCodeVersion: String get() = openCodeMarker.readTextOrNull().orEmpty()
 
     val githubCliVersion: String get() = githubCliMarker.readTextOrNull().orEmpty()
 
@@ -377,6 +386,11 @@ class RuntimeInstaller(private val context: Context) {
             ?.trim()
             ?.takeIf { it.isNotEmpty() && File(rootfs, AGY_GUEST_PATH.removePrefix("/")).canExecute() }
             ?.let { put(com.jarves.mh.model.AgentKind.ANTIGRAVITY, it) }
+
+        openCodeMarker.readTextOrNull()
+            ?.trim()
+            ?.takeIf { isAgentInstalled(com.jarves.mh.model.AgentKind.OPENCODE) }
+            ?.let { put(com.jarves.mh.model.AgentKind.OPENCODE, it) }
     }
 
     /** Checks each installed agent against its own authoritative release source. */
@@ -406,6 +420,13 @@ class RuntimeInstaller(private val context: Context) {
                         put(com.jarves.mh.model.AgentKind.ANTIGRAVITY, AgentUpdateInfo(current, latest))
                     }
             }
+            installed[com.jarves.mh.model.AgentKind.OPENCODE]?.let { current ->
+                // OpenCode is pinned to the glibc build validated with this PocketDev
+                // release; newer releases may change the runtime layout.
+                OPENCODE_VERSION.takeIf { isVersionNewer(it, current) }?.let { compatible ->
+                    put(com.jarves.mh.model.AgentKind.OPENCODE, AgentUpdateInfo(current, compatible))
+                }
+            }
         }
     }
 
@@ -419,6 +440,7 @@ class RuntimeInstaller(private val context: Context) {
             com.jarves.mh.model.AgentKind.CLAUDE_CODE -> updateClaude(runtime, expectedVersion, onProgress)
             com.jarves.mh.model.AgentKind.DEEPSEEK_HARNESS -> updateDsh(runtime, expectedVersion, onProgress)
             com.jarves.mh.model.AgentKind.ANTIGRAVITY -> updateAgy(runtime, expectedVersion, onProgress)
+            com.jarves.mh.model.AgentKind.OPENCODE -> updateOpenCode(runtime, expectedVersion, onProgress)
         }
         onProgress(RuntimeInstallProgress(str(R.string.rt_install_version_ready, agent.localizedTitle(context), expectedVersion), 1f, event = RuntimeInstallEvent.COMPLETED))
     }
@@ -642,6 +664,107 @@ class RuntimeInstaller(private val context: Context) {
             onProgress(progress.copy(
                 fraction = fraction + progress.fraction * (0.995f - fraction),
             ))
+        }
+    }
+
+    private suspend fun ensureOpenCodeInstalled(
+        proot: File,
+        fraction: Float,
+        onProgress: suspend (RuntimeInstallProgress) -> Unit,
+    ) {
+        updateOpenCode(InstalledRuntime(proot, rootfs), OPENCODE_VERSION) { progress ->
+            onProgress(progress.copy(
+                fraction = fraction + progress.fraction * (0.995f - fraction),
+            ))
+        }
+    }
+
+    private suspend fun updateOpenCode(
+        runtime: InstalledRuntime,
+        expectedVersion: String,
+        onProgress: suspend (RuntimeInstallProgress) -> Unit,
+    ) = openCodeInstallMutex.withLock {
+        check(expectedVersion == OPENCODE_VERSION) { str(R.string.rt_install_newer_release, "OpenCode") }
+        val wrapper = File(rootfs, OPENCODE_GUEST_PATH.removePrefix("/"))
+        val binary = File(rootfs, "opt/oc/opencode.bin")
+        if (wrapper.canExecute() && binary.isFile && openCodeVersion == expectedVersion) return@withLock
+        installOpenCodeRelease(runtime.proot, expectedVersion, onProgress)
+    }
+
+    /**
+     * Installs the glibc OpenCode build with its own loader. The musl build is ET_EXEC
+     * and cannot be mapped by PRoot, and invoking the loader explicitly breaks Bun's
+     * self-spawn, so PT_INTERP is rewritten to /opt/oc/ld.so and a wrapper sets
+     * LD_LIBRARY_PATH for the bundled glibc 2.39 libraries.
+     */
+    private suspend fun installOpenCodeRelease(
+        proot: File,
+        version: String,
+        onProgress: suspend (RuntimeInstallProgress) -> Unit,
+    ) {
+        require(version == OPENCODE_VERSION) { "Unexpected OpenCode version" }
+        val installDir = File(rootfs, "opt/oc").apply { mkdirs() }
+        val archive = runtimeBundleDownloadFile(
+            downloads, context.noBackupFilesDir, "opencode", "opencode-$version-linux-arm64.tar.gz",
+        )
+        val libcDeb = runtimeBundleDownloadFile(
+            downloads, context.noBackupFilesDir, "opencode-glibc", "libc6_2.39-0ubuntu8.13_arm64.deb",
+        )
+        val stagedBinary = File(installDir, "opencode.bin.installing")
+        try {
+            val cliLabel = str(R.string.rt_install_downloading_version, "OpenCode", version)
+            downloadVerified(
+                OPENCODE_RELEASE_URL, archive, OPENCODE_RELEASE_SHA256,
+                algorithm = "SHA-256", expectedBytes = OPENCODE_RELEASE_BYTES,
+            ) { bytes, total ->
+                coroutineContext.ensureActive()
+                val ratio = if (total > 0L) bytes.toFloat() / total else 0f
+                onProgress(RuntimeInstallProgress(cliLabel, ratio * 0.72f, bytes, total.takeIf { it > 0L }, event = RuntimeInstallEvent.DOWNLOAD))
+            }
+            val glibcLabel = str(R.string.rt_install_downloading_version, "OpenCode runtime", "glibc 2.39")
+            downloadVerified(
+                OPENCODE_LIBC_DEB_URL, libcDeb, OPENCODE_LIBC_DEB_SHA256,
+                algorithm = "SHA-256", expectedBytes = OPENCODE_LIBC_DEB_BYTES,
+            ) { bytes, total ->
+                coroutineContext.ensureActive()
+                val ratio = if (total > 0L) bytes.toFloat() / total else 0f
+                onProgress(RuntimeInstallProgress(glibcLabel, 0.72f + ratio * 0.16f, bytes, total.takeIf { it > 0L }, event = RuntimeInstallEvent.DOWNLOAD))
+            }
+            onProgress(RuntimeInstallProgress(str(R.string.rt_install_installing_version, "OpenCode", version), 0.9f))
+
+            var extracted = false
+            TarArchiveInputStream(GzipCompressorInputStream(BufferedInputStream(archive.inputStream()))).use { tar ->
+                while (true) {
+                    val entry = tar.nextEntry ?: break
+                    if (entry.isFile && entry.name.removePrefix("./") == "opencode") {
+                        FileOutputStream(stagedBinary).use { output -> tar.copyTo(output) }
+                        extracted = true
+                        break
+                    }
+                }
+            }
+            check(extracted) { "OpenCode update archive is incomplete" }
+            patchOpenCodeElfInterpreter(stagedBinary, OPENCODE_INTERPRETER_PATH)
+            Os.chmod(stagedBinary.absolutePath, 0b111101101)
+
+            extractOpenCodeDebLibraries(libcDeb, installDir)
+            listOf("ld.so", "libc.so.6", "libdl.so.2", "libm.so.6", "libpthread.so.0").forEach { name ->
+                Os.chmod(File(installDir, name).absolutePath, 0b111101101)
+            }
+            val wrapper = File(installDir, "opencode")
+            wrapper.writeText("#!/bin/sh\nLD_LIBRARY_PATH=/opt/oc exec /opt/oc/opencode.bin \"$@\"\n")
+            Os.chmod(wrapper.absolutePath, 0b111101101)
+            Os.rename(stagedBinary.absolutePath, File(installDir, "opencode.bin").absolutePath)
+            coroutineContext.ensureActive()
+
+            val verifyLabel = str(R.string.rt_install_update_verify_failed, "OpenCode")
+            val reportedVersion = verifyGuest(proot, "$OPENCODE_GUEST_PATH --version", verifyLabel)
+            check(reportedVersion.lineSequence().any { it.contains(version) }) { verifyLabel }
+            openCodeMarker.writeText(version)
+            archive.delete()
+            libcDeb.delete()
+        } finally {
+            stagedBinary.delete()
         }
     }
 
@@ -1680,6 +1803,7 @@ class RuntimeInstaller(private val context: Context) {
                 // run, moving users to an untested release behind the installed
                 // version marker. Only "true" is honoured; "1" is ignored.
                 put("AGY_CLI_DISABLE_AUTO_UPDATE", "true")
+                put("OPENCODE_DISABLE_AUTOUPDATE", "true")
                 putAll(environment)
             },
             cwd = context.filesDir.absolutePath,
@@ -1989,6 +2113,16 @@ printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decis
         const val AGY_GUEST_PATH = "/root/.local/bin/agy"
         const val GITHUB_CLI_GUEST_PATH = "/root/.local/bin/gh"
         internal const val AGY_MINIMUM_VERSION = "1.5.20"
+        const val OPENCODE_GUEST_PATH = "/opt/oc/opencode"
+        internal const val OPENCODE_VERSION = "2.4.6"
+        private const val OPENCODE_INTERPRETER_PATH = "/opt/oc/ld.so"
+        private const val OPENCODE_RELEASE_URL = "https://github.com/anomalyco/opencode/releases/download/v2.4.6/opencode-linux-arm64.tar.gz"
+        private const val OPENCODE_RELEASE_SHA256 = "80cc40d5e38bdd55b70582cb640b94a2f66d336868d3683d1265304119df65b1"
+        private const val OPENCODE_RELEASE_BYTES = 131_564_611L
+        private const val OPENCODE_LIBC_DEB_URL = "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_arm64.deb"
+        private const val OPENCODE_LIBC_DEB_SHA256 = "c8440b6380f1a4a541cab5f7b9beac779f8d60a783aa2f93e54e217da6d6f1b8"
+        private const val OPENCODE_LIBC_DEB_BYTES = 2_779_942L
+        private val openCodeInstallMutex = Mutex()
         private const val AGY_RELEASE_URL = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.20-6722198040346624/linux-arm/cli_linux_arm64.tar.gz"
         private const val AGY_RELEASE_SHA512 = "03b1ead36217ab57eb10ab7ddeb2957133da12011b8b579786419a35c51a94757a66240af2cbd0e6de20a29020f9c8447d46baf8e812330f3f351e247f3755df"
         private const val AGY_RELEASE_BYTES = 94_461_381L

@@ -225,6 +225,8 @@ fun AgentScreen(
     onRefreshAntigravityModels: () -> Unit = {},
     onSetAntigravityModel: (String) -> Unit = {},
     onSetAntigravityEffort: (String) -> Unit = {},
+    onRefreshOpenCodeModels: () -> Unit = {},
+    onSetOpenCodeModel: (String) -> Unit = {},
     onOpenMcpServers: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
@@ -268,6 +270,8 @@ fun AgentScreen(
     var showAntigravityModelSheet by rememberSaveable { mutableStateOf(false) }
     var antigravitySearch by rememberSaveable { mutableStateOf("") }
     var antigravityCode by rememberSaveable { mutableStateOf("") }
+    var showOpenCodeModelSheet by rememberSaveable { mutableStateOf(false) }
+    var openCodeSearch by rememberSaveable { mutableStateOf("") }
     var viewedAgent by rememberSaveable { mutableStateOf(state.agentKind) }
 
     val orderedAgents = remember(state.primaryAgentKind) {
@@ -367,6 +371,7 @@ fun AgentScreen(
 
     // ── Live connection status calculations ──
     val isAntigravity = state.agentKind == AgentKind.ANTIGRAVITY
+    val isOpenCode = state.agentKind == AgentKind.OPENCODE
     val antigravityTesting = isAntigravity && state.apiPingStatus == ApiPingStatus.PINGING
     val antigravityHelloFailed = isAntigravity && state.apiPingStatus == ApiPingStatus.FAILED
     val pillLoading = antigravityTesting || (!isAntigravity && state.apiPingStatus == ApiPingStatus.PINGING)
@@ -794,6 +799,127 @@ fun AgentScreen(
         }
     }
 
+    // ── OpenCode Model Modal Bottom Sheet ──
+    if (showOpenCodeModelSheet) {
+        val openCodeSheetState = rememberModalBottomSheetState()
+        val openCodeModels = state.openCodeModels.ifEmpty { com.jarves.mh.runtime.OPENCODE_FREE_MODELS }
+        val filteredOpenCodeModels = openCodeModels.filter {
+            openCodeSearch.isBlank() || it.contains(openCodeSearch, ignoreCase = true)
+        }
+        ModalBottomSheet(
+            onDismissRequest = { showOpenCodeModelSheet = false },
+            sheetState = openCodeSheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.82f)
+                    .padding(horizontal = 20.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.st_select_model), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(
+                            "${filteredOpenCodeModels.size} · ${stringResource(R.string.agent_subtitle_opencode)}",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    IconButton(onClick = onRefreshOpenCodeModels, enabled = !state.openCodeModelsLoading) {
+                        if (state.openCodeModelsLoading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Default.Refresh, stringResource(R.string.opencode_refresh_models))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = openCodeSearch,
+                    onValueChange = { openCodeSearch = it },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    placeholder = { Text(stringResource(R.string.st_search_model_or_series)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Spacer(Modifier.height(12.dp))
+
+                if (filteredOpenCodeModels.isEmpty()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.st_no_matching_models_found), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    LazyColumn(
+                        Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(filteredOpenCodeModels, key = { it }) { modelId ->
+                            val isSelected = state.openCodeModel == modelId
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isSelected) PocketOrange.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) PocketOrange.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onSetOpenCodeModel(modelId)
+                                        showOpenCodeModelSheet = false
+                                    },
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                formatOpenCodeModelName(modelId),
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 14.sp,
+                                                color = if (isSelected) PocketOrange else MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = PocketOrange.copy(alpha = 0.16f),
+                                                border = BorderStroke(1.dp, PocketOrange.copy(alpha = 0.4f)),
+                                            ) {
+                                                Text(
+                                                    "Free",
+                                                    fontSize = 9.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PocketOrange,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(
+                                            modelId,
+                                            fontSize = 10.5.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    AgentSelectionDot(selected = isSelected)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -821,6 +947,8 @@ fun AgentScreen(
                             Text(
                                 if (isAntigravity) {
                                     "Antigravity · ${formatAntigravityModelName(state.antigravityModel)}"
+                                } else if (isOpenCode) {
+                                    "OpenCode · ${formatOpenCodeModelName(state.openCodeModel)}"
                                 } else {
                                     "${state.agentKind.localizedTitle()} · ${model.ifBlank { selectedKind.localizedTitle() }}"
                                 },
@@ -867,7 +995,7 @@ fun AgentScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // ── 1. Compact 3-Way Segmented Engine Selector ──
+            // ── 1. Compact 4-Way Segmented Engine Selector ──
             item {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Surface(
@@ -889,6 +1017,7 @@ fun AgentScreen(
                                     AgentKind.ANTIGRAVITY -> "Antigravity"
                                     AgentKind.DEEPSEEK_HARNESS -> "DeepSeek"
                                     AgentKind.CLAUDE_CODE -> "Claude Code"
+                                    AgentKind.OPENCODE -> "OpenCode"
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
@@ -984,6 +1113,7 @@ fun AgentScreen(
                                 AgentKind.CLAUDE_CODE -> R.string.agent_title_claude
                                 AgentKind.DEEPSEEK_HARNESS -> R.string.agent_title_deepseek
                                 AgentKind.ANTIGRAVITY -> R.string.agent_title_antigravity
+                                AgentKind.OPENCODE -> R.string.agent_title_opencode
                             },
                         )
                         Spacer(Modifier.height(8.dp))
@@ -1036,6 +1166,13 @@ fun AgentScreen(
                         onRefreshModels = onRefreshAntigravityModels,
                         onOpenModelSheet = { showAntigravityModelSheet = true },
                         onSetEffort = onSetAntigravityEffort,
+                        onTest = onPing,
+                    )
+                } else if (state.agentKind == AgentKind.OPENCODE) {
+                    AgentOpenCodeCard(
+                        state = state,
+                        onRefreshModels = onRefreshOpenCodeModels,
+                        onOpenModelSheet = { showOpenCodeModelSheet = true },
                         onTest = onPing,
                     )
                 } else {
@@ -1237,6 +1374,133 @@ fun AgentScreen(
             }
         }
     }
+}
+
+/**
+ * OpenCode configuration card. OpenCode ships its own free models, so there is no
+ * provider or API-key section: only the model, its refresh, and a connection test.
+ */
+@Composable
+private fun AgentOpenCodeCard(
+    state: AppUiState,
+    onRefreshModels: () -> Unit,
+    onOpenModelSheet: () -> Unit,
+    onTest: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.agent_title_opencode), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.agent_subtitle_opencode),
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenModelSheet() },
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.st_model),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            formatOpenCodeModelName(state.openCodeModel),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            state.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL },
+                            fontSize = 10.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Icon(
+                        Icons.Default.KeyboardArrowDown,
+                        null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.opencode_refresh_models),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = PocketOrange,
+                    modifier = Modifier.clickable { onRefreshModels() },
+                )
+                Spacer(Modifier.width(8.dp))
+                if (state.openCodeModelsLoading) {
+                    CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp, color = PocketOrange)
+                }
+            }
+            OutlinedButton(
+                onClick = onTest,
+                enabled = state.apiPingStatus != ApiPingStatus.PINGING,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(
+                        if (state.apiPingStatus == ApiPingStatus.PINGING) R.string.st_testing_connection
+                        else R.string.agent_test_connection,
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            val pingMessage = state.apiPingMessage
+            if (!pingMessage.isNullOrBlank() && state.apiPingStatus != ApiPingStatus.IDLE) {
+                Text(
+                    pingMessage,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    color = if (state.apiPingStatus == ApiPingStatus.FAILED) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                stringResource(R.string.agent_approval_footer),
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Renders `opencode/deepseek-v4.1-flash-free` as a readable label. */
+private fun formatOpenCodeModelName(model: String): String {
+    val id = model.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL }.substringAfterLast('/')
+    return id.split('-', '_', '/')
+        .filter(String::isNotBlank)
+        .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
 }
 
 /**

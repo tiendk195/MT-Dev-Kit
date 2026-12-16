@@ -42,6 +42,9 @@
     <string name="md_reason_antigravity_time_limit">Antigravity đã đạt giới hạn nhiệm vụ 60 phút. Tệp của bạn vẫn được giữ nguyên.</string>
     <string name="md_reason_antigravity_model_unavailable">Mô hình Antigravity đã chọn hiện không khả dụng. Hãy làm mới mô hình trong Cài đặt.</string>
     <string name="md_reason_antigravity_failed">Antigravity không thể hoàn thành nhiệm vụ.</string>
+    <string name="md_reason_opencode_not_installed">OpenCode chưa được cài đặt. Mở Cài đặt → Coding agent để cài.</string>
+    <string name="md_reason_opencode_failed">OpenCode không thể hoàn thành nhiệm vụ.</string>
+    <string name="md_reason_opencode_exit_code">OpenCode đã thoát với mã %1$d</string>
     <string name="md_reason_antigravity_cli_missing_short">CLI Antigravity chưa được cài đặt.</string>
     <string name="md_reason_dsh_stopped_before_prompt">DeepSeek Harness đã dừng trước khi xử lý prompt</string>
     <string name="md_reason_dsh_no_key">Không có API key nào được truyền tới DeepSeek Harness. Hãy lưu lại key của nhà cung cấp trong Cài đặt.</string>

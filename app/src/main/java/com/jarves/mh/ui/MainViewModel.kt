@@ -60,6 +60,7 @@ import com.jarves.mh.runtime.AntigravityAuthState
 import com.jarves.mh.runtime.AntigravityAuthStatus
 import com.jarves.mh.runtime.AntigravityRuntimeBridge
 import com.jarves.mh.runtime.NativeSpawnProcess
+import com.jarves.mh.runtime.OpenCodeRuntimeBridge
 import com.jarves.mh.runtime.WorkspaceGit
 import com.jarves.mh.runtime.WorkspaceGitDiff
 import com.jarves.mh.runtime.WorkspaceGitStatus
@@ -401,6 +402,9 @@ data class AppUiState(
     val antigravityEffort: String = "high",
     val antigravityModels: List<String> = emptyList(),
     val antigravityModelsLoading: Boolean = false,
+    val openCodeModel: String = "",
+    val openCodeModels: List<String> = emptyList(),
+    val openCodeModelsLoading: Boolean = false,
     val androidBuildRunning: Boolean = false,
     val androidBuildMessage: String? = null,
     val androidBuildPhase: AndroidBuildPhase = AndroidBuildPhase.IDLE,
@@ -453,7 +457,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _state.value.activeChatId?.let { preferences.saveAgentConversation(AgentKind.ANTIGRAVITY, projectId, it, id) }
         },
     )
-    private val agentRegistry = AgentRegistry.builtIns(claudeRuntime, dshRuntime, antigravityRuntime)
+    private val openCodeRuntime = OpenCodeRuntimeBridge(
+        application,
+        model = { _state.value.openCodeModel },
+        conversationId = { projectId ->
+            _state.value.activeChatId?.let { preferences.loadAgentConversation(AgentKind.OPENCODE, projectId, it) }
+        },
+        saveConversationId = { projectId, id ->
+            _state.value.activeChatId?.let { preferences.saveAgentConversation(AgentKind.OPENCODE, projectId, it, id) }
+        },
+    )
+    private var openCodeModelRefresh: kotlinx.coroutines.Job? = null
+    private val agentRegistry = AgentRegistry.builtIns(claudeRuntime, dshRuntime, antigravityRuntime, openCodeRuntime)
     private fun activeRuntime(): com.jarves.mh.runtime.RuntimeBridge = agentRegistry.require(_state.value.agentKind).runtime
     private val providerApi = ProviderApiClient(application)
     @Volatile private var pendingReplyUsage: com.jarves.mh.model.ReplyUsage? = null
@@ -527,6 +542,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             antigravityModel = preferences.antigravityModel,
             antigravityModels = preferences.antigravityModels,
             antigravityEffort = preferences.antigravityEffort,
+            openCodeModel = preferences.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL },
+            openCodeModels = preferences.openCodeModels.ifEmpty { com.jarves.mh.runtime.OPENCODE_FREE_MODELS },
             themeMode = runCatching { com.jarves.mh.ui.theme.AppThemeMode.valueOf(preferences.themeMode.uppercase()) }
                 .getOrDefault(com.jarves.mh.ui.theme.AppThemeMode.DARK),
             paletteId = preferences.themePalette,
@@ -639,6 +656,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch { dshRuntime.events.collect(::onRuntimeEvent) }
         viewModelScope.launch { antigravityRuntime.events.collect(::onRuntimeEvent) }
+        viewModelScope.launch { openCodeRuntime.events.collect(::onRuntimeEvent) }
         viewModelScope.launch {
             antigravityAuthController.state.collect { auth ->
                 val previous = _state.value.antigravityAuth
@@ -750,6 +768,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             delay(3_000)
             refreshAntigravityModelsIfStale()
+            refreshOpenCodeModelsIfStale()
         }
     }
 
@@ -1043,6 +1062,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching { claudeRuntime.stopActiveSession() }
                 runCatching { dshRuntime.stopActiveSession() }
                 runCatching { antigravityRuntime.stopActiveSession() }
+                runCatching { openCodeRuntime.stopActiveSession() }
             }
             if (!current.projectTerminalRunning) {
                 projectTerminalProcess?.takeIf(Process::isAlive)?.destroyForcibly()
@@ -2222,6 +2242,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         claudeRuntime.configureProjectRoot(projectId, rootPath)
         dshRuntime.configureProjectRoot(projectId, rootPath)
         antigravityRuntime.configureProjectRoot(projectId, rootPath)
+        openCodeRuntime.configureProjectRoot(projectId, rootPath)
     }
 
     init {
@@ -2563,6 +2584,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(onboardingComplete = true, startupStage = StartupStage.READY) }
     }
 
+    fun finishOpenCodeOnboarding() {
+        preferences.onboardingComplete = true
+        _state.update { it.copy(onboardingComplete = true, startupStage = StartupStage.READY) }
+        refreshOpenCodeModels(quiet = true)
+    }
+
     /** Finishes first run without a provider so it can be configured later from Settings. */
     fun skipOnboarding() {
         preferences.onboardingComplete = true
@@ -2615,6 +2642,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 apiPingStatus = ApiPingStatus.IDLE,
                 apiPingMessage = null,
             )
+        }
+        if (kind == AgentKind.OPENCODE && _state.value.openCodeModels.isEmpty()) {
+            refreshOpenCodeModels(quiet = true)
         }
     }
 
@@ -2669,6 +2699,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             result.onSuccess {
                 if (kind == AgentKind.DEEPSEEK_HARNESS) preferences.dshVersion = installer.dshVersion
                 selectAgent(kind)
+                if (kind == AgentKind.OPENCODE) refreshOpenCodeModels(quiet = true)
             }
             _state.update { current ->
                 current.copy(
@@ -2776,6 +2807,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 antigravityModelRefresh?.cancel()
                 _state.update { it.copy(antigravityModelsLoading = false) }
                 refreshAntigravityModels(quiet = true)
+            }
+            if (result.isSuccess && kind == AgentKind.OPENCODE) {
+                preferences.openCodeModelsRefreshedMillis = 0L
+                openCodeModelRefresh?.cancel()
+                _state.update { it.copy(openCodeModelsLoading = false) }
+                refreshOpenCodeModels(quiet = true)
             }
         }
     }
@@ -2931,6 +2968,93 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setOpenCodeModel(model: String) {
+        val clean = model.trim()
+        preferences.openCodeModel = clean
+        _state.update { it.copy(openCodeModel = clean) }
+    }
+
+    fun refreshOpenCodeModels(quiet: Boolean = false) {
+        if (_state.value.openCodeModelsLoading || _state.value.agentUpdating == AgentKind.OPENCODE ||
+            !installer.isAgentInstalled(AgentKind.OPENCODE)
+        ) return
+        _state.update { it.copy(openCodeModelsLoading = true) }
+        openCodeModelRefresh = viewModelScope.launch(Dispatchers.IO) {
+            val result = runCatching {
+                val runtime = installer.installedRuntime()
+                val workspace = File(getApplication<Application>().filesDir, "workspaces/opencode-models").apply { mkdirs() }
+                val process = installer.process(
+                    runtime.proot,
+                    runtime.rootfs,
+                    workspace,
+                    emptyMap(),
+                    listOf(com.jarves.mh.runtime.RuntimeInstaller.OPENCODE_GUEST_PATH, "models", "--standalone"),
+                    guestWorkspacePath = "/workspace/opencode-models",
+                    emulateHardLinks = false,
+                )
+                try {
+                    val finished = kotlinx.coroutines.withTimeoutOrNull(OPENCODE_MODELS_TIMEOUT_MS) {
+                        while (process.isAlive) delay(50)
+                        true
+                    } ?: false
+                    check(finished) { str(R.string.opencode_models_refresh_failed) }
+                } finally {
+                    if (process.isAlive) process.destroyForcibly()
+                }
+                val exitCode = process.waitFor()
+                val output = (process as? NativeSpawnProcess)?.outputFile?.readTailText(MAX_PROCESS_OUTPUT_BYTES).orEmpty()
+                check(exitCode == 0) { str(R.string.opencode_models_refresh_failed) }
+                com.jarves.mh.runtime.parseOpenCodeModelList(
+                    output.lineSequence().map { sanitizeTerminalOutput(it) },
+                ).also { check(it.isNotEmpty()) { str(R.string.opencode_models_refresh_failed) } }
+            }
+            withContext(Dispatchers.Main) {
+                _state.update { current ->
+                    result.fold(
+                        onSuccess = { models ->
+                            val selected = current.openCodeModel.takeIf(models::contains)
+                                ?: models.firstOrNull { it == com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL }
+                                ?: models.first()
+                            preferences.openCodeModel = selected
+                            preferences.openCodeModels = models
+                            preferences.openCodeModelsRefreshedMillis = System.currentTimeMillis()
+                            current.copy(
+                                openCodeModelsLoading = false,
+                                openCodeModels = models,
+                                openCodeModel = selected,
+                            )
+                        },
+                        onFailure = { error ->
+                            val fallbackModels = current.openCodeModels.ifEmpty { com.jarves.mh.runtime.OPENCODE_FREE_MODELS }
+                            val fallbackModel = current.openCodeModel.takeIf(fallbackModels::contains)
+                                ?: com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL
+                            if (current.openCodeModels.isEmpty()) {
+                                preferences.openCodeModels = fallbackModels
+                                preferences.openCodeModel = fallbackModel
+                            }
+                            current.copy(
+                                openCodeModelsLoading = false,
+                                openCodeModels = fallbackModels,
+                                openCodeModel = fallbackModel,
+                                toastMessage = if (quiet) current.toastMessage
+                                else error.message ?: str(R.string.opencode_models_refresh_failed),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    /** Refreshes OpenCode's model list at most once a day in the background. */
+    private fun refreshOpenCodeModelsIfStale() {
+        if (!installer.isAgentInstalled(AgentKind.OPENCODE)) return
+        val age = System.currentTimeMillis() - preferences.openCodeModelsRefreshedMillis
+        if (preferences.openCodeModels.isEmpty() || age > OPENCODE_MODELS_MAX_AGE_MS) {
+            refreshOpenCodeModels(quiet = true)
+        }
+    }
+
     /** Called from the first-launch tool picker; persists the choice for setup and Settings. */
     fun toggleDevStack(stack: DevStack) {
         if (stack == DevStack.WEB) return
@@ -3074,6 +3198,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ModelPickerProvider(null, "Antigravity", true, current.antigravityModel.ifBlank { "gemini-3-pro" }),
             )
         }
+        if (current.agentKind == AgentKind.OPENCODE) {
+            return listOf(
+                ModelPickerProvider(
+                    null,
+                    "OpenCode",
+                    true,
+                    current.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL },
+                ),
+            )
+        }
         return providersForAgent(current.agentKind).map { kind ->
             ModelPickerProvider(
                 kind = kind,
@@ -3087,7 +3221,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Discovers models for one picker entry; null kind means Antigravity's agy list. */
     suspend fun discoverModelsForPicker(kind: ProviderKind?): List<String> {
         val current = _state.value
-        if (kind == null) return current.antigravityModels
+        if (kind == null) {
+            return if (current.agentKind == AgentKind.OPENCODE) {
+                current.openCodeModels.ifEmpty { com.jarves.mh.runtime.OPENCODE_FREE_MODELS }
+            } else {
+                current.antigravityModels
+            }
+        }
         val secret = vault.get(kind.name) ?: return emptyList()
         val profile = current.provider.takeIf { it.kind == kind }?.copy(hasSecret = true)
             ?: ProviderProfile(kind = kind, hasSecret = true)
@@ -3102,7 +3242,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clean = model.trim()
         if (clean.isBlank()) return
         if (kind == null) {
-            setAntigravityModel(clean)
+            if (_state.value.agentKind == AgentKind.OPENCODE) setOpenCodeModel(clean)
+            else setAntigravityModel(clean)
             return
         }
         val current = _state.value
@@ -3169,12 +3310,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val profile = _state.value.provider
         if (_state.value.agentKind == AgentKind.CLAUDE_CODE && profile.kind == ProviderKind.CLAUDE) return
         if (_state.value.agentKind == AgentKind.ANTIGRAVITY && installer.requiredAntigravityUpdate() != null) return
+        if (_state.value.agentKind == AgentKind.OPENCODE &&
+            (_state.value.agentUpdating == AgentKind.OPENCODE || !installer.isAgentInstalled(AgentKind.OPENCODE))
+        ) return
         pingApi()
     }
 
     fun pingApi() {
         if (_state.value.agentKind == AgentKind.ANTIGRAVITY) {
             testAntigravityConnection()
+            return
+        }
+        if (_state.value.agentKind == AgentKind.OPENCODE) {
+            testOpenCodeConnection()
             return
         }
         val profile = _state.value.provider
@@ -3257,6 +3405,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(apiPingStatus = ApiPingStatus.FAILED, apiPingMessage = helloFailureMessage(error.message.orEmpty()))
                 }
             }
+        }
+    }
+
+    /** Sends a tiny hello to OpenCode itself to prove the CLI and its free models answer. */
+    fun testOpenCodeConnection() {
+        if (_state.value.agentKind != AgentKind.OPENCODE || _state.value.agentUpdating == AgentKind.OPENCODE) return
+        if (_state.value.apiPingStatus == ApiPingStatus.PINGING) return
+        if (!installer.isAgentInstalled(AgentKind.OPENCODE)) {
+            _state.update {
+                it.copy(
+                    apiPingStatus = ApiPingStatus.FAILED,
+                    apiPingMessage = str(R.string.md_reason_opencode_not_installed),
+                )
+            }
+            return
+        }
+        _state.update { it.copy(apiPingStatus = ApiPingStatus.PINGING, apiPingMessage = str(R.string.vm_ping_sending)) }
+        viewModelScope.launch {
+            runCatching { openCodeRuntime.hello() }
+                .onSuccess {
+                    _state.update {
+                        it.copy(apiPingStatus = ApiPingStatus.OK, apiPingMessage = str(R.string.vm_ping_success))
+                    }
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(
+                            apiPingStatus = ApiPingStatus.FAILED,
+                            apiPingMessage = helloFailureMessage(error.message.orEmpty()),
+                        )
+                    }
+                }
         }
     }
 
@@ -5153,6 +5333,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(toastMessage = str(R.string.vm_antigravity_signin_before_task)) }
             return
         }
+        if (_state.value.agentKind == AgentKind.OPENCODE && _state.value.agentUpdating == AgentKind.OPENCODE) {
+            _state.update { it.copy(toastMessage = it.agentUpdateMessage) }
+            return
+        }
+        if (_state.value.agentKind == AgentKind.OPENCODE && !installer.isAgentInstalled(AgentKind.OPENCODE)) {
+            _state.update { it.copy(toastMessage = str(R.string.md_reason_opencode_not_installed)) }
+            return
+        }
         if (_state.value.agentKind == AgentKind.DEEPSEEK_HARNESS && _state.value.provider.kind == ProviderKind.CLAUDE) {
             _state.update { it.copy(toastMessage = str(R.string.vm_dsh_claude_unsupported)) }
             return
@@ -5734,7 +5922,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun retryWithNextApiKey(event: RuntimeEvent.SessionFailed): Boolean {
         val current = _state.value
-        if (current.agentKind == AgentKind.ANTIGRAVITY) return false
+        if (current.agentKind == AgentKind.ANTIGRAVITY || current.agentKind == AgentKind.OPENCODE) return false
         if (!current.isRunning || current.activeSessionId != event.sessionId) return false
         if (!isApiKeyFailure(event.reason)) return false
         val request = activeRuntimeRequest ?: return false
@@ -5783,6 +5971,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Regex("^Antigravity exited with code (-?\\d+)$").matchEntire(trimmed)?.let { match ->
             return str(R.string.md_reason_antigravity_exit_code, match.groupValues[1].toInt())
         }
+        Regex("^OpenCode exited with code (-?\\d+)$").matchEntire(trimmed)?.let { match ->
+            return str(R.string.md_reason_opencode_exit_code, match.groupValues[1].toInt())
+        }
         return when (trimmed) {
             "Stopped by user" -> str(R.string.md_reason_stopped_by_user)
             "User not found. Check the API key and provider account." -> str(R.string.md_reason_user_not_found)
@@ -5807,6 +5998,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             "DeepSeek Harness is not installed. Open Settings → Coding agent to install it." -> str(R.string.md_reason_dsh_not_installed)
             "Antigravity CLI is not installed. Open Settings → Coding agent to install it." -> str(R.string.md_reason_antigravity_not_installed)
             "Antigravity did not answer. Try again." -> str(R.string.vm_antigravity_no_answer)
+            "OpenCode is not installed." -> str(R.string.md_reason_opencode_not_installed)
+            "OpenCode is not installed. Open Settings → Coding agent to install it." -> str(R.string.md_reason_opencode_not_installed)
+            "OpenCode could not complete the task." -> str(R.string.md_reason_opencode_failed)
+            "OpenCode did not answer. Try again." -> str(R.string.vm_antigravity_no_answer)
             else -> reason
         }
     }
@@ -5917,6 +6112,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private const val MAX_PROCESS_OUTPUT_BYTES = 512 * 1024
         private const val ANTIGRAVITY_MODELS_TIMEOUT_MS = 90_000L
         private const val ANTIGRAVITY_MODELS_MAX_AGE_MS = 24 * 60 * 60_000L
+        private const val OPENCODE_MODELS_TIMEOUT_MS = 90_000L
+        private const val OPENCODE_MODELS_MAX_AGE_MS = 24 * 60 * 60_000L
         private const val MAX_ATTACHMENT_BYTES = 25L * 1024L * 1024L
         private const val MAX_UPLOAD_BYTES = 8L * 1024L * 1024L * 1024L
         private const val MAX_IMPORTED_PROJECT_BYTES = 8L * 1024L * 1024L * 1024L
@@ -5950,6 +6147,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
  * Pulls model ids out of `agy models` output. Tolerates bullets ("*", "-", "•", ">"), a header
  * line, and "Display Name (model-id)" rows so new model families appear as agy lists them.
  */
+/** Pulls `provider/model` ids from `opencode models --standalone`. */
+internal fun parseOpenCodeModelList(lines: Sequence<String>): List<String> =
+    com.jarves.mh.runtime.parseOpenCodeModelList(lines)
+
 internal fun parseAntigravityModelList(lines: Sequence<String>): List<String> {
     val id = Regex("[a-z0-9][a-z0-9._-]*[a-z0-9]")
     val inParentheses = Regex("\\(([a-z0-9][a-z0-9._-]*[a-z0-9])\\)")

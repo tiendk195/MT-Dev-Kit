@@ -398,6 +398,18 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onSelectAgent = viewModel::chooseOnboardingAgent,
                 onToggleTheme = viewModel::toggleTheme,
             )
+        state.startupStage == StartupStage.MODEL_SETUP && state.agentKind == AgentKind.OPENCODE ->
+            OpenCodeOnboardingScreen(
+                state = state,
+                currentLanguageCode = state.languageCode,
+                onSetLanguage = viewModel::setLanguage,
+                onSelectAgent = viewModel::chooseOnboardingAgent,
+                onRefreshModels = { viewModel.refreshOpenCodeModels() },
+                onSetModel = viewModel::setOpenCodeModel,
+                onContinue = viewModel::finishOpenCodeOnboarding,
+                onSkip = viewModel::skipOnboarding,
+                onToggleTheme = viewModel::toggleTheme,
+            )
         state.startupStage == StartupStage.MODEL_SETUP -> ProviderSetupScreen(
             initial = state.provider,
             onboarding = true,
@@ -630,6 +642,125 @@ private fun AntigravityOnboardingScreen(
                     stringResource(R.string.ws_agy_auto_approval_warning),
                     Modifier.fillMaxWidth().padding(14.dp),
                     color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontSize = 12.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpenCodeOnboardingScreen(
+    state: AppUiState,
+    currentLanguageCode: String,
+    onSetLanguage: (String) -> Unit,
+    onSelectAgent: (AgentKind) -> Unit,
+    onRefreshModels: () -> Unit,
+    onSetModel: (String) -> Unit,
+    onContinue: () -> Unit,
+    onSkip: () -> Unit,
+    onToggleTheme: () -> Unit,
+) {
+    var showAgentPicker by rememberSaveable { mutableStateOf(false) }
+    if (showAgentPicker) {
+        AgentSwitchSheet(
+            selected = AgentKind.OPENCODE,
+            onSelect = { agent ->
+                showAgentPicker = false
+                onSelectAgent(agent)
+            },
+            onDismiss = { showAgentPicker = false },
+        )
+    }
+    val models = state.openCodeModels.ifEmpty { com.jarves.mh.runtime.OPENCODE_FREE_MODELS }
+    val selectedModel = state.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.agent_title_opencode)) },
+                actions = {
+                    LanguagePickerAction(currentLanguageCode, onSetLanguage)
+                    IconButton(onClick = onToggleTheme) { Icon(Icons.Default.DarkMode, stringResource(R.string.theme_toggle)) }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                stringResource(R.string.opencode_onboarding_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.opencode_onboarding_desc),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.st_model),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.openCodeModelsLoading) {
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = PocketGreen)
+                } else {
+                    TextButton(onClick = onRefreshModels) {
+                        Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.opencode_refresh_models))
+                    }
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column {
+                    models.forEach { modelId ->
+                        val selected = modelId == selectedModel
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSetModel(modelId) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    modelId.substringAfterLast('/'),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) PocketGreen else MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    modelId,
+                                    fontSize = 10.5.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (selected) Icon(Icons.Default.Check, null, tint = PocketGreen, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
+            Button(
+                onClick = onContinue,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.action_continue)) }
+            OnboardingSecondaryActions(onChangeAgent = { showAgentPicker = true }, onSkip = onSkip)
+            Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), shape = RoundedCornerShape(14.dp)) {
+                Text(
+                    stringResource(R.string.opencode_onboarding_note),
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                 )
             }
@@ -1594,6 +1725,7 @@ private const val CORE_RUNTIME_DOWNLOAD_MB = 69
 private const val CLAUDE_RUNTIME_DOWNLOAD_MB = 72
 private const val DSH_RUNTIME_DOWNLOAD_MB = 27
 private const val AGY_RUNTIME_DOWNLOAD_MB = 40
+private const val OPENCODE_RUNTIME_DOWNLOAD_MB = 135
 private const val PYTHON_RUNTIME_DOWNLOAD_MB = 55
 private const val ANDROID_RUNTIME_DOWNLOAD_MB = 570
 
@@ -1637,6 +1769,7 @@ private fun toolchainDownloadSummary(selected: Set<DevStack>, agent: AgentKind):
             AgentKind.CLAUDE_CODE -> CLAUDE_RUNTIME_DOWNLOAD_MB
             AgentKind.DEEPSEEK_HARNESS -> DSH_RUNTIME_DOWNLOAD_MB
             AgentKind.ANTIGRAVITY -> AGY_RUNTIME_DOWNLOAD_MB
+            AgentKind.OPENCODE -> OPENCODE_RUNTIME_DOWNLOAD_MB
         } +
         (if (DevStack.PYTHON in selected) PYTHON_RUNTIME_DOWNLOAD_MB else 0) +
         (if (DevStack.ANDROID in selected) ANDROID_RUNTIME_DOWNLOAD_MB else 0)
@@ -1726,11 +1859,13 @@ private fun AgentChoiceRow(
         AgentKind.CLAUDE_CODE -> Color(0xFFD97757)
         AgentKind.DEEPSEEK_HARNESS -> Color(0xFF4D6BFE)
         AgentKind.ANTIGRAVITY -> Color(0xFF4285F4)
+        AgentKind.OPENCODE -> Color(0xFF10A37F)
     }
     val mark = when (agent) {
         AgentKind.CLAUDE_CODE -> "CC"
         AgentKind.DEEPSEEK_HARNESS -> "DS"
         AgentKind.ANTIGRAVITY -> "AG"
+        AgentKind.OPENCODE -> "OC"
     }
     Row(
         modifier = Modifier
@@ -2637,6 +2772,8 @@ private fun RootScreenHost(
                     onRefreshAntigravityModels = viewModel::refreshAntigravityModels,
                     onSetAntigravityModel = viewModel::setAntigravityModel,
                     onSetAntigravityEffort = viewModel::setAntigravityEffort,
+                    onRefreshOpenCodeModels = viewModel::refreshOpenCodeModels,
+                    onSetOpenCodeModel = viewModel::setOpenCodeModel,
                     onOpenMcpServers = onOpenMcpServers,
                 )
                 RootScreen.SETTINGS -> SettingsScreen(
@@ -4343,6 +4480,8 @@ private fun ApiStatusChip(state: AppUiState, onSettings: () -> Unit, onPing: () 
     val providerLabel = when {
         state.agentKind == AgentKind.ANTIGRAVITY ->
             state.antigravityModel.ifBlank { agentTitle }
+        state.agentKind == AgentKind.OPENCODE ->
+            state.openCodeModel.ifBlank { agentTitle }
         state.provider.model.isNotBlank() -> state.provider.model
         state.provider.baseUrl.isNotBlank() -> {
             runCatching { java.net.URI(state.provider.baseUrl).host ?: providerTitle }
@@ -4924,7 +5063,7 @@ private fun WorkspaceScreen(
                         )
                         // Agent first so it always stays visible; a long chat title is cut with "…".
                         Text(
-                            "${if (state.agentKind == AgentKind.ANTIGRAVITY) state.agentKind.localizedTitle() else state.provider.kind.localizedTitle()} · ${activeChat?.localizedTitle() ?: stringResource(R.string.tab_chat)}",
+                            "${if (state.agentKind == AgentKind.ANTIGRAVITY || state.agentKind == AgentKind.OPENCODE) state.agentKind.localizedTitle() else state.provider.kind.localizedTitle()} · ${activeChat?.localizedTitle() ?: stringResource(R.string.tab_chat)}",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -4981,9 +5120,17 @@ private fun WorkspaceScreen(
                     onSend,
                     onStop,
                     onApproval,
-                    modelLabel = if (state.agentKind == AgentKind.ANTIGRAVITY) state.antigravityModel.ifBlank { "Antigravity" } else state.provider.model,
-                    currentModel = if (state.agentKind == AgentKind.ANTIGRAVITY) state.antigravityModel else state.provider.model,
-                    currentProviderKind = if (state.agentKind == AgentKind.ANTIGRAVITY) null else state.provider.kind,
+                    modelLabel = when (state.agentKind) {
+                        AgentKind.ANTIGRAVITY -> state.antigravityModel.ifBlank { "Antigravity" }
+                        AgentKind.OPENCODE -> state.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL }
+                        else -> state.provider.model
+                    },
+                    currentModel = when (state.agentKind) {
+                        AgentKind.ANTIGRAVITY -> state.antigravityModel
+                        AgentKind.OPENCODE -> state.openCodeModel.ifBlank { com.jarves.mh.runtime.DEFAULT_OPENCODE_MODEL }
+                        else -> state.provider.model
+                    },
+                    currentProviderKind = if (state.agentKind == AgentKind.ANTIGRAVITY || state.agentKind == AgentKind.OPENCODE) null else state.provider.kind,
                     providerOptions = modelPickerProviders,
                     agentLabel = state.agentKind.localizedTitle(),
                     onDiscoverModels = onDiscoverModelsForPicker,

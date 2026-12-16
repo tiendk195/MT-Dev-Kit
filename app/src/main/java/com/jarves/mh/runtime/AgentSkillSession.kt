@@ -69,16 +69,26 @@ internal class AgentSkillSession private constructor(
                     AgentKind.CLAUDE_CODE -> "/root/.claude/skills"
                     AgentKind.DEEPSEEK_HARNESS -> "/root/.agents/skills"
                     AgentKind.ANTIGRAVITY -> "/root/.gemini/config/skills"
+                    AgentKind.OPENCODE -> "/root/.config/opencode/skills"
                 }
                 val competing = when (kind) {
                     AgentKind.CLAUDE_CODE -> listOf(".claude/skills")
                     AgentKind.DEEPSEEK_HARNESS -> listOf(".agents/skills", ".dsh/skills")
                     AgentKind.ANTIGRAVITY -> listOf(".agents/skills", ".agent/skills")
+                    AgentKind.OPENCODE -> listOf(".opencode/skills", ".agents/skills")
                 }
                 val legacyPersonal = when (kind) {
                     AgentKind.CLAUDE_CODE -> emptyList()
                     AgentKind.DEEPSEEK_HARNESS -> listOf("root/.dsh/skills")
                     AgentKind.ANTIGRAVITY -> listOf("root/.gemini/antigravity-cli/skills", "root/.gemini/skills")
+                    AgentKind.OPENCODE -> emptyList()
+                }
+                // OpenCode reads both "skill" and "skills" depending on build; bind the staged
+                // directory under both names so either lookup finds the skill.
+                val personalAliases = if (kind == AgentKind.OPENCODE) {
+                    listOf(personal.replace("/skills", "/skill"))
+                } else {
+                    emptyList()
                 }
                 for (skill in enabled) {
                     if (skill.name == REA_SKILL && selected != REA_SKILL && !OnDeviceRea(context).skillInstalled()) continue
@@ -92,6 +102,7 @@ internal class AgentSkillSession private constructor(
                     val copy = File(staging, "skills/${skill.name}")
                     copySkillDirectory(skill.directory, copy)
                     binds += copy to target
+                    personalAliases.forEach { alias -> binds += copy to "$alias/${skill.name}" }
                     paths[skill.name] = target
                 }
                 check(selected == null || paths.containsKey(selected)) { "The selected skill is unavailable in this project." }
@@ -138,6 +149,7 @@ internal class AgentSkillSession private constructor(
                         binds += file to agyMcpPath
                         emptyList()
                     }
+                    AgentKind.OPENCODE -> emptyList()
                     AgentKind.DEEPSEEK_HARNESS -> {
                         File(staging, "dsh-mcp.yaml").writeText(deepSeekMcpOverlay(servers))
                         listOf("--patch", "$sessionPath/dsh-mcp.yaml")

@@ -42,6 +42,9 @@
     <string name="md_reason_antigravity_time_limit">Antigravity reached the 60-minute task limit. Your files were kept.</string>
     <string name="md_reason_antigravity_model_unavailable">The selected Antigravity model is unavailable. Refresh models in Settings.</string>
     <string name="md_reason_antigravity_failed">Antigravity could not complete the task.</string>
+    <string name="md_reason_opencode_not_installed">OpenCode is not installed. Open Settings → Coding agent to install it.</string>
+    <string name="md_reason_opencode_failed">OpenCode could not complete the task.</string>
+    <string name="md_reason_opencode_exit_code">OpenCode exited with code %1$d</string>
     <string name="md_reason_antigravity_cli_missing_short">Antigravity CLI is not installed.</string>
     <string name="md_reason_dsh_stopped_before_prompt">DeepSeek Harness stopped before processing the prompt</string>
     <string name="md_reason_dsh_no_key">No API key reached DeepSeek Harness. Re-save the provider key in Settings.</string>
