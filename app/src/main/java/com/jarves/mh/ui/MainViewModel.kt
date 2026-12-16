@@ -35,7 +35,6 @@ import com.jarves.mh.model.ChatAttachment
 import com.jarves.mh.model.DevStack
 import com.jarves.mh.model.Project
 import com.jarves.mh.model.providersForAgent
-import com.jarves.mh.model.anonymousAccessKey
 import com.jarves.mh.model.ProjectKind
 import com.jarves.mh.model.ProjectType
 import com.jarves.mh.model.AndroidTemplate
@@ -2213,7 +2212,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { current ->
             current.copy(
                 activeApiKeyName = keys.firstOrNull(ApiKeyInfo::isActive)?.name,
-                provider = current.provider.copy(hasSecret = kind.isAnonymous || keys.isNotEmpty()),
+                provider = current.provider.copy(hasSecret = keys.isNotEmpty()),
             )
         }
     }
@@ -2547,7 +2546,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         vault.put(profile.kind.name, secret)
         val saved = profile.copy(
-            hasSecret = profile.kind.isAnonymous || secret.isNotBlank() || vault.contains(profile.kind.name),
+            hasSecret = secret.isNotBlank() || vault.contains(profile.kind.name),
         )
         preferences.saveProvider(saved, _state.value.agentKind)
         preferences.onboardingComplete = true
@@ -3079,7 +3078,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ModelPickerProvider(
                 kind = kind,
                 label = kind.localizedTitle(getApplication()),
-                hasKey = kind.isAnonymous || vault.contains(kind.name) || kind == current.provider.kind,
+                hasKey = vault.contains(kind.name) || kind == current.provider.kind,
                 defaultModel = kind.defaultModel,
             )
         }
@@ -3089,7 +3088,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun discoverModelsForPicker(kind: ProviderKind?): List<String> {
         val current = _state.value
         if (kind == null) return current.antigravityModels
-        if (kind.isAnonymous) return com.jarves.mh.model.OPENCODE_FREE_MODELS.map { it.id }
         val secret = vault.get(kind.name) ?: return emptyList()
         val profile = current.provider.takeIf { it.kind == kind }?.copy(hasSecret = true)
             ?: ProviderProfile(kind = kind, hasSecret = true)
@@ -3113,17 +3111,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val secret = vault.get(kind.name)
-        if (secret.isNullOrBlank() && !kind.isAnonymous && kind != current.provider.kind) {
+        if (secret.isNullOrBlank() && kind != current.provider.kind) {
             _state.update { it.copy(toastMessage = str(R.string.mp_missing_key, kind.localizedTitle(getApplication()))) }
             return
         }
         val profile = if (kind == current.provider.kind) {
-            current.provider.copy(
-                model = clean,
-                hasSecret = kind.isAnonymous || current.provider.hasSecret || !secret.isNullOrBlank(),
-            )
+            current.provider.copy(model = clean, hasSecret = current.provider.hasSecret || !secret.isNullOrBlank())
         } else {
-            ProviderProfile(kind = kind, model = clean, hasSecret = kind.isAnonymous || !secret.isNullOrBlank())
+            ProviderProfile(kind = kind, model = clean, hasSecret = !secret.isNullOrBlank())
         }
         preferences.saveProvider(profile, current.agentKind)
         _state.update {
@@ -3137,21 +3132,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         pingApi()
     }
 
-    private fun normalSecret(kind: ProviderKind, secret: String): String {
-        val candidate = secret.ifBlank { vault.get(kind.name).orEmpty() }
-        return candidate.ifBlank { kind.anonymousAccessKey }
-    }
-
     suspend fun discoverModels(profile: ProviderProfile, secret: String): ModelDiscoveryResult {
-        if (profile.kind.isAnonymous) {
-            return ModelDiscoveryResult.Success(
-                com.jarves.mh.model.OPENCODE_FREE_MODELS.map {
-                    com.jarves.mh.network.DiscoveredModel(it.id, it.displayName, it.isFree)
-                },
-                "embedded:${profile.resolvedBaseUrl}",
-            )
-        }
-        val key = normalSecret(profile.kind, secret)
+        val key = secret.ifBlank { vault.get(profile.kind.name).orEmpty() }
         val headers = com.jarves.mh.model.parseCustomProviderHeaders(profile.customHeaders)
             ?: return ModelDiscoveryResult.Failure(str(R.string.provider_custom_headers_invalid))
         return providerApi.discoverModels(
@@ -3164,7 +3146,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         secret: String,
         models: List<com.jarves.mh.network.DiscoveredModel>,
     ): ConnectionValidation {
-        val key = normalSecret(profile.kind, secret)
+        val key = secret.ifBlank { vault.get(profile.kind.name).orEmpty() }
         val headers = com.jarves.mh.model.parseCustomProviderHeaders(profile.customHeaders)
             ?: return ConnectionValidation.Failure(str(R.string.provider_custom_headers_invalid))
         return providerApi.validate(
@@ -3204,7 +3186,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_state.value.apiPingStatus == ApiPingStatus.PINGING) return
         _state.update { it.copy(apiPingStatus = ApiPingStatus.PINGING, apiPingMessage = str(R.string.vm_ping_sending)) }
         viewModelScope.launch {
-            val key = normalSecret(profile.kind, "")
+            val key = vault.get(profile.kind.name).orEmpty()
             val result = providerApi.validate(
                 profile.resolvedBaseUrl,
                 profile.model,

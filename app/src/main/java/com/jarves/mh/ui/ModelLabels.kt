@@ -26,7 +26,6 @@ fun ProviderKind.titleRes(): Int = when (this) {
     ProviderKind.KIMI -> R.string.provider_title_kimi
     ProviderKind.OPENCODE_ZEN -> R.string.provider_title_opencode
     ProviderKind.OPENCODE_GO -> R.string.provider_title_opencode_go
-    ProviderKind.OPENCODE_FREE -> R.string.provider_title_opencode_free
     ProviderKind.NVIDIA_NIM -> R.string.provider_title_nvidia
     ProviderKind.CUSTOM -> R.string.provider_title_custom
 }
@@ -40,7 +39,6 @@ fun ProviderKind.subtitleRes(): Int = when (this) {
     ProviderKind.KIMI, ProviderKind.CUSTOM -> R.string.provider_subtitle_anthropic_compatible
     ProviderKind.OPENCODE_ZEN -> R.string.provider_subtitle_opencode
     ProviderKind.OPENCODE_GO -> R.string.provider_subtitle_opencode_go
-    ProviderKind.OPENCODE_FREE -> R.string.provider_subtitle_opencode_free
     ProviderKind.NVIDIA_NIM -> R.string.provider_subtitle_nvidia
 }
 

@@ -199,8 +199,6 @@ class ProviderApiClient(private val context: Context? = null) {
                 }
                 openCodeGoHeaders(endpoint, "ses_${UUID.randomUUID().toString().replace("-", "")}")
                     .forEach { (name, value) -> setRequestProperty(name, value) }
-                openCodeFreeHeaders(endpoint, "ses_${UUID.randomUUID().toString().replace("-", "")}")
-                    .forEach { (name, value) -> setRequestProperty(name, value) }
                 if (protocol != ProviderProtocol.OPENROUTER && protocol != ProviderProtocol.OPENAI_CHAT &&
                     protocol != ProviderProtocol.OPENAI_RESPONSES
                 ) {
@@ -397,27 +395,6 @@ internal fun openCodeGoHeaders(endpoint: String, sessionId: String): Map<String,
     } else {
         mapOf(
             "User-Agent" to "MobileHarness/${com.jarves.mh.BuildConfig.VERSION_NAME}",
-            "x-opencode-session" to sessionId,
-        )
-    }
-
-/** OpenCode v2 anonymous free models live under /inference/openai/. */
-internal fun isOpenCodeFreeEndpoint(endpoint: String): Boolean =
-    endpoint.startsWith("https://opencode.ai/inference/openai/", ignoreCase = true)
-
-/** Version of the OpenCode v2 client whose bundled free catalog ships with this app. */
-internal const val OPENCODE_FREE_CLIENT_UA = "opencode/2.4.6"
-
-/**
- * Anonymous free inference expects the OpenCode v2 client identity and a session id,
- * with "public" sent as the bearer token (handled by the caller).
- */
-internal fun openCodeFreeHeaders(endpoint: String, sessionId: String): Map<String, String> =
-    if (!isOpenCodeFreeEndpoint(endpoint)) {
-        emptyMap()
-    } else {
-        mapOf(
-            "User-Agent" to OPENCODE_FREE_CLIENT_UA,
             "x-opencode-session" to sessionId,
         )
     }

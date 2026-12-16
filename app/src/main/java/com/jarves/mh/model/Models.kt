@@ -17,8 +17,6 @@ enum class ProviderKind(
     val experimental: Boolean = false,
     val fixedBaseUrl: Boolean = false,
     val fixedProtocol: Boolean = false,
-    /** Uses OpenCode's anonymous free tier: no account or saved key; the client sends the public sentinel key. */
-    val isAnonymous: Boolean = false,
 ) {
     CLAUDE("Claude subscription", "Pro, Max, Team or Enterprise", ProviderProtocol.CLAUDE_LOGIN, "", "default"),
     ANTHROPIC("Anthropic API", "Usage billed through Console", ProviderProtocol.ANTHROPIC, "https://api.anthropic.com", "claude-sonnet-4-6"),
@@ -43,16 +41,6 @@ enum class ProviderKind(
         fixedBaseUrl = true,
         fixedProtocol = true,
     ),
-    OPENCODE_FREE(
-        "OpenCode Free",
-        "Free models, no account or API key",
-        ProviderProtocol.OPENAI_CHAT,
-        "https://opencode.ai/inference/openai/v1",
-        "deepseek-v4.1-flash-free",
-        fixedBaseUrl = true,
-        fixedProtocol = true,
-        isAnonymous = true,
-    ),
     NVIDIA_NIM(
         "NVIDIA NIM",
         "OpenAI-compatible models hosted by NVIDIA",
@@ -64,9 +52,6 @@ enum class ProviderKind(
     ),
     CUSTOM("Custom API", "Anthropic-compatible endpoint", ProviderProtocol.ANTHROPIC_GATEWAY, "", "", true),
 }
-
-/** Key the agent runtime must send for anonymous free access; blank for key-based providers. */
-val ProviderKind.anonymousAccessKey: String get() = if (isAnonymous) "public" else ""
 
 /**
  * Coding agent engine installed in the private Linux runtime.
@@ -113,7 +98,6 @@ val DEEPSEEK_HARNESS_PROVIDERS: Set<ProviderKind> = setOf(
     ProviderKind.KIMI,
     ProviderKind.NVIDIA_NIM,
     ProviderKind.OPENCODE_GO,
-    ProviderKind.OPENCODE_FREE,
     ProviderKind.CUSTOM,
 )
 
@@ -121,7 +105,6 @@ val DSH_PROTOCOL_PROVIDERS: Set<ProviderKind> = setOf(
     ProviderKind.KIMI,
     ProviderKind.OPENCODE_ZEN,
     ProviderKind.NVIDIA_NIM,
-    ProviderKind.OPENCODE_FREE,
     ProviderKind.CUSTOM,
 )
 
@@ -129,30 +112,8 @@ fun defaultDshApiForProvider(kind: ProviderKind): String = when (kind) {
     ProviderKind.OPENCODE_ZEN -> "openai-responses"
     ProviderKind.OPENCODE_GO -> "anthropic-messages"
     ProviderKind.NVIDIA_NIM -> "openai-completions"
-    ProviderKind.OPENCODE_FREE -> "openai-completions"
     else -> "anthropic-messages"
 }
-
-/** One model in the self-contained OpenCode v2 free catalog. */
-data class ProviderModel(val id: String, val displayName: String, val isFree: Boolean = false)
-
-/**
- * Free models bundled with the OpenCode v2 client (open tier, cost 0). Kept in the app
- * so anonymous users can pick a model without any account, API key or discovery request.
- */
-val OPENCODE_FREE_MODELS: List<ProviderModel> = listOf(
-    ProviderModel("deepseek-v4.1-flash-free", "DeepSeek V4.1 Flash 1214 Free", true),
-    ProviderModel("muse-ember-1.1-free", "Muse Ember 1.1 Free", true),
-    ProviderModel("subq-savant-1.4-free", "SubQ Savant 1.4 Free", true),
-    ProviderModel("flint-v1.1-free", "Flint 1.1 Free", true),
-    ProviderModel("tidepool-alpha-free", "Tidepool Alpha Free", true),
-    ProviderModel("hy4-flash-free", "Hy4 flash Free", true),
-    ProviderModel("iceman-free", "Iceman Free", true),
-    ProviderModel("nemotron-3.5-super-vl-free", "Nemotron 3.5 Super VL Free", true),
-    ProviderModel("mimo-v2.6-flash-free", "MiMo-V2.6-Flash Free", true),
-    ProviderModel("nemotron-3.5-lightning-free", "Nemotron 3.5 Lightning Free", true),
-    ProviderModel("big-pickle", "Big Pickle", true),
-)
 
 /**
  * Best-effort protocol choice for a user-entered custom gateway URL.

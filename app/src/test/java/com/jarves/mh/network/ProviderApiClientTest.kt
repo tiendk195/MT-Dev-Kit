@@ -132,25 +132,6 @@ class ProviderApiClientTest {
     }
 
     @Test
-    fun openCodeFreeRequestsCarryClientIdentityAndSession() {
-        val endpoint = "https://opencode.ai/inference/openai/v1/chat/completions"
-        val headers = openCodeFreeHeaders(endpoint, "ses_abc123")
-
-        assertEquals("opencode/2.4.6", headers["User-Agent"])
-        assertEquals("ses_abc123", headers["x-opencode-session"])
-        assertEquals(
-            endpoint,
-            ProviderApiClient().messagesEndpoint(
-                "https://opencode.ai/inference/openai/v1",
-                ProviderProtocol.OPENAI_CHAT,
-            ),
-        )
-        assertTrue(openCodeGoHeaders(endpoint, "ses_abc123").isEmpty())
-        assertTrue(openCodeFreeHeaders("https://opencode.ai/inference/go/anthropic/v1/messages", "ses_abc123").isEmpty())
-        assertTrue(openCodeFreeHeaders("https://api.deepseek.com/anthropic/v1/messages", "ses_abc123").isEmpty())
-    }
-
-    @Test
     fun openCodeGoKeysAreRedactedFromProviderErrors() {
         val message = ProviderApiClient().providerErrorMessage(
             """{"error":{"message":"invalid credential oc_sk_abc12345"}}""",
