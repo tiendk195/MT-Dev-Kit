@@ -26,6 +26,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -172,11 +173,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.jarves.mh.ui.design.MTChip
@@ -5169,29 +5167,85 @@ private fun WorkspaceScreen(
             )
         },
         bottomBar = {
-            if (!keyboardVisible) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                WorkspaceTab.entries.filter { it != WorkspaceTab.CHANGES }.forEach { tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = {
-                            selectedTab = tab
-                            if (tab == WorkspaceTab.FILES) onRefreshFiles()
-                            if (tab == WorkspaceTab.TERMINAL) onTerminalOpened()
-                        },
-                        icon = { Icon(tab.icon, stringResource(tab.labelRes)) },
-                        label = { Text(stringResource(tab.labelRes), fontSize = 10.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                        ),
-                    )
+            if (!keyboardVisible) {
+                val dockTabs = WorkspaceTab.entries.filter { it != WorkspaceTab.CHANGES }
+                Box(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            dockTabs.forEachIndexed { index, tab ->
+                                val selected = selectedTab == tab
+                                val label = stringResource(tab.labelRes)
+                                val tileColor by animateColorAsState(
+                                    targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                    label = "workspaceTile",
+                                )
+                                val iconTint by animateColorAsState(
+                                    targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    label = "workspaceIconTint",
+                                )
+                                val labelColor by animateColorAsState(
+                                    targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    label = "workspaceLabel",
+                                )
+                                val tabInteraction = remember(index) { MutableInteractionSource() }
+                                Column(
+                                    Modifier.weight(1f).fillMaxWidth()
+                                        .mtPressScale(tabInteraction)
+                                        .clickable(tabInteraction, indication = null) {
+                                            selectedTab = tab
+                                            if (tab == WorkspaceTab.FILES) onRefreshFiles()
+                                            if (tab == WorkspaceTab.TERMINAL) onTerminalOpened()
+                                        }
+                                        .padding(vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Box(
+                                        Modifier.background(tileColor, RoundedCornerShape(6.dp)).padding(horizontal = 16.dp, vertical = 5.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(tab.icon, label, tint = iconTint, modifier = Modifier.size(22.dp))
+                                    }
+                                    Spacer(Modifier.height(3.dp))
+                                    Text(
+                                        text = label.uppercase(),
+                                        color = labelColor,
+                                        fontSize = 10.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        letterSpacing = 0.8.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (selectedTab) {
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = {
+                    val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                    (slideInHorizontally(tween(180)) { it / 8 * direction } + fadeIn(tween(180))) togetherWith
+                        (slideOutHorizontally(tween(180)) { -it / 8 * direction } + fadeOut(tween(180)))
+                },
+                label = "workspaceTab",
+            ) { current ->
+            when (current) {
                 WorkspaceTab.CHAT -> ChatTab(
                     state.messages,
                     state.pendingApproval,
@@ -5328,6 +5382,7 @@ private fun WorkspaceScreen(
                     onKeepFileChange,
                 )
                 WorkspaceTab.PREVIEW -> PreviewTab(state.previewReady, state.previewUrl)
+            }
             }
         }
     }
@@ -6873,8 +6928,8 @@ private fun ChatTab(
                                 )
                             }
                         },
-                    shape = CircleShape,
-                    shadowElevation = 4.dp,
+                    shape = RoundedCornerShape(6.dp),
+                    shadowElevation = 0.dp,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Row(
@@ -7004,7 +7059,7 @@ private fun ChatTab(
                 val canSend = (prompt.isNotBlank() && prompt != "/") || pendingAttachments.isNotEmpty()
 
                 Surface(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
                         width = 1.dp,
@@ -7094,7 +7149,7 @@ private fun ChatTab(
                                     .size(38.dp)
                                     .background(
                                         color = MaterialTheme.colorScheme.error,
-                                        shape = CircleShape,
+                                        shape = RoundedCornerShape(6.dp),
                                     )
                                     .clickable(onClick = onStop),
                                 contentAlignment = Alignment.Center,
@@ -7114,7 +7169,7 @@ private fun ChatTab(
                                     .size(38.dp)
                                     .background(
                                         color = if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                        shape = CircleShape,
+                                        shape = RoundedCornerShape(6.dp),
                                     )
                                     .clickable(
                                         enabled = canSend,
@@ -7151,7 +7206,7 @@ private fun QueuedFollowUpCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(6.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -7709,10 +7764,14 @@ private fun MessageBubble(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         Surface(
             color = if (message.fromUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(6.dp),
             modifier = Modifier.fillMaxWidth(if (message.fromUser) .82f else .92f),
         ) {
-            Column(Modifier.padding(top = 12.dp)) {
+          Row {
+            if (!message.fromUser) {
+                Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+            }
+            Column(Modifier.weight(1f).padding(top = 12.dp)) {
                 SelectionContainer {
                     if (message.fromUser) {
                         Text(
@@ -7744,6 +7803,7 @@ private fun MessageBubble(
                                 "  ⚡${formatCompactTokens(usage.totalTokens)}  ⏱${formatDuration((usage.durationMs / 1_000L).coerceAtLeast(1L))}",
                             color = MaterialTheme.colorScheme.primary,
                             fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Medium,
                         )
                         if (usage.model.isNotBlank()) {
@@ -7752,6 +7812,7 @@ private fun MessageBubble(
                                 text = usage.model.substringAfterLast('/'),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -7777,6 +7838,7 @@ private fun MessageBubble(
                 }
                 Spacer(Modifier.height(4.dp))
             }
+          }
         }
     }
 }
@@ -7793,7 +7855,7 @@ private fun AttachmentChip(
     }
     Surface(
         modifier = Modifier.then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(4.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -7815,7 +7877,7 @@ private fun AttachmentChip(
 
 @Composable
 private fun ApprovalCard(request: ToolRequest, onApproval: (Boolean) -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(shape = RoundedCornerShape(6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Warning, null, tint = PocketOrange)
