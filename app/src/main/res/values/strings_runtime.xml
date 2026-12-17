@@ -69,6 +69,9 @@
     <string name="rt_exec_channel_running_description">Shows progress while MT Dev Kit is working in the background</string>
     <string name="rt_exec_channel_results">Task results</string>
     <string name="rt_exec_channel_results_description">Notifies you when a coding task finishes or needs attention</string>
+    <string name="rt_exec_channel_approvals">Task approvals</string>
+    <string name="rt_exec_channel_approvals_description">Approve or reject agent actions straight from the notification</string>
+    <string name="notif_approval_title">Approval needed</string>
     <string name="rt_bridge_starting">Starting %1$s…</string>
     <string name="rt_bridge_thinking">Thinking…</string>
     <string name="rt_bridge_working">%1$s is working…</string>

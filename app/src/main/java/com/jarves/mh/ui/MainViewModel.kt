@@ -59,6 +59,8 @@ import com.jarves.mh.runtime.AntigravityAuthController
 import com.jarves.mh.runtime.AntigravityAuthState
 import com.jarves.mh.runtime.AntigravityAuthStatus
 import com.jarves.mh.runtime.AntigravityRuntimeBridge
+import com.jarves.mh.runtime.ApprovalActionBus
+import com.jarves.mh.runtime.ApprovalNotifications
 import com.jarves.mh.runtime.NativeSpawnProcess
 import com.jarves.mh.runtime.OpenCodeRuntimeBridge
 import com.jarves.mh.runtime.WorkspaceGit
@@ -601,6 +603,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        viewModelScope.launch {
+            ApprovalActionBus.pending.collect { approved ->
+                if (approved != null) {
+                    ApprovalActionBus.pending.value = null
+                    answerApproval(approved)
+                }
+            }
+        }
         viewModelScope.launch {
             AndroidAppInstaller.events.collect { event ->
                 if (event.operationId != pendingAndroidInstallId) return@collect
@@ -5562,6 +5572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun answerApproval(approved: Boolean) {
+        ApprovalNotifications.cancel(getApplication())
         val request = state.value.pendingApproval ?: return
         viewModelScope.launch { activeRuntime().respondToApproval(request, approved) }
     }
@@ -5889,17 +5900,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     current.copy(activity = listOf(ActivityItem(event.title, event.detail)) + current.activity),
                     ActivityItem(event.title, event.detail),
                 )
-                is RuntimeEvent.ToolRequested -> appendWorkItem(current.copy(
-                    pendingApproval = event.request,
-                    activity = listOf(ActivityItem(str(R.string.vm_waiting_approval), event.request.explanation, false)) + current.activity,
-                ), ActivityItem(str(R.string.vm_waiting_approval), event.request.explanation, false))
-                is RuntimeEvent.ToolApproved -> appendWorkItem(current.copy(
-                    pendingApproval = null,
-                    activity = listOf(ActivityItem(str(R.string.vm_applying_approved), str(R.string.vm_editing_project_files), false)) + current.activity,
-                ), ActivityItem(str(R.string.vm_action_approved), str(R.string.vm_agent_continuing, current.agentKind.localizedTitle(getApplication())), false))
-                is RuntimeEvent.ToolRejected -> appendWorkItem(current.copy(
-                    pendingApproval = null,
-                ), ActivityItem(str(R.string.vm_action_rejected), str(R.string.vm_agent_continue_without, current.agentKind.localizedTitle(getApplication()))))
+                is RuntimeEvent.ToolRequested -> {
+                    ApprovalNotifications.notifyApproval(
+                        getApplication(),
+                        str(R.string.notif_approval_title),
+                        event.request.explanation,
+                    )
+                    appendWorkItem(current.copy(
+                        pendingApproval = event.request,
+                        activity = listOf(ActivityItem(str(R.string.vm_waiting_approval), event.request.explanation, false)) + current.activity,
+                    ), ActivityItem(str(R.string.vm_waiting_approval), event.request.explanation, false))
+                }
+                is RuntimeEvent.ToolApproved -> {
+                    ApprovalNotifications.cancel(getApplication())
+                    appendWorkItem(current.copy(
+                        pendingApproval = null,
+                        activity = listOf(ActivityItem(str(R.string.vm_applying_approved), str(R.string.vm_editing_project_files), false)) + current.activity,
+                    ), ActivityItem(str(R.string.vm_action_approved), str(R.string.vm_agent_continuing, current.agentKind.localizedTitle(getApplication())), false))
+                }
+                is RuntimeEvent.ToolRejected -> {
+                    ApprovalNotifications.cancel(getApplication())
+                    appendWorkItem(current.copy(
+                        pendingApproval = null,
+                    ), ActivityItem(str(R.string.vm_action_rejected), str(R.string.vm_agent_continue_without, current.agentKind.localizedTitle(getApplication()))))
+                }
                 is RuntimeEvent.ToolCompleted -> {
                     // Bridges fill empty tool results with English placeholders; translate for display.
                     val summary = when (event.summary) {

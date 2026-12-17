@@ -69,6 +69,9 @@
     <string name="rt_exec_channel_running_description">Hiển thị tiến trình khi MT Dev Kit làm việc trong nền</string>
     <string name="rt_exec_channel_results">Kết quả nhiệm vụ</string>
     <string name="rt_exec_channel_results_description">Thông báo cho bạn khi một nhiệm vụ lập trình hoàn tất hoặc cần chú ý</string>
+    <string name="rt_exec_channel_approvals">Phê duyệt tác vụ</string>
+    <string name="rt_exec_channel_approvals_description">Phê duyệt hoặc từ chối hành động của agent ngay từ thông báo</string>
+    <string name="notif_approval_title">Cần phê duyệt</string>
     <string name="rt_bridge_starting">Đang khởi động %1$s…</string>
     <string name="rt_bridge_thinking">Đang suy nghĩ…</string>
     <string name="rt_bridge_working">%1$s đang làm việc…</string>

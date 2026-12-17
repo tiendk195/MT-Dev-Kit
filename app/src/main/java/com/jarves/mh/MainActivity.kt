@@ -31,6 +31,9 @@ import com.jarves.mh.ui.LocaleHelper
 import com.jarves.mh.ui.MainViewModel
 import com.jarves.mh.ui.PocketDevApp
 import com.jarves.mh.ui.RecoveryScreen
+import android.content.Intent
+import com.jarves.mh.runtime.ApprovalActionBus
+import com.jarves.mh.runtime.ApprovalNotifications
 import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketTheme
 import kotlinx.coroutines.delay
@@ -59,6 +62,7 @@ class MainActivity : ComponentActivity() {
         CrashGuard.install(this)
         if (savedInstanceState == null) CrashGuard.onLaunch(this)
         super.onCreate(savedInstanceState)
+        handleApprovalIntent(intent)
         enableEdgeToEdge()
         if (CrashGuard.shouldShowRecovery(this)) {
             inRecovery = true
@@ -112,6 +116,24 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleApprovalIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ApprovalNotifications.cancel(this)
+    }
+
+    private fun handleApprovalIntent(intent: Intent?) {
+        when (intent?.getStringExtra(ApprovalNotifications.EXTRA_APPROVAL_ACTION)) {
+            "allow" -> ApprovalActionBus.offer(true)
+            "deny" -> ApprovalActionBus.offer(false)
         }
     }
 

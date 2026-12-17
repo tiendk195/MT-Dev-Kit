@@ -69,6 +69,9 @@
     <string name="rt_exec_channel_running_description">在 MT Dev Kit 后台工作时显示进度</string>
     <string name="rt_exec_channel_results">任务结果</string>
     <string name="rt_exec_channel_results_description">在编程任务完成或需要处理时通知你</string>
+    <string name="rt_exec_channel_approvals">任务审批</string>
+    <string name="rt_exec_channel_approvals_description">直接在通知中批准或拒绝智能体操作</string>
+    <string name="notif_approval_title">需要审批</string>
     <string name="rt_bridge_starting">正在启动 %1$s…</string>
     <string name="rt_bridge_thinking">思考中…</string>
     <string name="rt_bridge_working">%1$s 正在工作…</string>
