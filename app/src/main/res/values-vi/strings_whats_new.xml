@@ -10,6 +10,6 @@
         <item>Phê duyệt công cụ trả lời (Cho phép/Từ chối) ngay từ thông báo.</item>
         <item>Kho riêng tư mới cho tệp nhạy cảm, cùng màn Troubleshoot kiểm tra runtime và xem log đã che thông tin.</item>
         <item>Chat dài tải theo cửa sổ, đọc to câu trả lời (TTS), và chỉnh cỡ chữ app (80-130%).</item>
-        <item>Ô nhập mở rộng cho prompt dài, hiện mức dùng context lần gửi trước, và nút xuống cuối tùy chỉnh.</item>
+        <item>Lỗi OpenCode, như hết lượt dùng model miễn phí, giờ hiện cảnh báo rõ trong chat thay vì chỉ báo mã thoát.</item>
     </string-array>
 </resources>

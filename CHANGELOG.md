@@ -3,6 +3,11 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.9.1] - 2026-12-17
+
+### Fixed
+- OpenCode provider errors, such as reaching the free model usage limit, now show a clear warning in chat instead of a bare "exited with code 1".
+
 ## [1.9.0] - 2026-12-17
 
 ### Added

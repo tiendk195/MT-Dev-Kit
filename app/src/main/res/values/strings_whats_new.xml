@@ -10,6 +10,6 @@
         <item>Tool approvals can be answered (Allow or Reject) straight from notifications.</item>
         <item>New Private Space vault for sensitive files, plus a Troubleshoot screen that checks the runtime and shows redacted logs.</item>
         <item>Long chats load in windows, replies can be read aloud (TTS), and the app text size is adjustable (80-130%).</item>
-        <item>The message box expands for long prompts, shows context usage from the last request, and has a configurable jump-to-bottom button.</item>
+        <item>OpenCode errors, like reaching the free model limit, now show a clear warning in chat instead of a bare exit code.</item>
     </string-array>
 </resources>
