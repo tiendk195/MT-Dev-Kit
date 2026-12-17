@@ -4,6 +4,7 @@
 
 import { initHero } from './hero.js';
 import { initTour } from './tour.js';
+import { repaintScreens } from './kit.js';
 
 function boot() {
   let changed = false;
@@ -24,6 +25,12 @@ function boot() {
     } catch (error) {
       console.warn('[mt-dev-kit] tour scene unavailable', error);
     }
+  }
+
+  // The screens are painted before the web fonts land; repaint once Inter and
+  // JetBrains Mono are ready so the 3D mock matches the live app frame.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(repaintScreens).catch(() => {});
   }
 
   // The scenes change the page height (tour section, hero canvas), so the motion

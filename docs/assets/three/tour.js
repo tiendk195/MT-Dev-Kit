@@ -3,11 +3,11 @@
 // own geometry, so the scene needs no scroll library of its own.
 
 import * as THREE from 'three';
-import { createDevice, createRenderer, prefersReducedMotion } from './kit.js';
+import { applyEnvironment, applyProductLights, createDevice, createRenderer, createStage, createTimer, prefersReducedMotion } from './kit.js';
 
 const SPACING = 3.7;
-const FIT_HEIGHT = 4.6;
-const FIT_WIDTH = 4.0;
+const FIT_HEIGHT = 4.8;
+const FIT_WIDTH = 4.2;
 
 export function initTour(host) {
   const section = document.querySelector('#tour .tour-stage') || document.getElementById('tour');
@@ -19,18 +19,10 @@ export function initTour(host) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0b0e12, 9, 20);
+  applyEnvironment(renderer, scene);
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0x8aa0b5, 0x0b0e12, 0.8));
-  const key = new THREE.DirectionalLight(0xffd889, 2.1);
-  key.position.set(2.6, 4, 5);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8aa0b5, 1.5);
-  rim.position.set(-4, 1.2, 2);
-  scene.add(rim);
-  const under = new THREE.PointLight(0xffb224, 26, 14, 2.2);
-  under.position.set(0, -1.9, 2.6);
-  scene.add(under);
+  applyProductLights(scene, { key: 2, rim: 1.7, under: 10 });
 
   const rail = new THREE.Group();
   scene.add(rail);
@@ -39,17 +31,13 @@ export function initTour(host) {
   const panels = kinds.map((kind, index) => {
     const device = createDevice(kind);
     device.position.set((index - 1) * SPACING, 0, 0);
-    device.scale.setScalar(0.9);
+    device.scale.setScalar(1);
     rail.add(device);
     return device;
   });
 
-  const grid = new THREE.GridHelper(40, 80, 0xffb224, 0x6b7783);
-  grid.position.y = -2.62;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.1;
-  grid.material.depthWrite = false;
-  scene.add(grid);
+  const stage = createStage({ floorY: -2.68, floorSize: 26, floorOpacity: 0.55 });
+  scene.add(stage);
 
   const caps = Array.from(document.querySelectorAll('#tourCaps .tour-cap'));
   const dots = Array.from(document.querySelectorAll('#tourRail i'));
@@ -90,7 +78,7 @@ export function initTour(host) {
     panels.forEach((panel, index) => {
       const distance = Math.abs(index - head);
       panel.userData.fade(Math.min(Math.max(1 - (distance - 0.6) * 0.95, 0.06), 1));
-      const scale = 0.9 - Math.min(distance, 2) * 0.045;
+      const scale = 1 - Math.min(distance, 2) * 0.05;
       panel.scale.setScalar(scale);
       panel.rotation.y = (index - head) * -0.18;
     });
@@ -98,12 +86,12 @@ export function initTour(host) {
     setActive(Math.min(Math.max(Math.round(head), 0), caps.length - 1));
   }
 
-  const clock = new THREE.Clock();
+  const timer = createTimer();
   let running = false;
   let visible = false;
 
   function render() {
-    const t = clock.getElapsedTime();
+    const t = timer.tick().elapsed;
     rail.position.y = Math.sin(t * 0.42) * 0.045;
     rail.rotation.z = Math.sin(t * 0.21) * 0.012;
     apply();
@@ -113,7 +101,7 @@ export function initTour(host) {
   function start() {
     if (running) return;
     running = true;
-    clock.start();
+    timer.reset();
     renderer.setAnimationLoop(render);
   }
 

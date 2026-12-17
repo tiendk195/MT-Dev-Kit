@@ -77,7 +77,7 @@
     var intro = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.9 }, delay: 0.12 });
     intro
       .fromTo('.hero .pill', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 })
-      .fromTo('.hero .h-line > span', { yPercent: 112 }, { yPercent: 0, duration: 1.05, stagger: 0.12 }, 0.08)
+      .fromTo('.hero h1', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.05 }, 0.08)
       .fromTo('.hero .stage', { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.out' }, 0.18)
       .fromTo('.hero .lead', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7 }, 0.36)
       .fromTo('.hero .hero-cta .btn', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.46)
@@ -126,17 +126,6 @@
       onUpdate: function () { node.textContent = Math.round(state.value); }
     });
   });
-
-  // ---- release timeline fills as the section scrolls ----
-  var progress = document.getElementById('tlProgress');
-  if (progress) {
-    gsap.fromTo(progress, { scaleX: 0 }, {
-      scaleX: 1,
-      ease: 'none',
-      transformOrigin: 'left center',
-      scrollTrigger: { trigger: '.tl', start: 'top 78%', end: 'bottom 58%', scrub: true }
-    });
-  }
 
   // ---- pointer glow on desktop ----
   if (window.matchMedia('(pointer: fine)').matches) {

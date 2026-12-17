@@ -6,10 +6,10 @@ export const UI_W = 1024;
 export const UI_H = 2214;
 
 const C = {
-  bg: '#0B0E12',
-  term: '#080A0D',
-  surface: '#11151C',
-  surface2: '#1A2029',
+  bg: '#101720',
+  term: '#0A0F15',
+  surface: '#161D27',
+  surface2: '#202836',
   line: 'rgba(154,167,180,.16)',
   line2: 'rgba(154,167,180,.34)',
   ink: '#E8EDF2',
@@ -169,6 +169,57 @@ function composer(ctx) {
   txt(ctx, '↑', UI_W - 174, UI_H - 268, { size: 56, weight: 700, color: C.onAmber, align: 'center' });
 }
 
+// The diff the agent is working on: the one fragment a coding tool has to show.
+function diffCard(ctx, y, opts) {
+  const o = opts || {};
+  const line = o.line || 40;
+  const label = o.label || 28;
+  const list = o.list || [
+    '@Entity(tableName = "bookings")',
+    '@Dao interface BookingDao {',
+    '  suspend fun insert(b: Booking)',
+    '  @Query("SELECT * FROM bookings")',
+    '  fun observeAll(): Flow<List<Booking>>'
+  ];
+  const h = 74 + list.length * line + 20;
+  rr(ctx, 56, y, UI_W - 112, h, 24);
+  ctx.fillStyle = C.surface2;
+  ctx.fill();
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = C.green;
+  ctx.fillRect(56, y + 18, 8, h - 36);
+  txt(ctx, o.file || 'BookingScreen.kt', 96, y + 52, { size: label, mono: true, color: C.ink });
+  txt(ctx, '−0', UI_W - 96, y + 52, { size: label, mono: true, color: C.muted2, align: 'right' });
+  txt(ctx, '+184', UI_W - 190, y + 52, { size: label, mono: true, color: C.green, align: 'right' });
+  list.forEach((body, i) => {
+    const ly = y + 84 + i * line;
+    txt(ctx, '+', 96, ly, { size: label, mono: true, color: C.green });
+    txt(ctx, body, 128, ly, { size: label, mono: true, color: C.muted });
+  });
+  return h;
+}
+
+// The turn currently running, with the stop control the app shows while it streams.
+function runStrip(ctx, y, label, opts) {
+  const o = opts || {};
+  const size = o.size || 32;
+  const h = o.h || 92;
+  const pad = 36;
+  rr(ctx, 56, y, UI_W - 112, h, 24);
+  ctx.fillStyle = C.amberBg;
+  ctx.fill();
+  ctx.strokeStyle = C.amberLine;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  rr(ctx, 56 + pad, y + (h - size) / 2, size, size, 8);
+  ctx.fillStyle = C.amber;
+  ctx.fill();
+  txt(ctx, label, 56 + pad + size + 24, y + h * 0.65, { size, mono: true, color: C.muted });
+  txt(ctx, 'dừng', UI_W - 56 - pad, y + h * 0.65, { size, mono: true, color: C.steel, align: 'right' });
+}
+
 // ---- screens ------------------------------------------------------------
 
 function chat(ctx) {
@@ -213,6 +264,9 @@ function chat(ctx) {
   ctx.stroke();
   txt(ctx, 'CẦN PHÊ DUYỆT', 96, y + 44, { size: 24, mono: true, color: C.amber, tracking: 2 });
   txt(ctx, 'Bash · ./gradlew assembleRelease', 96, y + 94, { size: 30, mono: true, color: C.ink });
+
+  diffCard(ctx, 1204, { line: 46, label: 30 });
+  runStrip(ctx, 1648, 'Đang chạy · Write · 3,2s');
   composer(ctx);
   homeBar(ctx);
 }
@@ -333,12 +387,120 @@ function build(ctx) {
   homeBar(ctx);
 }
 
+// Hero screen: the same chat as the live app frame, drawn large so it still reads
+// when the phone only occupies a few hundred pixels of the page.
+function hero(ctx) {
+  const grad = ctx.createLinearGradient(0, 0, 0, UI_H);
+  grad.addColorStop(0, '#1A2434');
+  grad.addColorStop(0.3, C.bg);
+  grad.addColorStop(1, '#0B1017');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, UI_W, UI_H);
+
+  txt(ctx, '9:41', 68, 110, { size: 46, mono: true, weight: 500, color: C.ink });
+  const bx = 848, by = 84, bh = 34;
+  rr(ctx, bx, by, 108, bh, 10);
+  ctx.strokeStyle = C.line2;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  rr(ctx, bx + 8, by + 8, 68, bh - 16, 5);
+  ctx.fillStyle = C.green;
+  ctx.fill();
+  for (let i = 0; i < 4; i++) {
+    const h = 10 + i * 7;
+    rr(ctx, 728 + i * 22, by + bh - h, 13, h, 3);
+    ctx.fillStyle = i < 3 ? C.ink : C.muted2;
+    ctx.fill();
+  }
+
+  rr(ctx, 0, 148, UI_W, 268, 0);
+  ctx.fillStyle = C.surface;
+  ctx.fill();
+  ctx.fillStyle = C.line;
+  ctx.fillRect(0, 415, UI_W, 3);
+  rr(ctx, 60, 214, 132, 132, 32);
+  ctx.fillStyle = C.amber;
+  ctx.fill();
+  txt(ctx, 'MT', 126, 306, { size: 52, mono: true, weight: 700, color: C.onAmber, align: 'center' });
+  txt(ctx, 'app-quan-cafe', 224, 272, { size: 60, weight: 600, color: C.ink });
+  txt(ctx, 'Claude Code · claude-sonnet-4-6', 224, 322, { size: 36, mono: true, color: C.muted2 });
+  chip(ctx, 'ANVIL', UI_W - 60, 250, C.amber);
+
+  let y = 470;
+  rr(ctx, 236, y, UI_W - 300, 196, 34);
+  ctx.fillStyle = C.amberBg;
+  ctx.fill();
+  ctx.strokeStyle = C.amberLine;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  txt(ctx, 'BẠN', UI_W - 92, y + 56, { size: 30, mono: true, color: C.muted2, align: 'right', tracking: 3 });
+  txt(ctx, 'Thêm màn hình đặt bàn', 288, y + 126, { size: 54, color: C.ink });
+  txt(ctx, 'cho app quán cà phê.', 288, y + 182, { size: 54, color: C.ink });
+
+  y = 706;
+  const abh = 580;
+  rr(ctx, 60, y, UI_W - 190, abh, 34);
+  ctx.fillStyle = C.surface;
+  ctx.fill();
+  ctx.fillStyle = C.amber;
+  ctx.fillRect(60, y + 26, 10, abh - 52);
+  txt(ctx, 'CLAUDE CODE', 108, y + 66, { size: 30, mono: true, color: C.amber, tracking: 3 });
+  txt(ctx, 'Xong. Bảng đặt bàn nằm ở', 108, y + 148, { size: 54, color: C.ink });
+  txt(ctx, 'BookingScreen, dữ liệu qua', 108, y + 210, { size: 54, color: C.ink });
+  txt(ctx, 'Room và chạy được offline.', 108, y + 272, { size: 54, color: C.ink });
+  rr(ctx, 108, y + 322, UI_W - 330, 104, 20);
+  ctx.fillStyle = C.surface2;
+  ctx.fill();
+  txt(ctx, '▸ Write …/BookingScreen.kt', 136, y + 390, { size: 40, mono: true, color: C.muted });
+  txt(ctx, '+184', UI_W - 250, y + 390, { size: 40, mono: true, color: C.green });
+  txt(ctx, '↓ 12.480 · ↑ 1.036 · cache 8.192', 108, y + 490, { size: 36, mono: true, color: C.muted2 });
+  txt(ctx, '3,2s · 2 lượt sửa file', 108, y + 540, { size: 36, mono: true, color: C.muted2 });
+
+  y = 1310;
+  rr(ctx, 60, y, UI_W - 120, 300, 34);
+  ctx.fillStyle = C.amberBg;
+  ctx.fill();
+  ctx.strokeStyle = C.amberLine;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  txt(ctx, 'CẦN PHÊ DUYỆT', 108, y + 60, { size: 30, mono: true, color: C.amber, tracking: 3 });
+  txt(ctx, 'Bash · ./gradlew assembleRelease', 108, y + 132, { size: 40, mono: true, color: C.ink });
+  rr(ctx, 108, y + 180, 380, 96, 24);
+  ctx.fillStyle = C.amber;
+  ctx.fill();
+  txt(ctx, 'Cho phép', 298, y + 244, { size: 42, weight: 600, color: C.onAmber, align: 'center' });
+  rr(ctx, 508, y + 180, 380, 96, 24);
+  ctx.strokeStyle = C.line2;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  txt(ctx, 'Từ chối', 698, y + 244, { size: 42, weight: 600, color: C.muted, align: 'center' });
+
+  runStrip(ctx, 1640, 'Đang chạy · Write', { size: 36, h: 100 });
+
+  txt(ctx, 'ctx 42%', 68, UI_H - 430, { size: 36, mono: true, color: C.muted2 });
+  txt(ctx, '· phiên 3', 234, UI_H - 430, { size: 36, mono: true, color: C.muted2 });
+  txt(ctx, 'claude-sonnet-4-6', UI_W - 68, UI_H - 430, { size: 36, mono: true, color: C.muted, align: 'right' });
+  rr(ctx, 60, UI_H - 384, UI_W - 120, 216, 34);
+  ctx.fillStyle = C.surface;
+  ctx.fill();
+  ctx.strokeStyle = C.line2;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  txt(ctx, 'Nhắn cho agent…', 104, UI_H - 262, { size: 44, mono: true, color: C.muted2 });
+  rr(ctx, UI_W - 268, UI_H - 356, 148, 148, 30);
+  ctx.fillStyle = C.amber;
+  ctx.fill();
+  txt(ctx, '↑', UI_W - 194, UI_H - 262, { size: 72, weight: 700, color: C.onAmber, align: 'center' });
+  homeBar(ctx);
+}
+
 export function paintScreen(ctx, kind) {
   ctx.clearRect(0, 0, UI_W, UI_H);
   rr(ctx, 0, 0, UI_W, UI_H, 0);
   ctx.fillStyle = kind === 'terminal' ? C.term : C.bg;
   ctx.fill();
-  if (kind === 'terminal') terminal(ctx);
+  if (kind === 'hero') hero(ctx);
+  else if (kind === 'terminal') terminal(ctx);
   else if (kind === 'build') build(ctx);
   else chat(ctx);
 }

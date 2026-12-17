@@ -6,7 +6,7 @@
      Deal: one effect (hero WebGL object) + one big scene (#tour, scroll-driven),
           type-led moments, no photographs the client still has to supply.
      Motion: GSAP 3.15.1 + ScrollTrigger + Lenis 1.3.30 -> assets/page-motion.js
-     Three.js 0.187.0 via importmap -> assets/three/main.js (core only, no addons).
+     Three.js 0.187.0 via importmap -> assets/three/main.js (RoomEnvironment addon for IBL).
      Facts synced 2026-12-17: release v1.9.1 (2026-12-17), APK 49,614,048 bytes
      (= 47,3 MB), sha256 cc1fc5b5...bef7ae27, 17 releases, 4 agents,
      8 usable providers, 6 provider protocols, 3 languages. -->
@@ -32,7 +32,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim');setTimeout(function(){document.documentElement.classList.remove('js-anim')},2500);</script>
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua tới nội dung chính</a>
@@ -56,7 +55,7 @@
   <div class="orb orb-b" data-parallax="8" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div>
-      <span class="pill"><span class="dot"></span>v1.9.1 mới nhất · agent thứ tư và terminal theo phiên</span>
+      <span class="pill"><span class="dot"></span>Bản mới nhất v1.9.1 · Android 9+</span>
       <h1>
         <span class="h-line"><span>Workspace lập trình AI</span></span>
         <span class="h-line"><span>trong <span class="grad">túi áo</span> bạn.</span></span>
@@ -76,7 +75,7 @@
         <b>3D tắt</b>
         <p>WebGL không khả dụng</p>
       </div>
-      <div class="chip-float cf-model" data-chip><div class="t">v1.7.0 · Model switcher</div><div class="v">Đổi model <em>giữa phiên chat</em></div></div>
+      <div class="chip-float cf-model" data-chip><div class="t">Model switcher</div><div class="v">Đổi model <em>giữa phiên chat</em></div></div>
       <div class="chip-float cf-token" data-chip><div class="t">Token mỗi câu trả lời</div><div class="v">Input · Output · <em>cache</em></div></div>
       <div class="chip-float cf-build" data-chip><div class="t">Build trên máy</div><div class="v">APK dựng xong trong app</div></div>
     </div>
@@ -100,7 +99,7 @@
 
     <div class="ws-grid">
       <div class="frame" data-reveal>
-        <div class="frame-bar"><i></i><i></i><i></i><span>app-quan-cafe · Claude Code</span><span class="frame-badge">v1.9.1</span></div>
+        <div class="frame-bar"><i></i><i></i><i></i><span>app-quan-cafe · Claude Code</span></div>
         <div class="app-body">
           <div class="app-top">
             <span class="mark" aria-hidden="true">MT</span>
@@ -132,9 +131,9 @@
         <h3 style="font-size:22px;margin-bottom:14px">Chat như một sổ công việc.</h3>
         <ul class="frag-list">
           <li><b>Bong bóng kiểu ledger</b>, dấu tick vàng đánh dấu lượt trả lời của agent — nhìn là biết ai vừa nói.</li>
-          <li><b>Token từng lượt</b>: input, output, cache và thời gian phản hồi ngay dưới mỗi câu trả lời (v1.5.0).</li>
-          <li><b>Hộp nhắn mở rộng</b> khi cần soạn dài, kèm chip ngữ cảnh cho biết mức dùng của phiên (v1.9.0).</li>
-          <li><b>Phê duyệt ngay trên máy</b>: agent xin quyền chạy lệnh, bạn chọn Cho phép hoặc Từ chối (v1.9.0).</li>
+          <li><b>Token từng lượt</b>: input, output, cache và thời gian phản hồi ngay dưới mỗi câu trả lời.</li>
+          <li><b>Hộp nhắn mở rộng</b> khi cần soạn dài, kèm chip ngữ cảnh cho biết mức dùng của phiên.</li>
+          <li><b>Phê duyệt ngay trên máy</b>: agent xin quyền chạy lệnh, bạn chọn Cho phép hoặc Từ chối.</li>
         </ul>
         <div class="frag-row">
           <div class="frame">
@@ -244,35 +243,23 @@
     <div class="sec-head" data-reveal>
       <p class="eyebrow">Bản MT</p>
       <h2>Chỉ có ở bản MT.</h2>
-      <p class="sub">MT Dev Kit là bản Việt hóa và mở rộng từ Mobile-Harness mã nguồn mở. Đây là phần việc riêng của MT, từ v1.1.0 tới v1.9.1.</p>
+      <p class="sub">MT Dev Kit là bản Việt hóa và mở rộng từ Mobile-Harness mã nguồn mở. Đây là phần việc riêng của MT.</p>
     </div>
     <div class="cards">
-      <article class="card c-hero" data-reveal><span class="ver">v1.8.0</span><div class="ic" aria-hidden="true">◨</div><h3>Hướng giao diện ANVIL</h3><p>Graphite và vàng hổ phách, bỏ gradient, cạnh sắc hơn, nhãn mono cho điều hướng và metadata. Kèm ba bảng màu Ocean, Terminal, Sakura, đổi là thấy ngay.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">◍</div><h3>Private Space</h3><p>Kho riêng mở bằng mật khẩu, khóa dẫn xuất PBKDF2 120.000 vòng rồi mã hóa AES-GCM, nằm ngoài mọi workspace.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">▶</div><h3>Nghe câu trả lời</h3><p>Đọc thành tiếng từng câu, tô sáng câu đang đọc, chạm để nhảy tới và chọn tốc độ đọc.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">✓</div><h3>Phê duyệt trên máy</h3><p>Agent xin quyền chạy lệnh qua thông báo, bạn Cho phép hoặc Từ chối mà không phải mở lại app.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">⌗</div><h3>Xử lý sự cố</h3><p>Màn tự kiểm tra runtime, agent, GitHub CLI và dung lượng; log hiển thị đã lọc credential, token, email, IP.</p></article>
-      <article class="card c-wide" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">▤</div><h3>Terminal theo phiên</h3><p>Drawer chia phiên dự án và phiên nhanh, thấy phiên nào đang chạy. Thanh phím phụ tùy biến được: mũi tên, Alt, Esc, Ctrl, lưu lại cho lần sau.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">≡</div><h3>Cửa sổ chat dài</h3><p>Chat dài tải theo lô, giữ đúng vị trí đang đọc, tối đa 300 lượt trong bộ nhớ để máy còn nhẹ.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.9.0</span><div class="ic" aria-hidden="true">A</div><h3>Chữ to nhỏ tùy ý</h3><p>Chỉnh cỡ chữ giao diện từ 80% tới 130%, không phải nheo mắt khi đọc code trên màn nhỏ.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.6.0</span><div class="ic" aria-hidden="true">↻</div><h3>Cập nhật trong app</h3><p>Cài đặt hiện bản đang dùng, bản mới, ghi chú thay đổi, tiến trình tải và nút cài đặt.</p></article>
-      <article class="card" data-reveal><span class="ver">v1.1.0</span><div class="ic" aria-hidden="true">文</div><h3>Tiếng Việt 100%</h3><p>Giao diện tiếng Việt đầy đủ, cùng tiếng Anh và tiếng Trung; token GitHub cá nhân và helper gh để agent làm việc với kho thật.</p></article>
-    </div>
-
-    <div class="tl" data-reveal>
-      <div class="tl-line"><div class="tl-progress" id="tlProgress"></div></div>
-      <div class="tl-items">
-        <div class="tl-item"><div class="pt"></div><p class="v">v1.0.0 · 06/12</p><h3>Ra mắt bản MT</h3><p>Đổi tên, ký bản dựng riêng, Việt hóa toàn bộ giao diện.</p></div>
-        <div class="tl-item"><div class="pt"></div><p class="v">v1.3.0</p><h3>Terminal Sunset</h3><p>Nhận diện thị giác đầu tiên cùng ba bảng màu phụ.</p></div>
-        <div class="tl-item"><div class="pt"></div><p class="v">v1.4.0</p><h3>Dashboard &amp; font Inter</h3><p>Trang chủ thao tác nhanh, kho GitHub PAT, một font duy nhất cho cả app.</p></div>
-        <div class="tl-item"><div class="pt"></div><p class="v">v1.7.0</p><h3>Model switcher</h3><p>Đổi model và provider ngay trong đoạn chat, lưu riêng theo từng agent.</p></div>
-        <div class="tl-item"><div class="pt"></div><p class="v">v1.8.0</p><h3>ANVIL</h3><p>Thiết kế lại toàn bộ giao diện: graphite, vàng hổ phách, nhãn mono. ANVIL thành mặc định.</p></div>
-        <div class="tl-item latest"><div class="pt"></div><p class="v">v1.9.1 · 17/12</p><h3>Agent thứ tư</h3><p>OpenCode CLI, terminal theo phiên, Private Space, đọc câu trả lời, xử lý sự cố. Lỗi nhà cung cấp nay hiện rõ trong chat.</p></div>
-      </div>
+      <article class="card c-hero" data-reveal><div class="ic" aria-hidden="true">◨</div><h3>Hướng giao diện ANVIL</h3><p>Graphite và vàng hổ phách, bỏ gradient, cạnh sắc hơn, nhãn mono cho điều hướng và metadata. Kèm ba bảng màu Ocean, Terminal, Sakura, đổi là thấy ngay.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">◍</div><h3>Private Space</h3><p>Kho riêng mở bằng mật khẩu, khóa dẫn xuất PBKDF2 120.000 vòng rồi mã hóa AES-GCM, nằm ngoài mọi workspace.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">▶</div><h3>Nghe câu trả lời</h3><p>Đọc thành tiếng từng câu, tô sáng câu đang đọc, chạm để nhảy tới và chọn tốc độ đọc.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">✓</div><h3>Phê duyệt trên máy</h3><p>Agent xin quyền chạy lệnh qua thông báo, bạn Cho phép hoặc Từ chối mà không phải mở lại app.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">⌗</div><h3>Xử lý sự cố</h3><p>Màn tự kiểm tra runtime, agent, GitHub CLI và dung lượng; log hiển thị đã lọc credential, token, email, IP.</p></article>
+      <article class="card c-wide" data-reveal><div class="ic" aria-hidden="true">▤</div><h3>Terminal theo phiên</h3><p>Drawer chia phiên dự án và phiên nhanh, thấy phiên nào đang chạy. Thanh phím phụ tùy biến được: mũi tên, Alt, Esc, Ctrl, lưu lại cho lần sau.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">≡</div><h3>Cửa sổ chat dài</h3><p>Chat dài tải theo lô, giữ đúng vị trí đang đọc, tối đa 300 lượt trong bộ nhớ để máy còn nhẹ.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">A</div><h3>Chữ to nhỏ tùy ý</h3><p>Chỉnh cỡ chữ giao diện từ 80% tới 130%, không phải nheo mắt khi đọc code trên màn nhỏ.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">↻</div><h3>Cập nhật trong app</h3><p>Cài đặt hiện bản đang dùng, bản mới, ghi chú thay đổi, tiến trình tải và nút cài đặt.</p></article>
+      <article class="card" data-reveal><div class="ic" aria-hidden="true">文</div><h3>Tiếng Việt 100%</h3><p>Giao diện tiếng Việt đầy đủ, cùng tiếng Anh và tiếng Trung; token GitHub cá nhân và helper gh để agent làm việc với kho thật.</p></article>
     </div>
 
     <div class="stats">
-      <div class="stat" data-reveal><p class="n"><span data-count="17">17</span></p><p class="l">bản phát hành từ v1.0.0 tới v1.9.1</p></div>
+      <div class="stat" data-reveal><p class="n"><span data-count="17">17</span></p><p class="l">bản phát hành trên GitHub</p></div>
       <div class="stat" data-reveal><p class="n"><span data-count="4">4</span><sup> agent</sup></p><p class="l">Claude Code, DeepSeek, Antigravity, OpenCode</p></div>
       <div class="stat" data-reveal><p class="n"><span data-count="8">8</span><sup> nhà cung cấp</sup></p><p class="l">trên sáu chuẩn giao thức API</p></div>
       <div class="stat" data-reveal><p class="n"><span data-count="3">3</span><sup> ngôn ngữ</sup></p><p class="l">Tiếng Việt, tiếng Anh, tiếng Trung</p></div>

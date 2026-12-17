@@ -197,21 +197,11 @@ html.tour-gl .tour-rail i.on{background:var(--accent);height:40px}
 .card .ic{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-family:var(--font-m);font-size:15px;background:rgba(255,178,36,.12);color:var(--accent);margin-bottom:16px}
 .card h3{font-size:18px;margin-bottom:8px}
 .card p{color:var(--muted);font-size:14px}
-.card .ver{position:absolute;top:20px;right:20px;font-family:var(--font-m);font-size:10.5px;color:var(--accent);border:1px solid rgba(255,178,36,.4);padding:2px 8px;border-radius:4px}
 .c-hero{grid-column:span 2;background:linear-gradient(140deg,#1A1F27,#11151C 65%)}
 .c-wide{grid-column:span 2}
 .cards-sec .no{font-family:var(--font-m);font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
 
-/* ---------- timeline + stats ---------- */
-.tl{position:relative;margin-top:56px;padding-top:30px}
-.tl-line{position:absolute;left:0;top:38px;height:1px;width:100%;background:var(--line2)}
-.tl-progress{height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-.tl-items{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative}
-.tl-item .pt{width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--line2);margin:2px 0 16px}
-.tl-item.latest .pt{background:var(--accent);border-color:var(--accent)}
-.tl-item .v{font-family:var(--font-m);font-size:11px;color:var(--accent)}
-.tl-item h3{font-size:16px;margin:5px 0 6px}
-.tl-item p{color:var(--muted);font-size:13.5px;line-height:1.55}
+/* ---------- stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:64px}
 .stat{border-left:1px solid var(--line2);padding:4px 0 4px 20px}
 .stat .n{font-weight:800;font-size:clamp(34px,3.6vw,48px);letter-spacing:-.03em;line-height:1}
@@ -252,10 +242,6 @@ footer{border-top:1px solid var(--line);padding:72px 0 36px;position:relative;ov
 .foot-grid a:hover{color:var(--accent)}
 .legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted2);font-size:12.5px;line-height:1.7}
 
-/* reveal defaults (JS adds .js-anim; head failsafe removes it) */
-.js-anim [data-reveal]{opacity:0}
-.js-anim .h-line>span{transform:translateY(112%)}
-.js-anim .pill,.js-anim .lead,.js-anim .hero-cta .btn,.js-anim .hero-facts span,.js-anim .stage{opacity:0}
 @media (prefers-reduced-motion:reduce){
   .mq-track,.pill .dot{animation:none!important}
 }
@@ -266,7 +252,6 @@ footer{border-top:1px solid var(--line);padding:72px 0 36px;position:relative;ov
   .ws-grid{grid-template-columns:1fr;gap:30px}
   .cons,.frag-row{grid-template-columns:1fr}
   .cards{grid-template-columns:repeat(2,1fr)}
-  .tl-items{grid-template-columns:repeat(3,1fr)} .tl-line{display:none}
   .stats,.req{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:1fr}
   .nav-links{display:none}
@@ -275,7 +260,7 @@ footer{border-top:1px solid var(--line);padding:72px 0 36px;position:relative;ov
 @media (max-width:620px){
   .wrap{padding:0 20px} section{padding:82px 0} .hero{padding:110px 0 56px}
   .cf-model{left:-6px}.cf-token{right:-6px}.cf-build{left:0}
-  .agents,.cards,.tl-items,.stats,.req{grid-template-columns:1fr}
+  .agents,.cards,.stats,.req{grid-template-columns:1fr}
   .c-hero,.c-wide,.agent-wide{grid-column:span 1}
   .frag-row{grid-template-columns:1fr}
   .dl-panel{padding:38px 20px}
