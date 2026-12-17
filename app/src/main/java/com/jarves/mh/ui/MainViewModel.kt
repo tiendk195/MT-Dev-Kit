@@ -4044,9 +4044,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val uri = URI(clean)
         require(uri.scheme.equals("https", ignoreCase = true)) { str(R.string.vm_git_https_only) }
         require(uri.userInfo == null && uri.fragment == null && uri.host?.isNotBlank() == true) { str(R.string.vm_git_no_credentials) }
-        require(uri.host != "localhost" && uri.host != "127.0.0.1" && uri.host != "::1") { str(R.string.vm_git_local_unsupported) }
+        require(!isLocalOrPrivateHost(uri.host.orEmpty())) { str(R.string.vm_git_local_unsupported) }
         require(uri.path.count { it == '/' } >= 2) { str(R.string.vm_git_url_not_repo) }
         return uri.toASCIIString()
+    }
+
+    /** Rejects loopback/private/link-local IP literals so a clone URL cannot probe the LAN. */
+    private fun isLocalOrPrivateHost(host: String): Boolean {
+        val clean = host.trim().lowercase()
+        if (clean == "localhost" || clean == "::1" || clean == "::") return true
+        val ipv4 = clean.split('.')
+        if (ipv4.size == 4 && ipv4.all { it.toIntOrNull() in 0..255 }) {
+            val a = ipv4[0].toInt()
+            val b = ipv4[1].toInt()
+            return a == 0 || a == 10 || a == 127 ||
+                (a == 172 && b in 16..31) || (a == 192 && b == 168) ||
+                (a == 169 && b == 254) || (a == 100 && b in 64..127)
+        }
+        if (':' in clean) {
+            val first = clean.substringBefore(':')
+            return first.isEmpty() || first.startsWith("fe8") || first.startsWith("fe9") ||
+                first.startsWith("fea") || first.startsWith("feb") ||
+                first.startsWith("fc") || first.startsWith("fd")
+        }
+        return false
     }
 
     fun startGitHubLogin() {

@@ -136,11 +136,14 @@ class BackupManager(
             var total = 0L
             var done = 0L
             var files = 0
+            var entries = 0
+            var byteCap = RESTORE_HEADROOM_BYTES
             val plain = BackupCrypto.openReader(input.buffered(), password)
             val zip = ZipInputStream(plain)
             while (true) {
                 checkCancelled()
                 val entry = zip.nextEntry ?: break
+                require(++entries <= MAX_RESTORE_ENTRIES) { "Backup file is damaged" }
                 val name = entry.name
                 require(name.isNotBlank() && '\u0000' !in name && !name.startsWith("/") && ".." !in name.split('/')) {
                     "Unsafe path in backup"
@@ -150,6 +153,9 @@ class BackupManager(
                         manifest = zip.readJson().also { value ->
                             if (value.optInt("formatVersion") > BackupCrypto.FORMAT_VERSION) throw NewerBackupException()
                             total = value.optLong("totalBytes")
+                            // A crafted archive can declare a small total and then
+                            // stream far more; cap extraction at total + headroom.
+                            byteCap = (total + total / 2 + RESTORE_HEADROOM_BYTES).coerceAtLeast(RESTORE_HEADROOM_BYTES)
                             val required = total + total / 10
                             if (staging.usableSpace in 0 until required) throw NotEnoughSpaceException(required)
                         }
@@ -169,6 +175,7 @@ class BackupManager(
                             target.outputStream().buffered().use { output ->
                                 copy(zip, output, checkCancelled) { count ->
                                     done += count
+                                    if (done > byteCap) throw InvalidBackupException("Backup file is damaged")
                                     progress(BackupProgress(BackupStage.READING, done, total, files))
                                 }
                             }
@@ -368,6 +375,8 @@ class BackupManager(
         private const val RUNTIME_HOME = "runtime/ubuntu/root"
         private const val MAX_JSON_BYTES = 64L * 1024 * 1024
         private const val COPY_BUFFER_BYTES = 64 * 1024
+        private const val MAX_RESTORE_ENTRIES = 500_000
+        private const val RESTORE_HEADROOM_BYTES = 32L * 1024 * 1024
 
         /** App-private folders holding the user's work. */
         val DATA_DIRS = listOf("workspaces", "chats", "terminal-history", "android-builds")
