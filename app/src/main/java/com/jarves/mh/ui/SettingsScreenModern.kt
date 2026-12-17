@@ -178,6 +178,7 @@ fun SettingsScreen(
     onBackupOpened: () -> Unit = {},
     onOpenSkills: () -> Unit,
     onOpenMcpServers: () -> Unit,
+    onOpenVault: () -> Unit = {},
     focusProviderSection: Boolean = false,
     onOpenWalkthrough: () -> Unit = {},
 ) {
@@ -297,6 +298,16 @@ fun SettingsScreen(
                     icon = Icons.Default.Link,
                     expanded = false,
                     onClick = onOpenMcpServers,
+                    opensScreen = true,
+                ) {}
+            }
+            item {
+                SettingsAccordion(
+                    title = stringResource(R.string.vault_title),
+                    subtitle = stringResource(R.string.vault_subtitle),
+                    icon = Icons.Default.Lock,
+                    expanded = false,
+                    onClick = onOpenVault,
                     opensScreen = true,
                 ) {}
             }

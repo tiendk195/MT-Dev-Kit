@@ -342,6 +342,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
     val navigationState = rememberSaveableStateHolder()
     var showSkills by rememberSaveable { mutableStateOf(false) }
     var showMcpServers by rememberSaveable { mutableStateOf(false) }
+    var showVault by rememberSaveable { mutableStateOf(false) }
     val activeProjectId = state.activeProject?.id
     var draftSkill by rememberSaveable(activeProjectId, state.activeChatId) { mutableStateOf<String?>(null) }
     when {
@@ -444,6 +445,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onToggleTheme = viewModel::toggleTheme,
                 onContinue = viewModel::finishBackgroundSetup,
             )
+        showVault -> VaultScreen(onBack = { showVault = false })
         showMcpServers -> McpServersScreen(onBack = { showMcpServers = false })
         showSkills -> SkillsScreen(
             projectId = activeProjectId,
@@ -542,6 +544,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 state, viewModel, projectsListState,
                 onOpenSkills = { showSkills = true },
                 onOpenMcpServers = { showMcpServers = true },
+                onOpenVault = { showVault = true },
             )
         }
     }
@@ -2672,6 +2675,7 @@ private fun RootScreenHost(
     projectsListState: LazyListState,
     onOpenSkills: () -> Unit,
     onOpenMcpServers: () -> Unit,
+    onOpenVault: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
     var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
@@ -2801,6 +2805,7 @@ private fun RootScreenHost(
                     state = state,
                     onOpenSkills = onOpenSkills,
                     onOpenMcpServers = onOpenMcpServers,
+                    onOpenVault = onOpenVault,
                     focusProviderSection = walkthroughFocusProvider,
                     onOpenWalkthrough = viewModel::showWalkthrough,
                     onSetAppLockEnabled = viewModel::setAppLockEnabled,
