@@ -167,6 +167,16 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getInt("app_font_scale_percent", 100).coerceIn(80, 130)
         set(value) { preferences.edit().putInt("app_font_scale_percent", value.coerceIn(80, 130)).apply() }
 
+    /** Chat jump-to-bottom button position: "left", "center" or "right". */
+    var jumpButtonPosition: String
+        get() = preferences.getString("jump_button_position", "center") ?: "center"
+        set(value) { preferences.edit().putString("jump_button_position", value).apply() }
+
+    /** Chat jump-to-bottom button opacity percent (30–100). */
+    var jumpButtonOpacityPercent: Int
+        get() = preferences.getInt("jump_button_opacity_percent", 100).coerceIn(30, 100)
+        set(value) { preferences.edit().putInt("jump_button_opacity_percent", value.coerceIn(30, 100)).apply() }
+
     /** Whether the app requires biometric/credential unlock after backgrounding. */
     var appLockEnabled: Boolean
         get() = preferences.getBoolean("app_lock_enabled", false)

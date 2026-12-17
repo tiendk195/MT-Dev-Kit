@@ -125,6 +125,8 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Language
@@ -2816,6 +2818,8 @@ private fun RootScreenHost(
                     onSetThemeMode = viewModel::setThemeMode,
                     onSetPalette = viewModel::setThemePalette,
                     onSetAppFontScale = viewModel::setAppFontScale,
+                    onSetJumpButtonPosition = viewModel::setJumpButtonPosition,
+                    onSetJumpButtonOpacity = viewModel::setJumpButtonOpacity,
                     onSetLanguage = viewModel::setLanguage,
                     onPing = viewModel::pingApi,
                     onClearTerminal = viewModel::clearTerminal,
@@ -5267,6 +5271,8 @@ private fun WorkspaceScreen(
                     agentLabel = state.agentKind.localizedTitle(),
                     onDiscoverModels = onDiscoverModelsForPicker,
                     onSelectModel = onSelectModel,
+                    jumpButtonPosition = state.jumpButtonPosition,
+                    jumpButtonOpacity = state.jumpButtonOpacity,
                     listState = chatListState,
                     taskStartedAtMillis = state.workSegmentStartedAtMillis ?: state.taskStartedAtMillis,
                     taskFinishedAtMillis = state.taskFinishedAtMillis,
@@ -6849,6 +6855,8 @@ private fun ChatTab(
     agentLabel: String = "",
     onDiscoverModels: suspend (ProviderKind?) -> List<String> = { emptyList() },
     onSelectModel: (ProviderKind?, String) -> Unit = { _, _ -> },
+    jumpButtonPosition: String = "center",
+    jumpButtonOpacity: Float = 1f,
 ) {
     var modelPickerOpen by rememberSaveable { mutableStateOf(false) }
     if (modelPickerOpen) {
@@ -6870,10 +6878,31 @@ private fun ChatTab(
         onDispose { view.keepScreenOn = false }
     }
     var prompt by rememberSaveable { mutableStateOf("") }
+    var promptLines by remember { mutableIntStateOf(1) }
+    var showComposerExpand by rememberSaveable { mutableStateOf(false) }
     var replyDetailsUsage by remember { mutableStateOf<com.jarves.mh.model.ReplyUsage?>(null) }
     val chatScope = rememberCoroutineScope()
     replyDetailsUsage?.let { usage ->
         ReplyDetailsSheet(usage = usage, onDismiss = { replyDetailsUsage = null })
+    }
+    if (showComposerExpand) {
+        AlertDialog(
+            onDismissRequest = { showComposerExpand = false },
+            title = { Text(stringResource(R.string.chat_expand_input)) },
+            text = {
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 320.dp),
+                    placeholder = { Text(stringResource(R.string.chat_message_agent, stringResource(agentKind.titleRes()))) },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showComposerExpand = false }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
     }
     // True while the newest item (message, live panel, or approval card) is on screen.
     val readerAtBottom by remember {
@@ -6881,6 +6910,18 @@ private fun ChatTab(
             !listState.canScrollForward
         }
     }
+    var pillStrong by remember { mutableStateOf(true) }
+    val scrollTick = listState.firstVisibleItemIndex.toLong() * 100000L + listState.firstVisibleItemScrollOffset
+    LaunchedEffect(scrollTick) {
+        pillStrong = true
+        delay(1000)
+        pillStrong = false
+    }
+    val pillAlpha by animateFloatAsState(
+        targetValue = if (pillStrong) 1f else 0.35f,
+        animationSpec = tween(250),
+        label = "jumpPill",
+    )
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.weight(1f)) {
             LazyColumn(
@@ -6917,8 +6958,19 @@ private fun ChatTab(
             if (!readerAtBottom) {
                 Surface(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 10.dp)
+                        .align(
+                            when (jumpButtonPosition) {
+                                "left" -> Alignment.BottomStart
+                                "right" -> Alignment.BottomEnd
+                                else -> Alignment.BottomCenter
+                            },
+                        )
+                        .padding(
+                            start = if (jumpButtonPosition == "left") 16.dp else 0.dp,
+                            end = if (jumpButtonPosition == "right") 16.dp else 0.dp,
+                            bottom = 10.dp,
+                        )
+                        .alpha(pillAlpha * jumpButtonOpacity)
                         .clickable {
                             chatScope.launch {
                                 listState.animateScrollToItem(
@@ -7044,14 +7096,33 @@ private fun ChatTab(
                     Spacer(Modifier.height(8.dp))
                 }
 
-                if (modelLabel.isNotBlank()) {
-                    MTChip(
-                        label = modelLabel,
-                        icon = Icons.Default.SmartToy,
-                        selected = true,
-                        onClick = { modelPickerOpen = true },
+                val lastContextUsage = messages.lastOrNull { !it.fromUser && it.usage != null }?.usage
+                if (modelLabel.isNotBlank() || lastContextUsage != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(bottom = 6.dp),
-                    )
+                    ) {
+                        if (modelLabel.isNotBlank()) {
+                            MTChip(
+                                label = modelLabel,
+                                icon = Icons.Default.SmartToy,
+                                selected = true,
+                                onClick = { modelPickerOpen = true },
+                            )
+                        }
+                        lastContextUsage?.let { usage ->
+                            val lastCall = usage.calls.lastOrNull()
+                            val contextTokens = lastCall?.let { it.inputTokens + it.cachedTokens }
+                                ?: (usage.inputTokens + usage.cachedTokens)
+                            if (contextTokens > 0L) {
+                                MTChip(
+                                    label = stringResource(R.string.chat_context_size, formatCompactTokens(contextTokens)),
+                                    selected = false,
+                                    onClick = { replyDetailsUsage = usage },
+                                )
+                            }
+                        }
+                    }
                 }
 
                 val canSend = (prompt.isNotBlank() && prompt != "/") || pendingAttachments.isNotEmpty()
@@ -7099,12 +7170,17 @@ private fun ChatTab(
                             }
                         }
 
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 4.dp, vertical = 10.dp),
+                        ) {
                         BasicTextField(
                             value = prompt,
                             onValueChange = { prompt = it },
+                            onTextLayout = { promptLines = it.lineCount },
                             modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 4.dp, vertical = 10.dp)
+                                .fillMaxWidth()
                                 .heightIn(min = 20.dp, max = 130.dp),
                             textStyle = TextStyle(
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -7126,6 +7202,22 @@ private fun ChatTab(
                                 }
                             },
                         )
+                        if (promptLines >= 3) {
+                            IconButton(
+                                onClick = { showComposerExpand = true },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(32.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.OpenInFull,
+                                    contentDescription = stringResource(R.string.chat_expand_input),
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        }
 
                         rememberVoiceInputLauncher { spoken ->
                             prompt = if (prompt.isBlank()) spoken else "${prompt.trimEnd()} $spoken"

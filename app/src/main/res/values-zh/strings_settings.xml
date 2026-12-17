@@ -62,6 +62,11 @@
     <string name="st_open_developer_options">打开开发者选项</string>
     <string name="st_palette_anvil">Anvil</string>
     <string name="st_app_text_size">应用文字大小</string>
+    <string name="st_jump_button">跳到最新按钮</string>
+    <string name="st_jump_left">左侧</string>
+    <string name="st_jump_center">中间</string>
+    <string name="st_jump_right">右侧</string>
+    <string name="st_jump_opacity">按钮不透明度</string>
     <string name="st_processing">正在处理…</string>
     <string name="st_processing_files">正在处理文件</string>
     <string name="st_provider_message">提供商：%1$s</string>

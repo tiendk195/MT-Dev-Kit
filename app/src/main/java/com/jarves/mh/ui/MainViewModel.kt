@@ -308,6 +308,8 @@ data class AppUiState(
     val themeMode: com.jarves.mh.ui.theme.AppThemeMode = com.jarves.mh.ui.theme.AppThemeMode.DARK,
     val paletteId: String = "anvil",
     val appFontScale: Float = 1f,
+    val jumpButtonPosition: String = "center",
+    val jumpButtonOpacity: Float = 1f,
     val appLockEnabled: Boolean = false,
     val languageCode: String = "system",
     val apiPingStatus: ApiPingStatus = ApiPingStatus.IDLE,
@@ -551,6 +553,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .getOrDefault(com.jarves.mh.ui.theme.AppThemeMode.DARK),
             paletteId = preferences.themePalette,
             appFontScale = preferences.appFontScalePercent / 100f,
+            jumpButtonPosition = preferences.jumpButtonPosition,
+            jumpButtonOpacity = preferences.jumpButtonOpacityPercent / 100f,
             appLockEnabled = preferences.appLockEnabled,
             languageCode = preferences.languageCode,
             projects = preferences.loadProjects(),
@@ -2180,6 +2184,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clean = percent.coerceIn(80, 130)
         preferences.appFontScalePercent = clean
         _state.update { it.copy(appFontScale = clean / 100f) }
+    }
+
+    fun setJumpButtonPosition(position: String) {
+        val clean = position.takeIf { it == "left" || it == "right" } ?: "center"
+        preferences.jumpButtonPosition = clean
+        _state.update { it.copy(jumpButtonPosition = clean) }
+    }
+
+    fun setJumpButtonOpacity(percent: Int) {
+        val clean = percent.coerceIn(30, 100)
+        preferences.jumpButtonOpacityPercent = clean
+        _state.update { it.copy(jumpButtonOpacity = clean / 100f) }
     }
 
     fun setThemePalette(id: String) {

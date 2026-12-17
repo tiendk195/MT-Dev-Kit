@@ -73,6 +73,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -140,6 +141,8 @@ fun SettingsScreen(
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetPalette: (String) -> Unit = {},
     onSetAppFontScale: (Int) -> Unit = {},
+    onSetJumpButtonPosition: (String) -> Unit = {},
+    onSetJumpButtonOpacity: (Int) -> Unit = {},
     onSetAppLockEnabled: (Boolean) -> Unit = {},
     onGitHubLogin: () -> Unit = {},
     onGitHubDisconnect: () -> Unit = {},
@@ -342,6 +345,48 @@ fun SettingsScreen(
                         onValueChange = { onSetAppFontScale((it * 100).toInt()) },
                         valueRange = 0.8f..1.3f,
                         steps = 9,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        stringResource(R.string.st_jump_button),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            "left" to R.string.st_jump_left,
+                            "center" to R.string.st_jump_center,
+                            "right" to R.string.st_jump_right,
+                        ).forEach { (pos, labelRes) ->
+                            FilterChip(
+                                selected = state.jumpButtonPosition == pos,
+                                onClick = { onSetJumpButtonPosition(pos) },
+                                label = { Text(stringResource(labelRes)) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.st_jump_opacity),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "${(state.jumpButtonOpacity * 100).toInt()}%",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                    Slider(
+                        value = state.jumpButtonOpacity,
+                        onValueChange = { onSetJumpButtonOpacity((it * 100).toInt()) },
+                        valueRange = 0.3f..1f,
+                        steps = 6,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
