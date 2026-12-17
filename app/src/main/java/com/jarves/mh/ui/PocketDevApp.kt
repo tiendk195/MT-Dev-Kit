@@ -6878,6 +6878,11 @@ private fun ChatTab(
         onDispose { view.keepScreenOn = false }
     }
     var prompt by rememberSaveable { mutableStateOf("") }
+    var windowSize by remember { mutableIntStateOf(60) }
+    var loadAnchorIndex by remember { mutableIntStateOf(-1) }
+    var loadAnchorOffset by remember { mutableIntStateOf(0) }
+    var loadAnchorHadHeader by remember { mutableStateOf(false) }
+    var prevRenderedCount by remember { mutableIntStateOf(0) }
     var promptLines by remember { mutableIntStateOf(1) }
     var showComposerExpand by rememberSaveable { mutableStateOf(false) }
     var replyDetailsUsage by remember { mutableStateOf<com.jarves.mh.model.ReplyUsage?>(null) }
@@ -6922,6 +6927,21 @@ private fun ChatTab(
         animationSpec = tween(250),
         label = "jumpPill",
     )
+    // Long chats render only the newest window; older messages load on demand
+    // so opening a huge chat stays fast and cannot exhaust memory.
+    val totalMessages = messages.size
+    val windowedMessages = if (totalMessages > windowSize) messages.takeLast(windowSize) else messages
+    val hasEarlierMessages = windowedMessages.size < totalMessages
+    val earlierCapped = hasEarlierMessages && windowSize >= 300
+    LaunchedEffect(windowedMessages.size) {
+        val added = windowedMessages.size - prevRenderedCount
+        if (added > 0 && loadAnchorIndex >= 0) {
+            val headerShift = (if (hasEarlierMessages) 1 else 0) - (if (loadAnchorHadHeader) 1 else 0)
+            listState.scrollToItem((loadAnchorIndex + added + headerShift).coerceAtLeast(0), loadAnchorOffset)
+            loadAnchorIndex = -1
+        }
+        prevRenderedCount = windowedMessages.size
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.weight(1f)) {
             LazyColumn(
@@ -6930,7 +6950,32 @@ private fun ChatTab(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(messages, key = { it.id }) { message ->
+                if (hasEarlierMessages) {
+                    item(key = "earlier-messages") {
+                        Box(
+                            Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (earlierCapped) {
+                                Text(
+                                    stringResource(R.string.chat_earlier_not_loaded),
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            } else {
+                                TextButton(onClick = {
+                                    loadAnchorIndex = listState.firstVisibleItemIndex
+                                    loadAnchorOffset = listState.firstVisibleItemScrollOffset
+                                    loadAnchorHadHeader = true
+                                    windowSize = (windowSize + 60).coerceAtMost(300)
+                                }) {
+                                    Text(stringResource(R.string.chat_load_earlier), fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                items(windowedMessages, key = { it.id }) { message ->
                     if (message.workItems.isNotEmpty()) {
                         WorkBlockCard(message)
                     } else {
