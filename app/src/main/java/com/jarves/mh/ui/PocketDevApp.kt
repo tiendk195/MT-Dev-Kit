@@ -344,6 +344,8 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
     var showMcpServers by rememberSaveable { mutableStateOf(false) }
     var showVault by rememberSaveable { mutableStateOf(false) }
     var showTroubleshoot by rememberSaveable { mutableStateOf(false) }
+    var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
+    val quickTerminalRunning by viewModel.isTerminalRunning.collectAsStateWithLifecycle()
     val activeProjectId = state.activeProject?.id
     var draftSkill by rememberSaveable(activeProjectId, state.activeChatId) { mutableStateOf<String?>(null) }
     when {
@@ -483,7 +485,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onRemoveFollowUp = viewModel::removeQueuedFollowUp,
                 onApproval = viewModel::answerApproval,
                 onRefreshFiles = viewModel::refreshProjectFiles,
-                quickTerminalRunning = isTerminalRunning,
+                quickTerminalRunning = quickTerminalRunning,
                 onOpenQuickTerminal = { showQuickTerminal = true },
                 onLoadProjectDirectory = viewModel::loadProjectDirectory,
                 onCreateWorkspaceEntry = viewModel::createWorkspaceEntry,
@@ -554,6 +556,8 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onOpenMcpServers = { showMcpServers = true },
                 onOpenVault = { showVault = true },
                 onOpenTroubleshoot = { showTroubleshoot = true },
+                showQuickTerminal = showQuickTerminal,
+                onShowQuickTerminalChange = { showQuickTerminal = it },
             )
         }
     }
@@ -2686,9 +2690,10 @@ private fun RootScreenHost(
     onOpenMcpServers: () -> Unit,
     onOpenVault: () -> Unit,
     onOpenTroubleshoot: () -> Unit,
+    showQuickTerminal: Boolean,
+    onShowQuickTerminalChange: (Boolean) -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
-    var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
     var walkthroughFocusProvider by rememberSaveable { mutableStateOf(false) }
 
     if (state.showWhatsNew) {
@@ -2739,7 +2744,7 @@ private fun RootScreenHost(
         floatingActionButton = {
             if (screen == RootScreen.PROJECTS && !keyboardVisible && !showQuickTerminal) {
                 ExtendedFloatingActionButton(
-                    onClick = { showQuickTerminal = true },
+                    onClick = { onShowQuickTerminalChange(true) },
                     icon = { Icon(Icons.Default.Terminal, contentDescription = null) },
                     text = { Text(stringResource(R.string.projects_terminal), fontWeight = FontWeight.SemiBold) },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -2764,7 +2769,7 @@ private fun RootScreenHost(
                     state = state,
                     listState = projectsListState,
                     onOpenWalkthrough = viewModel::showWalkthrough,
-                    onOpenQuickTerminal = { showQuickTerminal = true },
+                    onOpenQuickTerminal = { onShowQuickTerminalChange(true) },
                     onOpen = viewModel::openProject,
                     onCreate = viewModel::createProject,
                     onCreateAndroid = viewModel::createAndroidProject,
@@ -2870,7 +2875,7 @@ private fun RootScreenHost(
     }
     if (showQuickTerminal) {
         QuickTerminalSheet(
-            onDismiss = { showQuickTerminal = false },
+            onDismiss = { onShowQuickTerminalChange(false) },
         ) {
             TerminalScreen(
                 lines = terminalLines,
@@ -2894,7 +2899,7 @@ private fun RootScreenHost(
                         running = state.projectTerminalRunning,
                         active = false,
                         onSwitch = if (state.activeProject != null) {
-                            { showQuickTerminal = false }
+                            { onShowQuickTerminalChange(false) }
                         } else null,
                     ),
                     TerminalSessionUi(
