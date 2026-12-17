@@ -122,6 +122,25 @@ class OpenCodeBridgeTest {
     }
 
     @Test
+    fun `parses error events with their provider message`() {
+        val parsed = OpenCodeEventParser.parse(
+            """{"type":"error","sessionID":"ses_3","error":{"type":"provider.free-limit","message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.","status":429}}""",
+        )
+        assertEquals(
+            OpenCodeParsedEvent.Error("Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."),
+            parsed,
+        )
+    }
+
+    @Test
+    fun `friendly error explains the free model limit`() {
+        assertEquals(
+            "Free model limit reached. Wait a while, switch to another model, or connect a provider.",
+            openCodeFriendlyError("Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."),
+        )
+    }
+
+    @Test
     fun `opencode agent has no api key providers`() {
         assertTrue(providersForAgent(AgentKind.OPENCODE).isEmpty())
         assertFalse(providersForAgent(AgentKind.CLAUDE_CODE).isEmpty())

@@ -30,6 +30,7 @@ internal sealed interface OpenCodeParsedEvent {
     data class Text(val id: String, val value: String) : OpenCodeParsedEvent
     data class Tool(val id: String, val name: String, val detail: String, val output: String, val completed: Boolean) : OpenCodeParsedEvent
     data class StepUsage(val inputTokens: Long, val outputTokens: Long, val cachedTokens: Long) : OpenCodeParsedEvent
+    data class Error(val message: String) : OpenCodeParsedEvent
 }
 
 /** Parses `opencode run --format json` NDJSON events. */
@@ -74,6 +75,12 @@ internal object OpenCodeEventParser {
                     openCodeToolOutput(state),
                     completed = status == "completed" || status == "error",
                 )
+            }
+            "error" -> {
+                val error = root.optJSONObject("error")
+                val message = error?.optString("message").orEmpty()
+                val type = error?.optString("type").orEmpty()
+                OpenCodeParsedEvent.Error(message.ifBlank { type.ifBlank { "OpenCode error" } })
             }
             else -> sessionId?.let(OpenCodeParsedEvent::Session)
         }
@@ -177,6 +184,7 @@ class OpenCodeRuntimeBridge(
                     fun handleLine(line: String) {
                         when (val event = OpenCodeEventParser.parse(line)) {
                             is OpenCodeParsedEvent.Text -> if (reply == null && event.value.isNotBlank()) reply = event.value
+                            is OpenCodeParsedEvent.Error -> if (reply == null) reply = openCodeFriendlyError(event.message)
                             else -> Unit
                         }
                     }
@@ -291,6 +299,7 @@ class OpenCodeRuntimeBridge(
             var usageInputTokens = 0L
             var usageOutputTokens = 0L
             var usageCachedTokens = 0L
+            var errorMessage: String? = null
 
             suspend fun handleLine(line: String) {
                 runCatching { JSONObject(line).optString("sessionID") }
@@ -338,6 +347,11 @@ class OpenCodeRuntimeBridge(
                         usageInputTokens += parsed.inputTokens
                         usageOutputTokens += parsed.outputTokens
                         usageCachedTokens += parsed.cachedTokens
+                    }
+                    is OpenCodeParsedEvent.Error -> {
+                        val friendly = openCodeFriendlyError(parsed.message)
+                        errorMessage = friendly
+                        eventBus.emit(RuntimeEvent.RuntimeLog(sessionId, "OpenCode", friendly))
                     }
                     is OpenCodeParsedEvent.Session -> Unit
                 }
@@ -387,7 +401,8 @@ class OpenCodeRuntimeBridge(
             val exit = process.waitFor()
             if (exit != 0) {
                 throw OpenCodeSessionException(
-                    openCodeFriendlyError(pending.toString().takeLast(1_000).ifBlank { "OpenCode exited with code $exit" }),
+                    errorMessage
+                        ?: openCodeFriendlyError(pending.toString().takeLast(1_000).ifBlank { "OpenCode exited with code $exit" }),
                 )
             }
 
@@ -567,6 +582,8 @@ internal fun openCodeFriendlyError(raw: String): String {
     if (value.isBlank()) return "OpenCode could not complete the task."
     val lower = value.lowercase()
     return when {
+        lower.contains("free usage limit") || lower.contains("free-limit") || lower.contains("http 429") || lower.contains("status 429") ->
+            "Free model limit reached. Wait a while, switch to another model, or connect a provider."
         listOf("fetch failed", "network", "econnrefused", "enotfound", "getaddrinfo", "socket", "tls", "certificate", "timed out", "timeout").any { lower.contains(it) } ->
             "OpenCode could not reach its service. Check your internet connection, then try again."
         lower.contains("model") && (lower.contains("not found") || lower.contains("invalid") || lower.contains("unknown") || lower.contains("unavailable")) ->
