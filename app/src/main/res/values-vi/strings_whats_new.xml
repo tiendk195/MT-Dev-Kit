@@ -6,9 +6,10 @@
     <string name="whats_new_got_it">Đã hiểu</string>
     <!-- Update for every release; shown once after the app is updated. -->
     <string-array name="whats_new_items">
-        <item>Phân tích tệp bằng REA ngay trên điện thoại của bạn từ tab Files. Thiết lập sẽ tải các công cụ về một lần duy nhất.</item>
-        <item>Antigravity cài đặt hoặc nâng cấp lên CLI 1.5.20 và làm mới các model khả dụng cho tài khoản Google của bạn.</item>
-        <item>Claude Code hỗ trợ HTTP header tùy chỉnh và WebSearch. Việc đọc tệp log không còn gây ra lỗi khóa API giả nữa.</item>
-        <item>Bản cập nhật này cũng cải thiện việc khôi phục phiên DeepSeek, tải về runtime và ký APK.</item>
+        <item>Header terminal có menu phiên để chuyển giữa terminal dự án và terminal nhanh; chọn được phím phụ (mũi tên, Alt, Esc, Ctrl) hiện trên bàn phím.</item>
+        <item>Phê duyệt công cụ trả lời (Cho phép/Từ chối) ngay từ thông báo.</item>
+        <item>Kho riêng tư mới cho tệp nhạy cảm, cùng màn Troubleshoot kiểm tra runtime và xem log đã che thông tin.</item>
+        <item>Chat dài tải theo cửa sổ, đọc to câu trả lời (TTS), và chỉnh cỡ chữ app (80-130%).</item>
+        <item>Ô nhập mở rộng cho prompt dài, hiện mức dùng context lần gửi trước, và nút xuống cuối tùy chỉnh.</item>
     </string-array>
 </resources>

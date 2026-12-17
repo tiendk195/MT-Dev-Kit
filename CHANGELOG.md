@@ -3,6 +3,23 @@
 All notable changes to MT Dev Kit are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versioning follows SemVer.
 
+## [1.9.0] - 2026-12-17
+
+### Added
+- Terminal sessions drawer: switch between the project terminal and the quick terminal from a menu in the terminal header, each session showing its running/idle state.
+- Customizable terminal extra keys: choose which helper keys (arrows, Alt, Esc, Ctrl) appear above the keyboard, persisted across launches.
+- Approval notifications with Allow/Reject actions, so pending tool approvals can be answered from the notification shade.
+- Private Space vault for sensitive files, encrypted with a password-derived key (PBKDF2 + AES-GCM) and stored outside project workspaces.
+- Troubleshoot screen in Settings: core/agent/GitHub CLI checks, storage usage, diagnostics, and a log viewer that redacts credentials, tokens, keys, emails, and IPs.
+- Chat windowing for very long conversations: the newest messages render first and older ones load in batches, with an anchor that keeps your scroll position.
+- Read-aloud (TTS) for assistant replies with sentence highlighting, tap-to-jump, previous/next, and adjustable speed.
+- App text size setting (80-130%) applied across the interface.
+- Per-agent CLI uninstall from the Agent tab, blocked while an install, update, or task is running.
+
+### Changed
+- Composer expand editor for long prompts, a context chip showing the last request's token usage, and a configurable jump-to-bottom button (position and opacity).
+- Backup and clone hardening: restored entry caps, and clone URLs pointing at private or loopback hosts are rejected.
+
 ## [1.8.1] - 2026-12-16
 
 ### Fixed
