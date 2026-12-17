@@ -162,6 +162,11 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getString("theme_palette", "anvil") ?: "anvil"
         set(value) { preferences.edit().putString("theme_palette", value).apply() }
 
+    /** UI text scale percent (80–130), applied on top of the system font scale. */
+    var appFontScalePercent: Int
+        get() = preferences.getInt("app_font_scale_percent", 100).coerceIn(80, 130)
+        set(value) { preferences.edit().putInt("app_font_scale_percent", value.coerceIn(80, 130)).apply() }
+
     /** Whether the app requires biometric/credential unlock after backgrounding. */
     var appLockEnabled: Boolean
         get() = preferences.getBoolean("app_lock_enabled", false)

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +67,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -217,6 +219,7 @@ fun AgentScreen(
     onRemoveApiKey: (ProviderKind, String) -> List<ApiKeyInfo>,
     onSelectAgent: (AgentKind) -> Unit = {},
     onInstallAgent: (AgentKind) -> Unit = {},
+    onUninstallAgent: (AgentKind) -> Unit = {},
     onCheckAgentUpdates: () -> Unit = {},
     onUpdateAgent: (AgentKind) -> Unit = {},
     onStartAntigravityLogin: () -> Unit = {},
@@ -273,6 +276,7 @@ fun AgentScreen(
     var showOpenCodeModelSheet by rememberSaveable { mutableStateOf(false) }
     var openCodeSearch by rememberSaveable { mutableStateOf("") }
     var viewedAgent by rememberSaveable { mutableStateOf(state.agentKind) }
+    var showUninstallConfirm by rememberSaveable { mutableStateOf(false) }
 
     val orderedAgents = remember(state.primaryAgentKind) {
         listOf(state.primaryAgentKind) + AgentKind.entries.filterNot { it == state.primaryAgentKind }
@@ -1163,7 +1167,40 @@ fun AgentScreen(
                                 }
                             }
                         }
+                    } else if (state.agentInstalling == null) {
+                        Spacer(Modifier.height(6.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { showUninstallConfirm = true }) {
+                                Text(
+                                    stringResource(R.string.agent_uninstall),
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
                     }
+                }
+                if (showUninstallConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showUninstallConfirm = false },
+                        title = { Text(stringResource(R.string.agent_uninstall_title, viewedAgent.localizedTitle())) },
+                        text = { Text(stringResource(R.string.agent_uninstall_body)) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    showUninstallConfirm = false
+                                    onUninstallAgent(viewedAgent)
+                                },
+                            ) {
+                                Text(stringResource(R.string.agent_uninstall), color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showUninstallConfirm = false }) {
+                                Text(stringResource(android.R.string.cancel))
+                            }
+                        },
+                    )
                 }
             }
 

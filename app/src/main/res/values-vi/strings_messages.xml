@@ -34,6 +34,9 @@
     <string name="vm_setup_generic_error">Đã xảy ra lỗi khi chuẩn bị MT Dev Kit. Vui lòng thử lại.</string>
     <string name="vm_antigravity_sign_in_first">Hãy đăng nhập Antigravity trước</string>
     <string name="vm_stop_agent_before_switching">Hãy dừng agent hiện tại trước khi chuyển đổi.</string>
+    <string name="vm_stop_agent_before_uninstall">Hãy dừng tác vụ đang chạy trước khi gỡ agent này.</string>
+    <string name="vm_agent_uninstalled">Đã gỡ %1$s. Chat và cài đặt vẫn được giữ nguyên.</string>
+    <string name="vm_agent_uninstall_failed">Không gỡ được agent.</string>
     <string name="vm_preparing_named">Đang chuẩn bị %1$s…</string>
     <string name="vm_agent_ready">%1$s đã sẵn sàng</string>
     <string name="vm_install_failed_named">Không thể cài đặt %1$s</string>

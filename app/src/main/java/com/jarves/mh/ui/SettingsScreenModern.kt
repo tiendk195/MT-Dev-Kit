@@ -73,6 +73,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -138,6 +139,7 @@ fun SettingsScreen(
     onValidateProvider: suspend (ProviderProfile, String, List<DiscoveredModel>) -> ConnectionValidation,
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetPalette: (String) -> Unit = {},
+    onSetAppFontScale: (Int) -> Unit = {},
     onSetAppLockEnabled: (Boolean) -> Unit = {},
     onGitHubLogin: () -> Unit = {},
     onGitHubDisconnect: () -> Unit = {},
@@ -320,6 +322,28 @@ fun SettingsScreen(
                         PaletteChip(stringResource(R.string.st_palette_terminal), 0xFF22C55E, 0xFFA3E635, 0xFF2DD4BF, state.paletteId == "terminal", { onSetPalette("terminal") }, Modifier.weight(1f))
                         PaletteChip(stringResource(R.string.st_palette_sakura), 0xFFF9A8D4, 0xFFF472B6, 0xFFC4B5FD, state.paletteId == "sakura", { onSetPalette("sakura") }, Modifier.weight(1f))
                     }
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.st_app_text_size),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "${(state.appFontScale * 100).toInt()}%",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                    Slider(
+                        value = state.appFontScale,
+                        onValueChange = { onSetAppFontScale((it * 100).toInt()) },
+                        valueRange = 0.8f..1.3f,
+                        steps = 9,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
 

@@ -34,6 +34,9 @@
     <string name="vm_setup_generic_error">准备 MT Dev Kit 时出错。请重试。</string>
     <string name="vm_antigravity_sign_in_first">请先登录 Antigravity</string>
     <string name="vm_stop_agent_before_switching">切换前请先停止当前代理。</string>
+    <string name="vm_stop_agent_before_uninstall">卸载此代理前请先停止正在运行的任务。</string>
+    <string name="vm_agent_uninstalled">已卸载 %1$s。聊天和设置已保留。</string>
+    <string name="vm_agent_uninstall_failed">无法卸载该代理。</string>
     <string name="vm_preparing_named">正在准备 %1$s…</string>
     <string name="vm_agent_ready">%1$s 已就绪</string>
     <string name="vm_install_failed_named">无法安装 %1$s</string>

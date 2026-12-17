@@ -15,7 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.LayoutDirection.Ltr
 import androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -95,10 +97,18 @@ class MainActivity : ComponentActivity() {
                 LocalActivityResultRegistryOwner provides this,
             ) {
                 val appLocked by AppLock.locked.collectAsStateWithLifecycle()
-                PocketTheme(themeMode = state.themeMode) {
-                    Box {
-                        PocketDevApp(vm)
-                        if (appLocked) AppLockScreen()
+                val baseDensity = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(
+                        baseDensity.density,
+                        baseDensity.fontScale * state.appFontScale,
+                    ),
+                ) {
+                    PocketTheme(themeMode = state.themeMode) {
+                        Box {
+                            PocketDevApp(vm)
+                            if (appLocked) AppLockScreen()
+                        }
                     }
                 }
             }

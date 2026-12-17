@@ -299,6 +299,37 @@ class RuntimeInstaller(private val context: Context) {
         }
     }
 
+    /**
+     * Removes one agent's program from the guest runtime to free storage.
+     * Chats, projects and settings live outside these paths and are kept;
+     * the agent can be reinstalled from the Agent tab at any time.
+     */
+    fun uninstallAgent(agent: com.jarves.mh.model.AgentKind) {
+        when (agent) {
+            com.jarves.mh.model.AgentKind.CLAUDE_CODE -> {
+                File(rootfs, CLAUDE_GUEST_PATH.removePrefix("/")).delete()
+                claudeMarker.delete()
+                bundledClaudeMarker.delete()
+            }
+            com.jarves.mh.model.AgentKind.DEEPSEEK_HARNESS -> {
+                File(rootfs, "usr/local/lib/dsh").deleteRecursively()
+                File(rootfs, "usr/local/lib/dsh.updating").deleteRecursively()
+                File(rootfs, "usr/local/lib/dsh.previous").deleteRecursively()
+                File(rootfs, "usr/local/bin/dsh").delete()
+                dshMarker.delete()
+                dshAndroidCompatibilityMarker.delete()
+            }
+            com.jarves.mh.model.AgentKind.ANTIGRAVITY -> {
+                File(rootfs, AGY_GUEST_PATH.removePrefix("/")).delete()
+                agyMarker.delete()
+            }
+            com.jarves.mh.model.AgentKind.OPENCODE -> {
+                File(rootfs, "opt/oc").deleteRecursively()
+                openCodeMarker.delete()
+            }
+        }
+    }
+
     val dshVersion: String get() = dshMarker.readTextOrNull().orEmpty()
 
     val claudeVersion: String get() {

@@ -306,7 +306,8 @@ data class AppUiState(
     val provider: ProviderProfile = ProviderProfile(ProviderKind.ANTHROPIC),
     val activeApiKeyName: String? = null,
     val themeMode: com.jarves.mh.ui.theme.AppThemeMode = com.jarves.mh.ui.theme.AppThemeMode.DARK,
-    val paletteId: String = "sunset",
+    val paletteId: String = "anvil",
+    val appFontScale: Float = 1f,
     val appLockEnabled: Boolean = false,
     val languageCode: String = "system",
     val apiPingStatus: ApiPingStatus = ApiPingStatus.IDLE,
@@ -549,6 +550,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             themeMode = runCatching { com.jarves.mh.ui.theme.AppThemeMode.valueOf(preferences.themeMode.uppercase()) }
                 .getOrDefault(com.jarves.mh.ui.theme.AppThemeMode.DARK),
             paletteId = preferences.themePalette,
+            appFontScale = preferences.appFontScalePercent / 100f,
             appLockEnabled = preferences.appLockEnabled,
             languageCode = preferences.languageCode,
             projects = preferences.loadProjects(),
@@ -2174,6 +2176,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(themeMode = mode) }
     }
 
+    fun setAppFontScale(percent: Int) {
+        val clean = percent.coerceIn(80, 130)
+        preferences.appFontScalePercent = clean
+        _state.update { it.copy(appFontScale = clean / 100f) }
+    }
+
     fun setThemePalette(id: String) {
         val palette = com.jarves.mh.ui.theme.ThemePalette.entries
             .firstOrNull { it.storageId == id } ?: return
@@ -2768,6 +2776,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     ),
                 )
             }
+        }
+    }
+
+    fun uninstallAgent(kind: AgentKind) {
+        val current = _state.value
+        if (current.agentInstalling == kind || current.agentUpdating == kind) return
+        if (current.isRunning && current.agentKind == kind) {
+            _state.update { it.copy(toastMessage = str(R.string.vm_stop_agent_before_uninstall)) }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { installer.uninstallAgent(kind) }
+                .onSuccess {
+                    _state.update {
+                        it.copy(
+                            installedAgentVersions = installer.installedAgentVersions(),
+                            toastMessage = str(R.string.vm_agent_uninstalled, kind.title),
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(toastMessage = error.message ?: str(R.string.vm_agent_uninstall_failed)) }
+                }
         }
     }
 

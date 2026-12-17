@@ -34,6 +34,9 @@
     <string name="vm_setup_generic_error">Something went wrong while preparing MT Dev Kit. Please try again.</string>
     <string name="vm_antigravity_sign_in_first">Sign in to Antigravity first</string>
     <string name="vm_stop_agent_before_switching">Stop the current agent before switching.</string>
+    <string name="vm_stop_agent_before_uninstall">Stop the running task before uninstalling this agent.</string>
+    <string name="vm_agent_uninstalled">%1$s uninstalled. Chats and settings were kept.</string>
+    <string name="vm_agent_uninstall_failed">Could not uninstall the agent.</string>
     <string name="vm_preparing_named">Preparing %1$s…</string>
     <string name="vm_agent_ready">%1$s is ready</string>
     <string name="vm_install_failed_named">Could not install %1$s</string>
