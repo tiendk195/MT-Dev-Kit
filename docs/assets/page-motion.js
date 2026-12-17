@@ -1,185 +1,157 @@
-/* MT Dev Kit site v2 motion: GSAP 3.15.1 + ScrollTrigger + Lenis 1.3.30.
-   Rules from memory global/web-motion-stack: respect reduced-motion,
-   fail-safe unhide (head timeout removes .js-anim), reveal once only.
-   Lenis integration per Context7 docs: autoRaf:false, GSAP ticker drives raf,
-   lagSmoothing(0). Horizontal agents via pinned ScrollTrigger (desktop only). */
+// Motion layer for the MT Dev Kit site: marquee, copy-hash, GSAP 3.15.1 entrance
+// and reveals, ScrollTrigger scrubs, Lenis 1.3.30 smooth scroll.
+// Everything here is optional: with prefers-reduced-motion or without GSAP the
+// page stays static and fully readable.
+
 (function () {
   'use strict';
+
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var releaseHash = 'cc1fc5b53d21413b6ae8592c0d07cd217b40d35e3c6422c68af24350bef7ae27';
 
-  /* ---------- marquee: duplicate for seamless loop ---------- */
+  // ---- seamless marquee: the track is its own duplicate ----
   var track = document.getElementById('mqTrack');
-  if (track) track.innerHTML += track.innerHTML;
+  if (track) track.innerHTML = track.innerHTML + track.innerHTML;
 
-  /* ---------- workspace tabs (works even without GSAP) ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
-  var panels = {};
-  document.querySelectorAll('[data-panel]').forEach(function (p) { panels[p.getAttribute('data-panel')] = p; });
-  var activeName = 'chat', timer = null;
-  function activate(name, focus) {
-    activeName = name;
-    tabs.forEach(function (t) {
-      var on = t.getAttribute('data-tab') === name;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
+  // ---- copy the full release hash ----
+  var copyButton = document.getElementById('copyHash');
+  var hashNode = document.getElementById('hashCode');
+  if (copyButton && hashNode) {
+    var resetLabel = copyButton.textContent;
+    copyButton.addEventListener('click', function () {
+      var value = hashNode.getAttribute('title') || releaseHash;
+      var done = function () {
+        copyButton.textContent = 'Đã sao chép ✓';
+        window.setTimeout(function () { copyButton.textContent = resetLabel; }, 1800);
+      };
+      var byHand = function () {
+        var area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (error) {
+          copyButton.textContent = 'Chọn mã rồi sao chép';
+        }
+        document.body.removeChild(area);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(value).then(done, byHand);
+      else byHand();
     });
-    Object.keys(panels).forEach(function (k) {
-      var on = k === name;
-      panels[k].classList.toggle('active', on);
-      if (on) panels[k].removeAttribute('hidden'); else panels[k].setAttribute('hidden', '');
-    });
-    if (window.gsap && !reduced && panels[name]) {
-      gsap.fromTo(panels[name].children, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .55, stagger: .08, ease: 'power2.out', overwrite: true });
-    }
   }
-  function stepTab(dir) {
-    var i = tabs.findIndex(function (t) { return t.getAttribute('data-tab') === activeName; });
-    var n = tabs[(i + dir + tabs.length) % tabs.length];
-    if (n) activate(n.getAttribute('data-tab'), true);
-  }
-  tabs.forEach(function (t, idx) {
-    t.addEventListener('click', function () { activate(t.getAttribute('data-tab')); restartAuto(); });
-    t.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') stepTab(1);
-      else if (e.key === 'ArrowLeft') stepTab(-1);
-      else if (e.key === 'Home') { activate(tabs[0].getAttribute('data-tab'), true); }
-      else if (e.key === 'End') { activate(tabs[tabs.length - 1].getAttribute('data-tab'), true); }
-    });
-  });
-  function restartAuto() {
-    if (timer) clearInterval(timer);
-    if (reduced) return;
-    timer = setInterval(function () {
-      var order = ['chat', 'term', 'build'];
-      activate(order[(order.indexOf(activeName) + 1) % order.length]);
-    }, 4600);
-  }
-  var ws = document.getElementById('workspace');
-  if (ws) {
-    ws.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); });
-    ws.addEventListener('mouseleave', restartAuto);
-    ws.addEventListener('focusin', function () { if (timer) clearInterval(timer); });
-    ws.addEventListener('focusout', restartAuto);
-  }
-  restartAuto();
 
-  /* ---------- copy SHA-256 ---------- */
-  var copyBtn = document.getElementById('copyHash');
-  if (copyBtn) copyBtn.addEventListener('click', function () {
-    var hash = '1b6a9fac584c5efd7eaa4ebab7e6206c28b9550494b4752998ff429ec2747828';
-    function done() { copyBtn.textContent = 'Đã sao chép ✓'; setTimeout(function () { copyBtn.textContent = 'Sao chép'; }, 2000); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(hash).then(done, done);
-    } else {
-      var ta = document.createElement('textarea'); ta.value = hash; document.body.appendChild(ta);
-      ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); done();
-    }
-  });
-
-  /* ---------- everything below needs GSAP + motion allowed ---------- */
   if (reduced || !window.gsap) return;
-  gsap.registerPlugin(ScrollTrigger);
+
+  var gsap = window.gsap;
+  var ScrollTrigger = window.ScrollTrigger;
+  if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   gsap.ticker.lagSmoothing(0);
 
+  // ---- smooth scroll ----
   var lenis = null;
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: 0.1, autoRaf: false, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis = new window.Lenis({ lerp: 0.1, autoRaf: false, smoothWheel: true });
+    if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
   }
 
-  /* anchor smooth scroll through Lenis */
-  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var id = a.getAttribute('href');
-      if (id.length < 2) return;
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var id = link.getAttribute('href');
+      if (!id || id === '#') return;
       var target = document.querySelector(id);
       if (!target) return;
-      e.preventDefault();
+      event.preventDefault();
       if (lenis) lenis.scrollTo(target, { offset: -84, duration: 1.15 });
-      else target.scrollIntoView({ behavior: 'smooth' });
+      else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 84, behavior: 'smooth' });
     });
   });
 
-  /* ---------- hero entrance ---------- */
-  var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  tl.from('.h-line > span', { yPercent: 115, duration: 1.05, stagger: .12 })
-    .from('.pill', { autoAlpha: 0, y: -14, duration: .5 }, '-=.7')
-    .from('.lead', { autoAlpha: 0, y: 24, duration: .7 }, '-=.45')
-    .from('.hero-cta .btn', { autoAlpha: 0, y: 18, stagger: .09, duration: .5 }, '-=.4')
-    .from('.hero-facts span', { autoAlpha: 0, y: 12, stagger: .06, duration: .4 }, '-=.3')
-    .from('#heroPhone', { autoAlpha: 0, y: 60, rotationY: -14, duration: 1.1 }, '-=.9')
-    .from('[data-chip]', { autoAlpha: 0, scale: .7, y: 24, stagger: .14, duration: .55, ease: 'back.out(1.8)' }, '-=.5');
-  gsap.to('#heroPhone', { y: -12, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
-  gsap.to('[data-chip]', { y: -8, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .5, delay: 2 });
+  // ---- hero entrance (runs once, on load) ----
+  if (document.querySelector('.hero')) {
+    var intro = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.9 }, delay: 0.12 });
+    intro
+      .fromTo('.hero .pill', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 })
+      .fromTo('.hero .h-line > span', { yPercent: 112 }, { yPercent: 0, duration: 1.05, stagger: 0.12 }, 0.08)
+      .fromTo('.hero .stage', { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.out' }, 0.18)
+      .fromTo('.hero .lead', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7 }, 0.36)
+      .fromTo('.hero .hero-cta .btn', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.46)
+      .fromTo('.hero .hero-facts span', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.56)
+      .fromTo('[data-chip]', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, ease: 'back.out(1.6)', duration: 0.7, stagger: 0.12 }, 0.72);
 
-  /* orb parallax */
-  document.querySelectorAll('[data-parallax]').forEach(function (el) {
-    gsap.to(el, { yPercent: parseFloat(el.getAttribute('data-parallax')) || 0, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  });
-
-  /* ---------- reveal once ---------- */
-  var revealEls = gsap.utils.toArray('[data-reveal]');
-  if (revealEls.length) {
-    gsap.set(revealEls, { autoAlpha: 0, y: 28 });
-    ScrollTrigger.batch(revealEls, {
-      start: 'top 88%', once: true,
-      onEnter: function (batch) { gsap.to(batch, { autoAlpha: 1, y: 0, duration: .8, stagger: .07, ease: 'power2.out', overwrite: true }); }
+    gsap.to('[data-chip]', {
+      y: -9, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.4, delay: 1.8
     });
   }
 
-  /* ---------- counters ---------- */
-  document.querySelectorAll('[data-count]').forEach(function (el) {
-    var end = parseInt(el.getAttribute('data-count'), 10) || 0;
-    el.textContent = '0';
-    var obj = { v: 0 };
-    gsap.to(obj, { v: end, duration: 1.4, ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      onUpdate: function () { el.textContent = Math.round(obj.v); } });
+  if (!ScrollTrigger) return;
+
+  // ---- slow drifting orbs behind the hero ----
+  gsap.utils.toArray('[data-parallax]').forEach(function (orb) {
+    var amount = parseFloat(orb.getAttribute('data-parallax')) || 10;
+    gsap.to(orb, {
+      yPercent: amount,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
   });
 
-  /* ---------- release timeline progress ---------- */
-  var prog = document.getElementById('tlProgress');
-  if (prog) gsap.to(prog, { scaleX: 1, ease: 'none',
-    scrollTrigger: { trigger: '.tl', start: 'top 75%', end: 'bottom 60%', scrub: .6 } });
+  // ---- section reveals ----
+  var reveals = gsap.utils.toArray('[data-reveal]');
+  if (reveals.length) {
+    gsap.set(reveals, { autoAlpha: 0, y: 26 });
+    ScrollTrigger.batch(reveals, {
+      start: 'top 88%',
+      once: true,
+      onEnter: function (batch) {
+        gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power2.out', overwrite: true });
+      }
+    });
+  }
 
-  /* ---------- horizontal agents (desktop, pinned) ---------- */
-  var mm = gsap.matchMedia();
-  mm.add('(min-width: 901px)', function () {
-    var track2 = document.getElementById('agentsTrack');
-    var section = document.getElementById('agents');
-    if (!track2 || !section) return;
-    var vp = document.getElementById('agentsViewport');
-    if (vp) vp.classList.add('pin-ok');
-    var dist = function () { return Math.max(0, track2.scrollWidth - window.innerWidth + 56); };
-    var tween = gsap.to(track2, { x: function () { return -dist(); }, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: function () { return '+=' + dist(); },
-        pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
-    return function () { tween.scrollTrigger && tween.scrollTrigger.kill(); tween.kill(); gsap.set(track2, { x: 0 }); if (vp) vp.classList.remove('pin-ok'); };
+  // ---- counters ----
+  gsap.utils.toArray('[data-count]').forEach(function (node) {
+    var target = parseFloat(node.getAttribute('data-count')) || 0;
+    var state = { value: 0 };
+    gsap.to(state, {
+      value: target,
+      duration: 1.4,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: node, start: 'top 90%', once: true },
+      onUpdate: function () { node.textContent = Math.round(state.value); }
+    });
   });
 
-  /* ---------- phone tilt + cursor glow (fine pointer only) ---------- */
+  // ---- release timeline fills as the section scrolls ----
+  var progress = document.getElementById('tlProgress');
+  if (progress) {
+    gsap.fromTo(progress, { scaleX: 0 }, {
+      scaleX: 1,
+      ease: 'none',
+      transformOrigin: 'left center',
+      scrollTrigger: { trigger: '.tl', start: 'top 78%', end: 'bottom 58%', scrub: true }
+    });
+  }
+
+  // ---- pointer glow on desktop ----
   if (window.matchMedia('(pointer: fine)').matches) {
-    var stage = document.getElementById('stage'), phone = document.getElementById('heroPhone');
-    if (stage && phone) {
-      var rY = gsap.quickTo(phone, 'rotationY', { duration: .6, ease: 'power3' });
-      var rX = gsap.quickTo(phone, 'rotationX', { duration: .6, ease: 'power3' });
-      stage.addEventListener('pointermove', function (e) {
-        var r = stage.getBoundingClientRect();
-        rY(((e.clientX - r.left) / r.width - .5) * 16);
-        rX(-((e.clientY - r.top) / r.height - .5) * 12);
-      });
-      stage.addEventListener('pointerleave', function () { rY(0); rX(0); });
-    }
     var glow = document.getElementById('glow');
     if (glow) {
-      var gX = gsap.quickTo(glow, 'left', { duration: .8, ease: 'power3' });
-      var gY = gsap.quickTo(glow, 'top', { duration: .8, ease: 'power3' });
-      window.addEventListener('pointermove', function (e) { gX(e.clientX); gY(e.clientY); });
+      var moveX = gsap.quickTo(glow, 'left', { duration: 0.6, ease: 'power3' });
+      var moveY = gsap.quickTo(glow, 'top', { duration: 0.6, ease: 'power3' });
+      window.addEventListener('pointermove', function (event) {
+        moveX(event.clientX);
+        moveY(event.clientY);
+      });
     }
   }
 
+  // The 3D scenes change the page height; re-measure when they report in.
+  document.addEventListener('mt:layout', function () { ScrollTrigger.refresh(); });
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
