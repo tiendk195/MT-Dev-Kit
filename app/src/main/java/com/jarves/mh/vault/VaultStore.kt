@@ -12,6 +12,10 @@ import javax.crypto.spec.SecretKeySpec
 import org.json.JSONArray
 import org.json.JSONObject
 
+private fun ByteArray.b64encode(): String = Base64.getEncoder().encodeToString(this)
+
+private fun JSONObject.b64decode(name: String): ByteArray = Base64.getDecoder().decode(getString(name))
+
 /** One secret kept in the Private Space vault. */
 data class VaultEntry(
     val id: String,
@@ -44,10 +48,10 @@ class VaultStore(private val file: File) {
 
     fun unlock(password: String): VaultSession {
         val root = JSONObject(file.readText())
-        val salt = root.decode("salt")
+        val salt = root.b64decode("salt")
         val kek = deriveKek(password, salt)
-        val dek = decrypt(kek, root.decode("wrapIv"), root.decode("wrappedKey"))
-        val plain = decrypt(SecretKeySpec(dek, "AES"), root.decode("dataIv"), root.decode("data"))
+        val dek = decrypt(kek, root.b64decode("wrapIv"), root.b64decode("wrappedKey"))
+        val plain = decrypt(dek, root.b64decode("dataIv"), root.b64decode("data"))
         return VaultSession(file, dek, parseEntries(String(plain, Charsets.UTF_8)), kek, salt)
     }
 
@@ -145,11 +149,11 @@ class VaultSession(
         file.parentFile?.mkdirs()
         val root = JSONObject()
             .put("v", 1)
-            .put("salt", saltBytes.encode())
-            .put("wrapIv", wrapIv.encode())
-            .put("wrappedKey", wrapped.encode())
-            .put("dataIv", dataIv.encode())
-            .put("data", data.encode())
+            .put("salt", saltBytes.b64encode())
+            .put("wrapIv", wrapIv.b64encode())
+            .put("wrappedKey", wrapped.b64encode())
+            .put("dataIv", dataIv.b64encode())
+            .put("data", data.b64encode())
         file.writeText(root.toString())
     }
 
@@ -178,7 +182,4 @@ class VaultSession(
         salt = null
     }
 
-    private fun ByteArray.encode(): String = Base64.getEncoder().encodeToString(this)
-
-    private fun JSONObject.decode(name: String): ByteArray = Base64.getDecoder().decode(getString(name))
 }
