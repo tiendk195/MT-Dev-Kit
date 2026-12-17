@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Troubleshoot
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -179,6 +180,7 @@ fun SettingsScreen(
     onOpenSkills: () -> Unit,
     onOpenMcpServers: () -> Unit,
     onOpenVault: () -> Unit = {},
+    onOpenTroubleshoot: () -> Unit = {},
     focusProviderSection: Boolean = false,
     onOpenWalkthrough: () -> Unit = {},
 ) {
@@ -298,6 +300,16 @@ fun SettingsScreen(
                     icon = Icons.Default.Link,
                     expanded = false,
                     onClick = onOpenMcpServers,
+                    opensScreen = true,
+                ) {}
+            }
+            item {
+                SettingsAccordion(
+                    title = stringResource(R.string.ts_title),
+                    subtitle = stringResource(R.string.ts_subtitle),
+                    icon = Icons.Default.Troubleshoot,
+                    expanded = false,
+                    onClick = onOpenTroubleshoot,
                     opensScreen = true,
                 ) {}
             }

@@ -343,6 +343,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
     var showSkills by rememberSaveable { mutableStateOf(false) }
     var showMcpServers by rememberSaveable { mutableStateOf(false) }
     var showVault by rememberSaveable { mutableStateOf(false) }
+    var showTroubleshoot by rememberSaveable { mutableStateOf(false) }
     val activeProjectId = state.activeProject?.id
     var draftSkill by rememberSaveable(activeProjectId, state.activeChatId) { mutableStateOf<String?>(null) }
     when {
@@ -445,6 +446,11 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onToggleTheme = viewModel::toggleTheme,
                 onContinue = viewModel::finishBackgroundSetup,
             )
+        showTroubleshoot -> TroubleshootScreen(
+            state = state,
+            onRefreshDiagnostics = viewModel::refreshDeveloperDiagnostics,
+            onBack = { showTroubleshoot = false },
+        )
         showVault -> VaultScreen(onBack = { showVault = false })
         showMcpServers -> McpServersScreen(onBack = { showMcpServers = false })
         showSkills -> SkillsScreen(
@@ -545,6 +551,7 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onOpenSkills = { showSkills = true },
                 onOpenMcpServers = { showMcpServers = true },
                 onOpenVault = { showVault = true },
+                onOpenTroubleshoot = { showTroubleshoot = true },
             )
         }
     }
@@ -2676,6 +2683,7 @@ private fun RootScreenHost(
     onOpenSkills: () -> Unit,
     onOpenMcpServers: () -> Unit,
     onOpenVault: () -> Unit,
+    onOpenTroubleshoot: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(RootScreen.PROJECTS) }
     var showQuickTerminal by rememberSaveable { mutableStateOf(false) }
@@ -2806,6 +2814,7 @@ private fun RootScreenHost(
                     onOpenSkills = onOpenSkills,
                     onOpenMcpServers = onOpenMcpServers,
                     onOpenVault = onOpenVault,
+                    onOpenTroubleshoot = onOpenTroubleshoot,
                     focusProviderSection = walkthroughFocusProvider,
                     onOpenWalkthrough = viewModel::showWalkthrough,
                     onSetAppLockEnabled = viewModel::setAppLockEnabled,
