@@ -126,6 +126,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Key
@@ -6886,9 +6887,13 @@ private fun ChatTab(
     var promptLines by remember { mutableIntStateOf(1) }
     var showComposerExpand by rememberSaveable { mutableStateOf(false) }
     var replyDetailsUsage by remember { mutableStateOf<com.jarves.mh.model.ReplyUsage?>(null) }
+    var readerText by remember { mutableStateOf<String?>(null) }
     val chatScope = rememberCoroutineScope()
     replyDetailsUsage?.let { usage ->
         ReplyDetailsSheet(usage = usage, onDismiss = { replyDetailsUsage = null })
+    }
+    readerText?.let { text ->
+        ReplyReaderDialog(text = text, onDismiss = { readerText = null })
     }
     if (showComposerExpand) {
         AlertDialog(
@@ -6984,6 +6989,7 @@ private fun ChatTab(
                             onRunInTerminal = onRunInTerminal,
                             onOpenAttachment = onOpenAttachment,
                             onShowReplyDetails = { replyDetailsUsage = it },
+                            onReadAloud = { readerText = it },
                         )
                     }
                 }
@@ -7890,6 +7896,7 @@ private fun MessageBubble(
     onRunInTerminal: (String) -> Unit,
     onOpenAttachment: (ChatAttachment) -> Unit,
     onShowReplyDetails: (com.jarves.mh.model.ReplyUsage) -> Unit,
+    onReadAloud: (String) -> Unit = {},
 ) {
     val displayedText = if (!message.fromUser && message.text == "Hi! Tell me what you want to build or change.") {
         stringResource(R.string.chat_welcome)
@@ -7960,6 +7967,26 @@ private fun MessageBubble(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                     )
+                }
+                if (!message.fromUser && displayedText.isNotBlank()) {
+                    Row(
+                        Modifier.padding(start = 8.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = { onReadAloud(displayedText) }, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                Icons.Default.VolumeUp,
+                                contentDescription = stringResource(R.string.chat_read_aloud),
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.chat_read_aloud),
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 if (message.attachments.isNotEmpty()) {
                     Column(
