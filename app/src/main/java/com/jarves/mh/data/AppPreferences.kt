@@ -177,6 +177,12 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getInt("jump_button_opacity_percent", 100).coerceIn(30, 100)
         set(value) { preferences.edit().putInt("jump_button_opacity_percent", value.coerceIn(30, 100)).apply() }
 
+    /** Terminal helper-row extra keys, comma-separated ids in display order. */
+    var terminalExtraKeys: String
+        get() = preferences.getString("terminal_extra_keys", "up,down,left,right,alt,esc,ctrl")
+            ?: "up,down,left,right,alt,esc,ctrl"
+        set(value) { preferences.edit().putString("terminal_extra_keys", value).apply() }
+
     /** Whether the app requires biometric/credential unlock after backgrounding. */
     var appLockEnabled: Boolean
         get() = preferences.getBoolean("app_lock_enabled", false)

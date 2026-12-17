@@ -187,4 +187,5 @@
     <string name="st_update_download_install">Tải về &amp; cài đặt</string>
     <string name="st_update_downloading_btn">Đang tải…</string>
     <string name="st_update_installing">Đang cài đặt…</string>
+    <string name="st_terminal_extra_keys">Phím phụ terminal</string>
 </resources>

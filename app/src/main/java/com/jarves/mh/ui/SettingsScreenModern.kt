@@ -13,6 +13,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,6 +146,7 @@ fun SettingsScreen(
     onSetAppFontScale: (Int) -> Unit = {},
     onSetJumpButtonPosition: (String) -> Unit = {},
     onSetJumpButtonOpacity: (Int) -> Unit = {},
+    onSetTerminalExtraKeys: (List<String>) -> Unit = {},
     onSetAppLockEnabled: (Boolean) -> Unit = {},
     onGitHubLogin: () -> Unit = {},
     onGitHubDisconnect: () -> Unit = {},
@@ -734,6 +737,41 @@ fun SettingsScreen(
                         Spacer(Modifier.width(7.dp))
                         Text(if (terminalCleared) stringResource(R.string.runtime_history_cleared) else stringResource(R.string.runtime_clear_history))
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        stringResource(R.string.st_terminal_extra_keys),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    ) {
+                        TERMINAL_EXTRA_KEY_IDS.forEach { keyId ->
+                            val selected = keyId in state.terminalExtraKeys
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    val next = if (selected) {
+                                        if (state.terminalExtraKeys.size > 1) {
+                                            state.terminalExtraKeys - keyId
+                                        } else {
+                                            state.terminalExtraKeys
+                                        }
+                                    } else {
+                                        (state.terminalExtraKeys + keyId).let { added ->
+                                            TERMINAL_EXTRA_KEY_IDS.filter { it in added }
+                                        }
+                                    }
+                                    onSetTerminalExtraKeys(next)
+                                },
+                                label = { Text(keyId.uppercase()) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     OutlinedButton(
                         onClick = { showReliabilityHelp = !showReliabilityHelp },
                         modifier = Modifier.fillMaxWidth(),

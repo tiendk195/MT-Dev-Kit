@@ -393,4 +393,9 @@
     <string name="diagnostics_inactive_stopped">Đã dừng các tiến trình không hoạt động</string>
     <string name="diagnostics_cache_busy">Hãy chờ công việc đang chạy hoàn tất trước khi xóa kết quả</string>
     <string name="diagnostics_cache_cleared">Đã xóa kết quả tạm thời của runtime</string>
+    <string name="ws_terminal_sessions">Phiên</string>
+    <string name="ws_terminal_session_project">Terminal dự án</string>
+    <string name="ws_terminal_session_quick">Terminal nhanh</string>
+    <string name="ws_terminal_session_running">Đang chạy</string>
+    <string name="ws_terminal_session_idle">Nhàn rỗi</string>
 </resources>

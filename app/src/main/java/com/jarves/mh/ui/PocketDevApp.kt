@@ -483,6 +483,8 @@ fun PocketDevApp(viewModel: MainViewModel = viewModel()) {
                 onRemoveFollowUp = viewModel::removeQueuedFollowUp,
                 onApproval = viewModel::answerApproval,
                 onRefreshFiles = viewModel::refreshProjectFiles,
+                quickTerminalRunning = isTerminalRunning,
+                onOpenQuickTerminal = { showQuickTerminal = true },
                 onLoadProjectDirectory = viewModel::loadProjectDirectory,
                 onCreateWorkspaceEntry = viewModel::createWorkspaceEntry,
                 onCommitAndPush = viewModel::commitAndPushProject,
@@ -2835,6 +2837,7 @@ private fun RootScreenHost(
                     onSetAppFontScale = viewModel::setAppFontScale,
                     onSetJumpButtonPosition = viewModel::setJumpButtonPosition,
                     onSetJumpButtonOpacity = viewModel::setJumpButtonOpacity,
+                    onSetTerminalExtraKeys = viewModel::setTerminalExtraKeys,
                     onSetLanguage = viewModel::setLanguage,
                     onPing = viewModel::pingApi,
                     onClearTerminal = viewModel::clearTerminal,
@@ -2883,6 +2886,24 @@ private fun RootScreenHost(
                 showThemeAction = false,
                 showQuickCommands = true,
                 compactHeader = true,
+                extraKeys = state.terminalExtraKeys,
+                sessions = listOf(
+                    TerminalSessionUi(
+                        id = "project",
+                        name = stringResource(R.string.ws_terminal_session_project),
+                        running = state.projectTerminalRunning,
+                        active = false,
+                        onSwitch = if (state.activeProject != null) {
+                            { showQuickTerminal = false }
+                        } else null,
+                    ),
+                    TerminalSessionUi(
+                        id = "quick",
+                        name = stringResource(R.string.ws_terminal_session_quick),
+                        running = isTerminalRunning,
+                        active = true,
+                    ),
+                ),
             )
         }
     }
@@ -4835,6 +4856,8 @@ private fun WorkspaceScreen(
     onRemoveFollowUp: (String) -> Unit,
     onApproval: (Boolean) -> Unit,
     onRefreshFiles: () -> Unit,
+    quickTerminalRunning: Boolean = false,
+    onOpenQuickTerminal: () -> Unit = {},
     onLoadProjectDirectory: (String) -> Unit,
     onCreateWorkspaceEntry: (String, String, Boolean) -> Unit,
     onCommitAndPush: (String) -> Unit,
@@ -5392,6 +5415,22 @@ private fun WorkspaceScreen(
                     showThemeAction = false,
                     showQuickCommands = false,
                     compactHeader = true,
+                    extraKeys = state.terminalExtraKeys,
+                    sessions = listOf(
+                        TerminalSessionUi(
+                            id = "project",
+                            name = stringResource(R.string.ws_terminal_session_project),
+                            running = state.projectTerminalRunning,
+                            active = true,
+                        ),
+                        TerminalSessionUi(
+                            id = "quick",
+                            name = stringResource(R.string.ws_terminal_session_quick),
+                            running = quickTerminalRunning,
+                            active = false,
+                            onSwitch = onOpenQuickTerminal,
+                        ),
+                    ),
                 )
                 WorkspaceTab.CHANGES -> ChangesTab(
                     state.changes,

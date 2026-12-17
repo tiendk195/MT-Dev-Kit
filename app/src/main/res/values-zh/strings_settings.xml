@@ -169,4 +169,5 @@
     <string name="st_update_never_checked">本次启动尚未检查。点按“检查更新”以重新检查。</string>
     <string name="st_use_and_check">使用并检查</string>
     <string name="st_use_custom_model_id">使用自定义模型 ID：</string>
+    <string name="st_terminal_extra_keys">终端附加按键</string>
 </resources>

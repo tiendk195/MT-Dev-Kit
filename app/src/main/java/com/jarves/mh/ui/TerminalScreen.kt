@@ -39,10 +39,13 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -92,6 +95,24 @@ import com.jarves.mh.ui.theme.AppThemeMode
 import com.jarves.mh.ui.theme.PocketGreen
 import com.jarves.mh.ui.theme.PocketOrange
 
+/** Ids of the configurable keyboard helper-row keys, in canonical order. */
+val TERMINAL_EXTRA_KEY_IDS = listOf("up", "down", "left", "right", "alt", "esc", "ctrl")
+
+val DEFAULT_TERMINAL_EXTRA_KEYS = TERMINAL_EXTRA_KEY_IDS
+
+/** Keeps only known key ids, distinct, in the given order; falls back to the default set. */
+fun sanitizeTerminalExtraKeys(raw: List<String>): List<String> =
+    raw.distinct().filter { it in TERMINAL_EXTRA_KEY_IDS }.ifEmpty { DEFAULT_TERMINAL_EXTRA_KEYS }
+
+/** One entry of the terminal sessions drawer. Switching is offered only where a safe navigation exists. */
+data class TerminalSessionUi(
+    val id: String,
+    val name: String,
+    val running: Boolean,
+    val active: Boolean,
+    val onSwitch: (() -> Unit)? = null,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TerminalScreen(
@@ -114,12 +135,15 @@ fun TerminalScreen(
     showThemeAction: Boolean = false,
     showQuickCommands: Boolean = true,
     compactHeader: Boolean = false,
+    extraKeys: List<String> = DEFAULT_TERMINAL_EXTRA_KEYS,
+    sessions: List<TerminalSessionUi> = emptyList(),
 ) {
     var commandInput by remember { mutableStateOf(TextFieldValue()) }
     var commandHistory by remember { mutableStateOf(emptyList<String>()) }
     var historyIndex by remember { mutableStateOf(-1) }
     var altActive by rememberSaveable { mutableStateOf(false) }
     var ctrlActive by rememberSaveable { mutableStateOf(false) }
+    var sessionsOpen by remember { mutableStateOf(false) }
     val terminalScrollState = rememberScrollState()
     val inputFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -205,6 +229,39 @@ fun TerminalScreen(
                             (onStop ?: onInterrupt)?.let { stop ->
                                 TerminalStopChip(onClick = stop)
                                 Spacer(Modifier.width(4.dp))
+                            }
+                        }
+                        if (sessions.isNotEmpty()) {
+                            Box {
+                                IconButton(onClick = { sessionsOpen = true }, modifier = Modifier.size(38.dp)) {
+                                    Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.ws_terminal_sessions), modifier = Modifier.size(20.dp))
+                                }
+                                DropdownMenu(expanded = sessionsOpen, onDismissRequest = { sessionsOpen = false }) {
+                                    sessions.forEach { session ->
+                                        DropdownMenuItem(
+                                            text = {
+                                                Column {
+                                                    Text(session.name, fontSize = 13.sp, fontWeight = if (session.active) FontWeight.Bold else FontWeight.Normal)
+                                                    Text(
+                                                        stringResource(if (session.running) R.string.ws_terminal_session_running else R.string.ws_terminal_session_idle),
+                                                        fontSize = 10.5.sp,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                }
+                                            },
+                                            trailingIcon = {
+                                                if (session.active) {
+                                                    Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                                }
+                                            },
+                                            enabled = !session.active && session.onSwitch != null,
+                                            onClick = {
+                                                sessionsOpen = false
+                                                session.onSwitch?.invoke()
+                                            },
+                                        )
+                                    }
+                                }
                             }
                         }
                         IconButton(onClick = onClear, modifier = Modifier.size(38.dp)) {
@@ -469,29 +526,33 @@ fun TerminalScreen(
                     .padding(bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                TerminalKeyButton("↑", stringResource(R.string.ws_terminal_previous_command)) {
-                    commandHistory.getOrNull(if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0))?.let {
-                        historyIndex = if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0)
-                        commandInput = TextFieldValue(it, TextRange(it.length))
+                extraKeys.forEach { keyId ->
+                    when (keyId) {
+                        "up" -> TerminalKeyButton("↑", stringResource(R.string.ws_terminal_previous_command)) {
+                            commandHistory.getOrNull(if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0))?.let {
+                                historyIndex = if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0)
+                                commandInput = TextFieldValue(it, TextRange(it.length))
+                            }
+                        }
+                        "down" -> TerminalKeyButton("↓", stringResource(R.string.ws_terminal_next_command)) {
+                            if (historyIndex >= 0) {
+                                historyIndex = (historyIndex + 1).takeIf { it < commandHistory.size } ?: -1
+                                commandInput = TextFieldValue(commandHistory.getOrNull(historyIndex) ?: "", TextRange((commandHistory.getOrNull(historyIndex) ?: "").length))
+                            }
+                        }
+                        "left" -> TerminalIconKeyButton(Icons.Default.ArrowBack, stringResource(R.string.ws_terminal_cursor_left)) {
+                            commandInput = commandInput.copy(selection = TextRange((commandInput.selection.start - 1).coerceAtLeast(0)))
+                        }
+                        "right" -> TerminalIconKeyButton(Icons.Default.ArrowForward, stringResource(R.string.ws_terminal_cursor_right)) {
+                            commandInput = commandInput.copy(selection = TextRange((commandInput.selection.end + 1).coerceAtMost(commandInput.text.length)))
+                        }
+                        "alt" -> TerminalKeyButton("ALT", stringResource(R.string.ws_terminal_alt_modifier), active = altActive, fixedWidth = true) { altActive = !altActive }
+                        "esc" -> TerminalKeyButton("ESC", stringResource(R.string.ws_terminal_escape)) { commandInput = TextFieldValue() }
+                        "ctrl" -> TerminalKeyButton("CTRL", stringResource(R.string.ws_terminal_ctrl_modifier), active = ctrlActive, fixedWidth = true) {
+                            ctrlActive = !ctrlActive
+                            if (ctrlActive) openTerminalKeyboard()
+                        }
                     }
-                }
-                TerminalKeyButton("↓", stringResource(R.string.ws_terminal_next_command)) {
-                    if (historyIndex >= 0) {
-                        historyIndex = (historyIndex + 1).takeIf { it < commandHistory.size } ?: -1
-                        commandInput = TextFieldValue(commandHistory.getOrNull(historyIndex) ?: "", TextRange((commandHistory.getOrNull(historyIndex) ?: "").length))
-                    }
-                }
-                TerminalIconKeyButton(Icons.Default.ArrowBack, stringResource(R.string.ws_terminal_cursor_left)) {
-                    commandInput = commandInput.copy(selection = TextRange((commandInput.selection.start - 1).coerceAtLeast(0)))
-                }
-                TerminalIconKeyButton(Icons.Default.ArrowForward, stringResource(R.string.ws_terminal_cursor_right)) {
-                    commandInput = commandInput.copy(selection = TextRange((commandInput.selection.end + 1).coerceAtMost(commandInput.text.length)))
-                }
-                TerminalKeyButton("ALT", stringResource(R.string.ws_terminal_alt_modifier), active = altActive, fixedWidth = true) { altActive = !altActive }
-                TerminalKeyButton("ESC", stringResource(R.string.ws_terminal_escape)) { commandInput = TextFieldValue() }
-                TerminalKeyButton("CTRL", stringResource(R.string.ws_terminal_ctrl_modifier), active = ctrlActive, fixedWidth = true) {
-                    ctrlActive = !ctrlActive
-                    if (ctrlActive) openTerminalKeyboard()
                 }
             }
         }

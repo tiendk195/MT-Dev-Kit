@@ -312,6 +312,7 @@ data class AppUiState(
     val appFontScale: Float = 1f,
     val jumpButtonPosition: String = "center",
     val jumpButtonOpacity: Float = 1f,
+    val terminalExtraKeys: List<String> = DEFAULT_TERMINAL_EXTRA_KEYS,
     val appLockEnabled: Boolean = false,
     val languageCode: String = "system",
     val apiPingStatus: ApiPingStatus = ApiPingStatus.IDLE,
@@ -557,6 +558,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             appFontScale = preferences.appFontScalePercent / 100f,
             jumpButtonPosition = preferences.jumpButtonPosition,
             jumpButtonOpacity = preferences.jumpButtonOpacityPercent / 100f,
+            terminalExtraKeys = sanitizeTerminalExtraKeys(
+                preferences.terminalExtraKeys.split(',').map(String::trim),
+            ),
             appLockEnabled = preferences.appLockEnabled,
             languageCode = preferences.languageCode,
             projects = preferences.loadProjects(),
@@ -2206,6 +2210,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clean = percent.coerceIn(30, 100)
         preferences.jumpButtonOpacityPercent = clean
         _state.update { it.copy(jumpButtonOpacity = clean / 100f) }
+    }
+
+    fun setTerminalExtraKeys(keys: List<String>) {
+        val clean = sanitizeTerminalExtraKeys(keys)
+        preferences.terminalExtraKeys = clean.joinToString(",")
+        _state.update { it.copy(terminalExtraKeys = clean) }
     }
 
     fun setThemePalette(id: String) {
